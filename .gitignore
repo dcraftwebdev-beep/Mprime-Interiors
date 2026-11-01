@@ -1,0 +1,23 @@
+﻿# dependencies and build output
+node_modules/
+.next/
+.next-*/
+out/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+
+# never commit secrets
+.env
+.env.*
+*.pem
+*.key
+
+# not used by the site any more (original studio's client media, 1.1 GB) and copies of the original pages
+public/uploads/
+legacy/
+
+# local tool state
+.claude/
+.DS_Store
+Thumbs.db

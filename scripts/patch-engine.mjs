@@ -1,0 +1,107 @@
+// Idempotent string patches for the minified engine (public/assets/scripts/theme.js).
+//   node scripts/patch-engine.mjs
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const file = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'assets', 'scripts', 'theme.js');
+let s = fs.readFileSync(file, 'utf8');
+
+const PATCHES = [
+  // hero copy drawn in WebGL
+  ['text:"A BRAND, DIGITAL & MOTION STUDIO"', 'text:"AN INTERIOR DESIGN STUDIO"'],
+  ['text:"Creating the"', 'text:"Crafting calm"'],
+  ['text:"unexpected"', 'text:"interiors"'],
+  ['text:"UNSEEN"', 'text:"M PRIME"'],
+  // smooth scroll: the glide used a fixed 5% per frame, so it crawled whenever frames dropped.
+  // Time-based version covers the same distance per second at any frame rate.
+  [
+    'updateScrollPos(){this.allowControl&&(this.tweenParams.smoothScrollPos+=.05*(this.scrollPos-this.tweenParams.smoothScrollPos))}',
+    'updateScrollPos(){if(this.allowControl){const n=performance.now(),d=this._scrollTs?Math.min((n-this._scrollTs)/16.667,6):1;this._scrollTs=n;this.tweenParams.smoothScrollPos+=(1-Math.pow(.92,d))*(this.scrollPos-this.tweenParams.smoothScrollPos)}else this._scrollTs=0}',
+  ],
+  // render resolution: cap at 1.5x (was up to 2x), a large fill-rate saving on hi-dpi screens
+  ['this.renderer.setPixelRatio(o.window.dpr<=2?o.window.dpr:2)', 'this.renderer.setPixelRatio(Math.min(o.window.dpr,1.5))'],
+  // Highway parses URLs with a regex, so a RELATIVE url gets origin:null and redirect() falls back to a hard
+  // page load (full loader + robot + Enter). Make every redirect target absolute so the real transition runs.
+  [
+    'redirect(e,t=!1,i="script"){if(this.trigger=i,this.running||e===this.location.href)return!1;',
+    'redirect(e,t=!1,i="script"){if(e=new URL(e,window.location.href).href,this.trigger=i,this.running||e===this.location.href)return!1;',
+  ],
+  // no loader screen (pink panel + robot) when opening a project from Home / Contact (homeToProject)
+  [
+    'class zo extends h.Z.Transition{in({from:e,to:t,trigger:i,done:s}){o.AssetLoader.loaded.then((()=>{o.PageLoader.hide().then((()=>{s()}))}))}out({from:e,trigger:t,done:i}){o.Highway.cached=o.Highway.cache.has(o.Highway.location.href),o.PageLoader.show().then((()=>{o.Audio.isPlaying("audio.backing")&&o.Audio.filterTo({key:"audio.backing",duration:1800,type:"lowpass",from:{frequency:14e3},to:{frequency:160}}),e.parentNode.removeChild(e),i()}))}}',
+    'class zo extends h.Z.Transition{in({from:e,to:t,trigger:i,done:s}){o.AssetLoader.loaded.then((()=>{s()}))}out({from:e,trigger:t,done:i}){o.Highway.cached=o.Highway.cache.has(o.Highway.location.href),o.Audio.isPlaying("audio.backing")&&o.Audio.filterTo({key:"audio.backing",duration:1800,type:"lowpass",from:{frequency:14e3},to:{frequency:160}}),e.parentNode.removeChild(e),i()}}',
+  ],
+  // same for the default transition (e.g. World to a project)
+  [
+    'class Ao extends h.Z.Transition{in({from:e,to:t,trigger:i,done:s}){o.AssetLoader.loaded.then((()=>{o.PageLoader.hide().then((()=>{s()}))}))}out({from:e,trigger:t,done:i}){o.Highway.cached=o.Highway.cache.has(o.Highway.location.href),o.PageLoader.show().then((()=>{e.parentNode.removeChild(e),i()}))}}',
+    'class Ao extends h.Z.Transition{in({from:e,to:t,trigger:i,done:s}){o.AssetLoader.loaded.then((()=>{s()}))}out({from:e,trigger:t,done:i}){o.Highway.cached=o.Highway.cache.has(o.Highway.location.href),e.parentNode.removeChild(e),i()}}',
+  ],
+  // /process/ and /process/<step>/ reuse the Projects list and project page transitions
+  [
+    'this.addContextualRoute("/contact/","/projects/.+","homeToProject"),',
+    'this.addContextualRoute("/contact/","/projects/.+","homeToProject"),this.addContextualRoute("/process/","/process/.+","toProject"),this.addContextualRoute("/process/.+","/process/","toProjectMenu"),this.addContextualRoute("/process/.+","/process/.+","projectToProject"),',
+  ],
+  // tell the page curtain (public/assets/scripts/curtain.js) when the loader is gone and the page can be shown
+  [
+    '.call((()=>{this.hiddenResolve()}),null,.3),this.hiddenPromise}',
+    '.call((()=>{this.hiddenResolve(),window.__mpReady=1,window.dispatchEvent(new Event("mp:ready"))}),null,.3),this.hiddenPromise}',
+  ],
+  // one card list for Projects and Process: build every card, show only the group of the current URL
+  [
+    'buildProjects(){this.projects=new s.ZAu,this.projectsHeight=0;for(let e=0;e<window.projects.length;e++){const t=new s.ZAu;t.name=window.projects[e].project.title,',
+    'buildProjects(){this.projects=new s.ZAu,this.projectsHeight=0;const G=window.mpGroupOf();window.__mpGroup=G;for(let e=0;e<window.projects.length;e++){const t=new s.ZAu;t.visible=window.projects[e].project.group===G,t.name=window.projects[e].project.title,',
+  ],
+  [
+    'categorizeItems(){window.projects.forEach((e=>{const t=e.project.project_grid_category;',
+    'categorizeItems(){const G=window.mpGroupOf();window.projects.forEach((e=>{if(e.project.group!==G)return;const t=e.project.project_grid_category;',
+  ],
+  [
+    '&&this.items.experiment.push(e.project.title))}))}updateButtonNumbers(){',
+    '&&this.items.experiment.push(e.project.title))})),window.mpApplyGroup(G,this,n)}updateButtonNumbers(){',
+  ],
+  // moving between the two lists, and from a step or project back to the other list
+  [
+    'this.addContextualRoute("/process/","/process/.+","toProject"),',
+    'this.addContextualRoute("/process/","/process/.+","toProject"),this.addContextualRoute("/process/.+","/projects/","toProjectMenu"),this.addContextualRoute("/projects/.+","/process/","toProjectMenu"),',
+  ],
+  // entering a list page from the other list (or from a project of the other group): switch the cards and filters first
+  [
+    'o.AssetLoader.loaded.then((()=>{o.ProjectMenu.build(o.Highway.firstLoad),',
+    'o.AssetLoader.loaded.then((()=>{if(window.mpListSwap(o.ProjectFilters,o.ProjectMenu,o.Highway))return;window.mpEnterList(o.ProjectFilters,o.ProjectMenu),o.ProjectMenu.build(o.Highway.firstLoad),',
+  ],
+  // earlier build of the line above (mpEnterList only)
+  [
+    'o.AssetLoader.loaded.then((()=>{window.mpEnterList(o.ProjectFilters,o.ProjectMenu),o.ProjectMenu.build(o.Highway.firstLoad),',
+    'o.AssetLoader.loaded.then((()=>{if(window.mpListSwap(o.ProjectFilters,o.ProjectMenu,o.Highway))return;window.mpEnterList(o.ProjectFilters,o.ProjectMenu),o.ProjectMenu.build(o.Highway.firstLoad),',
+  ],
+  // Projects <-> Process: keep the 3D card list alive and let the cards swap with the engine's own filter animation
+  [
+    'onLeaveCompleted(){super.onLeaveCompleted(),this.isTransitioningToProject||o.ProjectMenu.destroy()}}function bo(',
+    'onLeaveCompleted(){super.onLeaveCompleted(),this.isTransitioningToProject||window.mpNextIsList()||o.ProjectMenu.destroy()}}function bo(',
+  ],
+  // camera drift: one NaN frame time (first frame, or a resumed background tab) poisoned the noise forever and the
+  // whole 3D scene vanished until reload. Only feed it sane frame times.
+  [
+    'this.brownianMotion.update(.5*o.clockDelta)',
+    'this.brownianMotion.update(.5*(o.clockDelta>0&&o.clockDelta<1?o.clockDelta:0))',
+  ],
+  // project cards with no link do nothing when clicked
+  ['this.hoveredItem&&(this.toProjectTransitionData.bgColor=this.hoveredItem.bgColor', 'this.hoveredItem&&this.hoveredItem.url&&(this.toProjectTransitionData.bgColor=this.hoveredItem.bgColor'],
+];
+
+// Process joins the same page transitions as Projects (home, contact, world and the lists)
+const R = (a, b, t) => 'this.addContextualRoute("' + a + '","' + b + '","' + t + '"),';
+const E2 = [
+  R('/', '/process/', 'toProjectMenu'), R('/contact/', '/process/', 'toProjectMenu'), R('/world/', '/process/', 'toProjectMenu'),
+  R('/process/', '/', 'toHome'), R('/process/', '/contact/', 'toContact'), R('/process/', '/world/', 'toWorld'),
+  R('/process/.+', '/', 'toHome'), R('/process/.+', '/contact/', 'toContact'), R('/process/.+', '/world/', 'toWorld'),
+].join('');
+PATCHES.push(['this.cached=!1,this.on("NAVIGATE_IN"', E2 + 'this.cached=!1,this.on("NAVIGATE_IN"']);
+
+for (const [from, to] of PATCHES) {
+  if (s.includes(to)) continue;
+  if (s.includes(from)) { s = s.split(from).join(to); console.log('patched:', from.slice(0, 50)); }
+  else if (!s.includes(to)) console.warn('NOT FOUND:', from.slice(0, 50));
+}
+fs.writeFileSync(file, s);
