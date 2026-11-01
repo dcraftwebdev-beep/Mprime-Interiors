@@ -106,7 +106,7 @@ const CARDS = [
 const MARQUEE = ['Less clutter', 'More calm', 'Design with weight', "Let's build"];
 
 const FOOTER_COLS = [
-  { title: 'Studio', links: [['Projects', '/projects/'], ['Process', '/process/'], ['Work', '/work/'], ['Contact', '/contact/']] },
+  { title: 'Studio', links: [['Projects', '/projects/'], ['Process', '/process/'], ['Contact', '/contact/']] },
   { title: 'Explore', links: [['Home', '/'], ['Symphony of Spaces', '/symphony-of-spaces/'], ['World', '/world/'], ['Gravity', '/gravity/']] },
   { title: 'Social', links: [['Instagram', '#'], ['Facebook', '#'], ['Pinterest', '#'], ['Houzz', '#']] },
 ];

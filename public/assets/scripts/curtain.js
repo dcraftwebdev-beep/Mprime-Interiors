@@ -2,19 +2,26 @@
  * Page curtain: one soft cover that hides every full page load (and the engine's half built first frames).
  *
  * Leaving: a click on a link that will do a full page load fades a plain cover in, then navigates.
- * Arriving: the cover is already up before the first paint and fades out once the new page is ready.
- * The cover colour is the colour of the page being opened, so there is no flash between the two.
+ * Arriving: the cover is already up before the first paint and fades out as soon as the new page's own
+ * loader is on screen. The cover colour matches that loader, so there is no flash between the two:
+ *   - 3D engine pages: the home loader (dark panel and cube, then the robot panel). Arriving from another page
+ *     of the site counts as entered, so that loader runs without its Enter button and closes itself when loaded.
+ *   - Symphony of Spaces: its own loader (wordmark and drawing line) on the same dark colour.
  *
  * Loaded as a blocking script at the top of <head> on every page (Next pages and the static Symphony page).
  */
 (function () {
   var KEY = 'mp-curtain';
   var root = document.documentElement;
-  var BG = { symphony: '#0a0901', work: '#e9e9e9', site: '#efded9' };
+  var BG = { symphony: '#0a0901', engine: '#212121', site: '#efded9' };
 
+  // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
+  function isEnginePath(path) {
+    return path.indexOf('/symphony-of-spaces') !== 0 && path.indexOf('/gravity') !== 0;
+  }
   function colorFor(path) {
     if (path.indexOf('/symphony-of-spaces') === 0) return BG.symphony;
-    if (path.indexOf('/work') === 0) return BG.work;
+    if (isEnginePath(path)) return BG.engine;
     return BG.site;
   }
 
@@ -23,12 +30,22 @@
     'html::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;background:var(--mp-curtain,' + BG.site + ');' +
     'opacity:0;pointer-events:none;z-index:2147483000;transition:opacity .5s cubic-bezier(.76,0,.24,1)}' +
     'html.mp-curtain::after{opacity:1;transition:none}' +
-    'html.mp-leaving::after{opacity:1;pointer-events:auto;transition:opacity .35s cubic-bezier(.76,0,.24,1)}';
+    'html.mp-leaving::after{opacity:1;pointer-events:auto;transition:opacity .35s cubic-bezier(.76,0,.24,1)}' +
+    // engine pages never show the browser's white behind the scene
+    'html:has([data-router-wrapper]){background-color:' + BG.site + '}';
   (document.head || root).appendChild(style);
 
   // ---- arriving ----
   var arriving = null;
   try { arriving = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
+
+  // Coming from another page of this site onto an engine page: treat it as entered (sound stays off, a browser only
+  // allows sound after a click on the page itself), so the engine's loader runs without its Enter button and
+  // closes by itself once everything has loaded. A first visit from outside the site still gets the Enter button.
+  if (arriving && isEnginePath(location.pathname)) {
+    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '2'); } catch (e) {}
+  }
+
   if (arriving) {
     root.style.setProperty('--mp-curtain', arriving);
     root.classList.add('mp-curtain');
@@ -45,26 +62,8 @@
   }
 
   function whenReady() {
-    var path = location.pathname;
-    var timeout = setTimeout(lift, 9000);
-    function done() { clearTimeout(timeout); lift(); }
-    if (document.querySelector('[data-router-wrapper]')) {
-      // site engine pages: the engine says when its loader is gone
-      if (window.__mpReady) return done();
-      window.addEventListener('mp:ready', function () { setTimeout(done, 150); }, { once: true });
-    } else if (path.indexOf('/symphony-of-spaces') === 0) {
-      // the experience fades its own cover out when everything is loaded
-      var iv = setInterval(function () {
-        var l = document.querySelector('.js-loader');
-        var cs = l && getComputedStyle(l);
-        if (!l || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05 || cs.display === 'none') {
-          clearInterval(iv);
-          done();
-        }
-      }, 120);
-    } else {
-      setTimeout(done, 450);
-    }
+    // every page now has a loader of its own on the cover colour: hand over to it straight away
+    setTimeout(lift, location.pathname.indexOf('/symphony-of-spaces') === 0 || document.querySelector('[data-router-wrapper]') ? 60 : 450);
   }
 
   if (arriving) {

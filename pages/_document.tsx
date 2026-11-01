@@ -18,9 +18,9 @@ export default class MyDocument extends Document<Props> {
           <script src="/assets/scripts/curtain.js" />
           <script src="/assets/scripts/site-lists.js" />
           <StaticHead />
-          {/* once entered in this tab, never show the loader screen again */}
+          {/* once entered in this tab, the loader still plays but without its Enter buttons: it closes by itself when loaded */}
           <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('mp-entered'))document.documentElement.classList.add('mp-entered')}catch(e){}" }} />
-          <style dangerouslySetInnerHTML={{ __html: '.mp-entered .js-loader{display:none!important}' }} />
+          <style dangerouslySetInnerHTML={{ __html: '.mp-entered .js-enter-btn,.mp-entered .js-enter-no-audio-btn{visibility:hidden!important;pointer-events:none!important}' }} />
         </Head>
         <body itemScope itemType="http://schema.org/WebPage" className={bodyClass}>
           <Main />

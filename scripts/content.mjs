@@ -139,7 +139,6 @@ export function applyContent(doc) {
   // standalone pages, in the order they should appear after "Projects"
   const EXTRA_PAGES = [
     { label: 'Process', href: '/process/' },
-    { label: 'Work', href: '/work/' },
     { label: 'Symphony of Spaces', href: '/symphony-of-spaces/' },
   ];
   const addProcessLink = (matchClass) => {

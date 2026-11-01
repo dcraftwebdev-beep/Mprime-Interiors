@@ -231,16 +231,6 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                   </div>
                 </div>
               </a>
-              <a href="/work/" className="nav-item js-nav-item" data-cursor="navItem" data-audio-enter="audio.ratchet" aria-label="Work" data-router-disabled="">
-                <div className="relative">
-                  <div className="nav-item__text t-lh-1.1 t-1.2 js-nav-item-text">
-                    Work
-                  </div>
-                  <div className="nav-item__text--hover t-lh-0.9 absolute t-serif t-1.3 t-italic js-nav-item-hover-text" style={{ paddingLeft: "0.1rem" }}>
-                    Work
-                  </div>
-                </div>
-              </a>
               <a href="/symphony-of-spaces/" className="nav-item js-nav-item" data-cursor="navItem" data-audio-enter="audio.ratchet" aria-label="Symphony of Spaces" data-router-disabled="">
                 <div className="relative">
                   <div className="nav-item__text t-lh-1.1 t-1.2 js-nav-item-text">
@@ -329,23 +319,9 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                 Process
               </span>
             </a>
-            <a href="/work/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Work" data-router-disabled="">
-              <span className="menu__nav-number js-menu-number">
-                04
-              </span>
-              {" "}
-              <span className="menu__text t-ls-tighter relative js-menu-text">
-                {"\nWork\n"}
-                <span className="menu__underline js-active-underline" />
-              </span>
-              {" "}
-              <span className="t-serif t-italic t-ls-tighter menu__hover-text js-menu-hover-text">
-                Work
-              </span>
-            </a>
             <a href="/symphony-of-spaces/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Symphony of Spaces" data-router-disabled="">
               <span className="menu__nav-number js-menu-number">
-                05
+                04
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -360,7 +336,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/contact/" className="menu__nav-item relative d-flex items-start js-menu-item js-nav-contact" data-cursor="hide" aria-label="Contact">
               <span className="menu__nav-number js-menu-number">
-                06
+                05
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -375,7 +351,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/world/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="World">
               <span className="menu__nav-number js-menu-number">
-                07
+                06
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
