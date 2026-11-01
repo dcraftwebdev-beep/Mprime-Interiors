@@ -35,7 +35,7 @@ const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
  * Full-screen field of glossy spheres. Scroll progress (control.progress) moves it through
  * hero float -> gravity drop -> heart -> release past the camera. The cursor repels the spheres.
  */
-export default function GravityField({ hero, control, mouse, onReady }: { hero: Pal; control: React.MutableRefObject<Control>; mouse: React.MutableRefObject<MouseState>; onReady: () => void }) {
+export default function SphereField({ hero, control, mouse, onReady }: { hero: Pal; control: React.MutableRefObject<Control>; mouse: React.MutableRefObject<MouseState>; onReady: () => void }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const readyCb = useRef(onReady);

@@ -25,6 +25,10 @@ const nextConfig = {
       },
     ];
   },
+  // the sphere field page was called Gravity before it became the Studio page
+  async redirects() {
+    return [{ source: '/gravity/', destination: '/studio/', permanent: false }];
+  },
   async rewrites() {
     return {
       // beforeFiles so these win over the plain copies in /public (compressed copies of the big text files)

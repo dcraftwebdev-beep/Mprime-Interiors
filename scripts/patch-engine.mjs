@@ -47,6 +47,11 @@ const PATCHES = [
     '.call((()=>{this.hiddenResolve()}),null,.3),this.hiddenPromise}',
     '.call((()=>{this.hiddenResolve(),window.__mpReady=1,window.dispatchEvent(new Event("mp:ready"))}),null,.3),this.hiddenPromise}',
   ],
+  // the robot (components/LoaderRobot.tsx) leaves quickly like the eyes it replaces, instead of zooming over the page
+  [
+    'hide(e=0){return this.removeEvents(),this.hidden=!0,l.ZP.timeline({delay:e,defaults:{ease:"expo.inOut"}}).to(this.eyes.el,',
+    'hide(e=0){return this.removeEvents(),this.hidden=!0,l.ZP.timeline({delay:e,defaults:{ease:"expo.inOut"}}).to(".loader-robot",{autoAlpha:0,duration:.35,ease:"power2.out"},0).to(this.eyes.el,',
+  ],
   // one card list for Projects and Process: build every card, show only the group of the current URL
   [
     'buildProjects(){this.projects=new s.ZAu,this.projectsHeight=0;for(let e=0;e<window.projects.length;e++){const t=new s.ZAu;t.name=window.projects[e].project.title,',

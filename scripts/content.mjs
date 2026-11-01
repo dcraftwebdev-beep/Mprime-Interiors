@@ -136,9 +136,10 @@ export function applyContent(doc) {
     if (n.childNodes) c.childNodes = n.childNodes.map((k) => deepClone(k, c));
     return c;
   };
-  // standalone pages, in the order they should appear after "Projects"
+  // standalone pages, in the order they should appear after "Projects" (menuOnly: side menu, not the top bar)
   const EXTRA_PAGES = [
     { label: 'Process', href: '/process/' },
+    { label: 'Studio', href: '/studio/', menuOnly: true },
     { label: 'Symphony of Spaces', href: '/symphony-of-spaces/' },
   ];
   const addProcessLink = (matchClass) => {
@@ -148,6 +149,7 @@ export function applyContent(doc) {
       n.__done = true;
       // each copy goes straight after "Projects", so insert in reverse to keep the order above
       for (const page of [...EXTRA_PAGES].reverse()) {
+        if (page.menuOnly && matchClass === 'nav-item') continue;
         const copy = deepClone(n, parent);
         setAttr(copy, 'href', page.href);
         setAttr(copy, 'aria-label', page.label);

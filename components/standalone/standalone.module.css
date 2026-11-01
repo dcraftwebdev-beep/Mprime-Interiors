@@ -18,6 +18,16 @@
 .nav > * {
   pointer-events: auto;
 }
+.logo,
+.links {
+  transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.navScrolled .logo,
+.navScrolled .links {
+  opacity: 0;
+  transform: translate3d(0, -0.6rem, 0);
+  pointer-events: none;
+}
 .logo {
   font-family: 'Saol Display', serif;
   font-size: 1.5rem;
@@ -25,6 +35,11 @@
   color: inherit;
   text-decoration: none;
   white-space: nowrap;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 1.8vw, 1.6rem);
 }
 .links {
   display: flex;
@@ -47,12 +62,122 @@
   font-family: 'Saol Display', serif;
   font-style: italic;
 }
+
+/* round menu button with two dots, as on the rest of the site */
+.menuBtn {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  gap: 4px;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #212121;
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.menuBtn i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.35s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.menuBtn:hover {
+  transform: scale(1.08);
+}
+.menuBtnOpen i:first-child {
+  transform: translateX(4px);
+}
+.menuBtnOpen i:last-child {
+  transform: translateX(-4px);
+}
+
+/* side menu: slides in from the right */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(33, 33, 33, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.scrimOn {
+  opacity: 1;
+  pointer-events: auto;
+}
+.menu {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, 41rem);
+  padding: 7rem clamp(1.5rem, 6vw, 6.25rem) 2.5rem;
+  background: #f1edeb;
+  color: #212121;
+  font-family: 'Neue Montreal', sans-serif;
+  transform: translateX(100%);
+  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.menuOn {
+  transform: none;
+}
+.menuNav {
+  display: flex;
+  flex-direction: column;
+}
+.menuNav a {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  font-family: 'Saol Display', serif;
+  font-size: clamp(2.2rem, 4.4vw, 3.5rem);
+  line-height: 1.12;
+  white-space: nowrap;
+  transition: transform 0.3s ease;
+}
+.menuNav a small {
+  padding-top: 0.75rem;
+  min-width: 1.6rem;
+  font-family: 'Neue Montreal', sans-serif;
+  font-size: 1rem;
+  line-height: 1;
+}
+.menuNav a:hover {
+  font-style: italic;
+  transform: translateX(6px);
+}
+.menuNav a[aria-current='page'] {
+  color: #b9aea8;
+}
+.menuMail {
+  position: absolute;
+  left: clamp(1.5rem, 6vw, 6.25rem);
+  bottom: 2.5rem;
+  color: inherit;
+  font-size: 1rem;
+  text-decoration: none;
+}
+.menuMail:hover {
+  font-family: 'Saol Display', serif;
+  font-style: italic;
+}
+
 @media (max-width: 860px) {
   .logo {
     font-size: 1.15rem;
   }
   .links {
-    font-size: 0.82rem;
-    gap: 0.6rem;
+    display: none;
   }
 }

@@ -17,7 +17,7 @@
 
   // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
   function isEnginePath(path) {
-    return path.indexOf('/symphony-of-spaces') !== 0 && path.indexOf('/gravity') !== 0;
+    return path.indexOf('/symphony-of-spaces') !== 0 && path.indexOf('/studio') !== 0 && path.indexOf('/gravity') !== 0;
   }
   function colorFor(path) {
     if (path.indexOf('/symphony-of-spaces') === 0) return BG.symphony;
@@ -66,7 +66,8 @@
 
   function whenReady() {
     // every page now has a loader of its own on the cover colour: hand over to it straight away
-    setTimeout(lift, location.pathname.indexOf('/symphony-of-spaces') === 0 || document.querySelector('[data-router-wrapper]') ? 60 : 450);
+    var own = /^\/(symphony-of-spaces|studio)\//.test(location.pathname) || document.querySelector('[data-router-wrapper]');
+    setTimeout(lift, own ? 60 : 450);
   }
 
   if (arriving) {

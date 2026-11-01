@@ -68,7 +68,7 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
       </div>
     </div>
   );
-  const Reveal = ({ children, cls = 'mb-0' }: { children: React.ReactNode; cls?: string }) => (
+  const Reveal = ({ children, cls = 'mb-0 t-1.3 t-2@sm t-lh-1.3' }: { children: React.ReactNode; cls?: string }) => (
     <p className={cls} dom2webgl="c:TextReveal" animate-from={REVEAL}>
       {children}
     </p>
@@ -210,13 +210,13 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
         <div className="js-grid-slider mb-5 mb-10@sm overflow-hidden user-select-none " style={{ touchAction: 'pan-y' }} data-cursor="drag" data-cursor-progress="0">
           <div className="container">
             <div className="d-flex items-center">
-              <div className="w-1/2 w-1/4@sm mr-5 mr-8@sm flex-no-shrink pointer-events-none">
+              <div className="w-1/2 w-1/3@sm mr-5 mr-8@sm flex-no-shrink pointer-events-none">
                 <div className="mb-2">
                   <div className="js-grid-slider-text">
-                    <h2 className="mb-1 t-500 t-lh-1.1 t-uppercase t-ls-tight t-base" animate-from="preset: 'fadeUp'">
+                    <h2 className="mb-1 t-500 t-lh-1.1 t-uppercase t-ls-tight t-1.3 t-2@sm" animate-from="preset: 'fadeUp'">
                       {`Stage ${p.stages[0].n}  ${p.stages[0].title}`}
                     </h2>
-                    <p dom2webgl="c:TextReveal" animate-from={REVEAL}>
+                    <p className="t-1.2 t-1.3@sm t-lh-1.3" dom2webgl="c:TextReveal" animate-from={REVEAL}>
                       {p.stages[0].text}
                     </p>
                   </div>

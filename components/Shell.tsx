@@ -319,9 +319,23 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                 Process
               </span>
             </a>
-            <a href="/symphony-of-spaces/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Symphony of Spaces" data-router-disabled="">
+            <a href="/studio/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Studio" data-router-disabled="">
               <span className="menu__nav-number js-menu-number">
                 04
+              </span>
+              {" "}
+              <span className="menu__text t-ls-tighter relative js-menu-text">
+                {"\nStudio\n"}
+                <span className="menu__underline js-active-underline" />
+              </span>
+              {" "}
+              <span className="t-serif t-italic t-ls-tighter menu__hover-text js-menu-hover-text">
+                Studio
+              </span>
+            </a>
+            <a href="/symphony-of-spaces/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Symphony of Spaces" data-router-disabled="">
+              <span className="menu__nav-number js-menu-number">
+                05
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -336,7 +350,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/contact/" className="menu__nav-item relative d-flex items-start js-menu-item js-nav-contact" data-cursor="hide" aria-label="Contact">
               <span className="menu__nav-number js-menu-number">
-                05
+                06
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -351,7 +365,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/world/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="World">
               <span className="menu__nav-number js-menu-number">
-                06
+                07
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">

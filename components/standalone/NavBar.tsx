@@ -1,28 +1,81 @@
-﻿import styles from './standalone.module.css';
+﻿import { useEffect, useState } from 'react';
+import styles from './standalone.module.css';
 
+// top bar: the main pages
 const LINKS = [
   { href: '/', label: 'Index' },
   { href: '/projects/', label: 'Projects' },
   { href: '/process/', label: 'Process' },
   { href: '/symphony-of-spaces/', label: 'Symphony of Spaces' },
-  { href: '/gravity/', label: 'Gravity' },
   { href: '/contact/', label: 'Contact' },
+];
+
+// side menu: every page, in the same order as the site's own menu
+const MENU = [
+  { href: '/', label: 'Index' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/process/', label: 'Process' },
+  { href: '/studio/', label: 'Studio' },
+  { href: '/symphony-of-spaces/', label: 'Symphony of Spaces' },
+  { href: '/contact/', label: 'Contact' },
+  { href: '/world/', label: 'World' },
 ];
 
 /** Header shared by the standalone pages. `tone` is the page surface, so the text stays readable. */
 export default function NavBar({ tone, current }: { tone: 'light' | 'dark'; current: string }) {
+  const [open, setOpen] = useState(false);
+  // like the main site's header: once the page scrolls, the logo and links step away and only the menu button stays
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   return (
-    <header className={`${styles.nav} ${tone === 'dark' ? styles.navDark : ''}`}>
-      <a href="/" className={styles.logo}>
-        M Prime Interiors
-      </a>
-      <nav className={styles.links} aria-label="Main">
-        {LINKS.map((l) => (
-          <a key={l.href} href={l.href} aria-current={l.href === current ? 'page' : undefined} className={l.href === current ? styles.here : undefined}>
-            {l.label}
-          </a>
-        ))}
-      </nav>
-    </header>
+    <>
+      <header className={`${styles.nav} ${tone === 'dark' && !open ? styles.navDark : ''} ${scrolled ? styles.navScrolled : ''}`}>
+        <a href="/" className={styles.logo}>
+          M Prime Interiors
+        </a>
+        <div className={styles.right}>
+          <nav className={styles.links} aria-label="Main">
+            {LINKS.map((l) => (
+              <a key={l.href} href={l.href} aria-current={l.href === current ? 'page' : undefined} className={l.href === current ? styles.here : undefined}>
+                {l.label}
+              </a>
+            ))}
+          </nav>
+          <button type="button" className={`${styles.menuBtn} ${open ? styles.menuBtnOpen : ''}`} onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} aria-controls="side-menu">
+            <i />
+            <i />
+          </button>
+        </div>
+      </header>
+
+      <div className={`${styles.scrim} ${open ? styles.scrimOn : ''}`} onClick={() => setOpen(false)} />
+      <aside id="side-menu" className={`${styles.menu} ${open ? styles.menuOn : ''}`} aria-hidden={!open}>
+        <nav className={styles.menuNav} aria-label="Menu">
+          {MENU.map((l, i) => (
+            <a key={l.href} href={l.href} tabIndex={open ? 0 : -1} aria-current={l.href === current ? 'page' : undefined}>
+              <small>{String(i + 1).padStart(2, '0')}</small>
+              {l.label}
+            </a>
+          ))}
+        </nav>
+        <a className={styles.menuMail} href="mailto:hello@mprimeinteriors.example" tabIndex={open ? 0 : -1}>
+          hello@mprimeinteriors.example
+        </a>
+      </aside>
+    </>
   );
 }
