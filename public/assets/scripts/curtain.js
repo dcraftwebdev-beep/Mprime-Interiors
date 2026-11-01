@@ -42,7 +42,10 @@
   // Coming from another page of this site onto an engine page: treat it as entered (sound stays off, a browser only
   // allows sound after a click on the page itself), so the engine's loader runs without its Enter button and
   // closes by itself once everything has loaded. A first visit from outside the site still gets the Enter button.
-  if (arriving && isEnginePath(location.pathname)) {
+  // The home page always keeps its Enter button: a load of it starts the tab fresh.
+  if (location.pathname === '/') {
+    try { sessionStorage.removeItem('mp-entered'); } catch (e) {}
+  } else if (arriving && isEnginePath(location.pathname)) {
     try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '2'); } catch (e) {}
   }
 
