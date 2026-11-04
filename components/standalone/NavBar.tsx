@@ -15,8 +15,6 @@ const MENU = [
   { href: '/', label: 'Index' },
   { href: '/projects/', label: 'Projects' },
   { href: '/process/', label: 'Process' },
-  { href: '/studio/', label: 'Studio' },
-  { href: '/signature/', label: 'Signature Homes' },
   { href: '/symphony-of-spaces/', label: 'Symphony of Spaces' },
   { href: '/contact/', label: 'Contact' },
   { href: '/world/', label: 'World' },

@@ -25,9 +25,14 @@ const nextConfig = {
       },
     ];
   },
-  // the sphere field page was called Gravity before it became the Studio page
+  // Studio and Signature Homes are hidden for now: their pages stay in the code but send visitors home.
+  // Remove the /studio/ and /signature/ lines (and restore the menu links) to bring them back.
   async redirects() {
-    return [{ source: '/gravity/', destination: '/studio/', permanent: false }];
+    return [
+      { source: '/gravity/', destination: '/', permanent: false },
+      { source: '/studio/', destination: '/', permanent: false },
+      { source: '/signature/', destination: '/', permanent: false },
+    ];
   },
   async rewrites() {
     return {

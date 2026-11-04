@@ -139,8 +139,8 @@ export function applyContent(doc) {
   // standalone pages, in the order they should appear after "Projects" (menuOnly: side menu, not the top bar)
   const EXTRA_PAGES = [
     { label: 'Process', href: '/process/' },
-    { label: 'Studio', href: '/studio/', menuOnly: true },
-    { label: 'Signature Homes', href: '/signature/', menuOnly: true },
+    // hidden for now: { label: 'Studio', href: '/studio/', menuOnly: true },
+    // hidden for now: { label: 'Signature Homes', href: '/signature/', menuOnly: true },
     { label: 'Symphony of Spaces', href: '/symphony-of-spaces/' },
   ];
   const addProcessLink = (matchClass) => {
