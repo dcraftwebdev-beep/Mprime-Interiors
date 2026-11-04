@@ -21,3 +21,7 @@ legacy/
 .claude/
 .DS_Store
 Thumbs.db
+
+# original media dropped in for the World page; the site uses the converted copies in public/assets/world/media
+public/assets/world/pics/
+public/assets/world/videos/

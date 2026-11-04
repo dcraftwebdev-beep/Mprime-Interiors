@@ -29,6 +29,52 @@ export default class MyDocument extends Document<Props> {
           {/* nav hover outline: centred with margin:auto inside a 7rem box, so a label wider than 7rem ("Symphony of Spaces")
               spilled to the right. Give it room to centre on either side. */}
           <style dangerouslySetInnerHTML={{ __html: '.cursor__circle.fill{left:-50vw;right:-50vw}' }} />
+          {/* side menu: eight items no longer fit above the footer (emails, socials) on laptop heights, so the footer
+              sat over the last item (World) and took its clicks. Let clicks pass through the footer's empty space and
+              size the items to the screen height. */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html:
+                '.menu__footer{pointer-events:none}.menu__footer a{pointer-events:auto}' +
+                // photos either side of the centred menu: only where the menu fills the screen with room to spare
+                // (tablet and small laptop); they rise in one after another when the menu opens
+                '.mp-menu-art{display:none}' +
+                '@media (min-width:900px) and (max-width:1365px) and (min-height:560px){.mp-menu-art{display:block;position:absolute;inset:0;pointer-events:none;z-index:0}' +
+                '.mp-menu-art img{position:absolute;display:block;object-fit:cover;border-radius:2px;opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform 1s cubic-bezier(.16,1,.3,1)}' +
+                '.mp-menu-art__a{left:5vw;top:17vh;width:clamp(7rem,11vw,9.5rem);aspect-ratio:4/5}' +
+                '.mp-menu-art__b{left:9vw;bottom:22vh;width:clamp(8rem,13vw,11rem);aspect-ratio:4/3}' +
+                '.mp-menu-art__c{right:6vw;top:21vh;width:clamp(8rem,13vw,11rem);aspect-ratio:4/3}' +
+                '.mp-menu-art__d{right:10vw;bottom:20vh;width:clamp(7rem,11vw,9.5rem);aspect-ratio:4/5}' +
+                '.has-open-mobile-menu .mp-menu-art img{opacity:1;transform:none}' +
+                '.has-open-mobile-menu .mp-menu-art__a{transition-delay:.35s}.has-open-mobile-menu .mp-menu-art__c{transition-delay:.45s}' +
+                '.has-open-mobile-menu .mp-menu-art__b{transition-delay:.55s}.has-open-mobile-menu .mp-menu-art__d{transition-delay:.65s}' +
+                '.menu__nav{position:relative;z-index:1}}' +
+                // current page: was a pale grey sans with a thick bar, hard to read and off from the rest. Now the same
+                // serif in italic, full ink, with a small dot after it, and the same spacing as the other items.
+                '.menu__nav-item.active{color:#212121!important;font-family:Saol Display,Georgia,Cambria,serif!important;font-style:italic;margin-bottom:.6rem!important}' +
+                '@media (min-width:1366px){.menu__nav-item.active{margin-bottom:0!important}}' +
+                '.menu__nav-item.active .menu__underline{display:none!important}' +
+                '.menu__nav-item.active .menu__nav-number{padding-top:.75rem!important;font-style:normal}' +
+                '.menu__nav-item.active .menu__text:after{content:"";display:inline-block;width:.16em;height:.16em;border-radius:50%;background:currentColor;margin-left:.22em;vertical-align:.14em}' +
+                '.menu__nav-item.active .menu__world svg{stroke:#212121}' +
+                '@media (min-width:768px) and (max-height:900px){.menu__inner{padding-top:6.5rem;padding-bottom:7.5rem}.menu__nav-item,.menu__nav-item.active{font-size:3rem!important;line-height:3.3rem!important;margin-bottom:.35rem!important}.menu__nav-number,.menu__nav-item.active .menu__nav-number{padding-top:.55rem!important}}' +
+                '@media (min-width:768px) and (max-height:740px){.menu__nav-item,.menu__nav-item.active{font-size:2.5rem!important;line-height:2.8rem!important;margin-bottom:.25rem!important}.menu__nav-number,.menu__nav-item.active .menu__nav-number{font-size:.85rem!important;padding-top:.45rem!important}}' +
+                '@media (max-width:767px) and (max-height:760px){.menu__nav-item{font-size:2.2rem!important;line-height:2.5rem!important}}',
+            }}
+          />
+          {/* header wordmark (components/Shell.tsx): sized by its height, the width follows the artwork */}
+          <style dangerouslySetInnerHTML={{ __html: '.header__logo svg.mp-logo{height:1.6rem;width:auto;aspect-ratio:1320/170}@media (min-width:768px){.header__logo svg.mp-logo{height:1.8rem}}' }} />
+          {/* contact toggle (New Business / General): the engine only slides the letters of the other section away and
+              some stayed on screen over the active one. Fade the inactive section out (the engine marks it z-index -1),
+              keep General hidden until it is chosen, and let the long projects@ address run past the column. */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html:
+                '.js-content-toggle-section{transition:opacity .45s ease,visibility .45s}' +
+                '.js-content-toggle-section[style*="z-index: -1"],.js-content-toggle-section[data-content="general"]:not([style*="z-index: 10"]){opacity:0;visibility:hidden;pointer-events:none}' +
+                '.js-content-toggle-section[data-content="new-business"]{width:max-content!important;max-width:calc(100vw - 2rem)}',
+            }}
+          />
         </Head>
         <body itemScope itemType="http://schema.org/WebPage" className={bodyClass}>
           <Main />

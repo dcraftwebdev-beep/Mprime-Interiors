@@ -1,0 +1,1039 @@
+/* Signature Homes. Palette and type scale measured from the reference at 1440 x 900 (sizes below are those pixel
+   values turned into vw): near black, warm grey, beige and cream; a wide grotesque for labels and giant words,
+   a light Garamond for text. Fonts are free near-equivalents: Archivo at 125% width and Cormorant Garamond Light. */
+.page {
+  --black: #12100e;
+  --greige: #75736d;
+  --beige: #bdb6a9;
+  --cream: #f7f2e8;
+  --g: max(16px, 2.08vw); /* 30px gutter */
+  --wide: 'Archivo', 'Neue Montreal', sans-serif;
+  --serif: 'Cormorant Garamond', 'Saol Display', Georgia, serif;
+  position: relative;
+  background: var(--black);
+  color: var(--cream);
+  font-family: var(--serif);
+  font-weight: 300;
+  overflow-x: clip;
+}
+.page img,
+.page video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.page p,
+.page h1,
+.page h2,
+.page h3 {
+  margin: 0;
+  font-weight: inherit;
+}
+
+/* surfaces */
+.dark {
+  background: var(--black);
+  color: var(--cream);
+}
+.light {
+  background: var(--cream);
+  color: var(--black);
+}
+.beige {
+  background: var(--beige);
+  color: var(--black);
+}
+.greige {
+  background: var(--greige);
+  color: var(--cream);
+}
+
+/* ---------- type scale (1440 px: 10 / 16 / 30 / 45 / 60 / 107) ---------- */
+.small {
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 500;
+  font-size: max(9px, 0.695vw);
+  line-height: 1.8;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.body {
+  max-width: 24em;
+  font-size: max(15px, 1.11vw);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+.lead {
+  font-size: max(20px, 2.08vw);
+  line-height: 1;
+}
+.leadLg {
+  font-size: max(26px, 3.125vw);
+  line-height: 1;
+}
+.h2 {
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: max(36px, 4.17vw);
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* giant split words: 107 px at 1440, one letter per cell across the full width */
+.word {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--g);
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: max(44px, 7.43vw);
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.wordCell {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4vw;
+}
+.wordClip {
+  display: inline-block;
+  overflow: hidden;
+  line-height: 0.9;
+  padding-top: 0.08em;
+}
+.letter {
+  display: inline-block;
+}
+.wordInsert {
+  display: inline-block;
+  width: 8.3vw;
+  height: 0.68em;
+  overflow: hidden;
+}
+.wordBeige {
+  color: var(--beige);
+}
+.wordDark {
+  color: var(--black);
+}
+.wordLight {
+  color: var(--cream);
+}
+
+/* column grid and its guide lines */
+.cols3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+}
+.cols3 > * {
+  margin: 0 var(--g);
+}
+.media {
+  overflow: hidden;
+}
+.media img {
+  height: auto;
+}
+.guides {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+.guides i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.guides i:first-child {
+  left: 33.333%;
+}
+.guides i:last-child {
+  left: 66.666%;
+}
+
+/* ---------- preloader ---------- */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 var(--g);
+  background: var(--black);
+  color: var(--beige);
+  transition: opacity 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.preloaderOut {
+  opacity: 0;
+  pointer-events: none;
+}
+.preloaderBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--beige);
+  transform-origin: left;
+  transition: transform 0.5s ease;
+}
+
+/* ---------- 3D card, bottom left ---------- */
+.tour {
+  position: fixed;
+  left: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: end;
+  gap: 12px;
+  width: 240px;
+  height: 120px;
+  padding: 10px;
+  background: rgba(247, 242, 232, 0.3);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--black);
+  text-decoration: none;
+}
+.tourImg {
+  height: 100%;
+  overflow: hidden;
+}
+.tourText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tourText b {
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1;
+}
+.tourGo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--black);
+  color: var(--cream);
+  font-size: 13px;
+}
+
+/* ---------- 01 intro (1.5 screens) ---------- */
+.intro {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    linear-gradient(to right, transparent calc(33.333% - 1px), rgba(255, 255, 255, 0.05) calc(33.333% - 1px), rgba(255, 255, 255, 0.05) 33.333%, transparent 33.333%, transparent calc(66.666% - 1px), rgba(255, 255, 255, 0.05) calc(66.666% - 1px), rgba(255, 255, 255, 0.05) 66.666%, transparent 66.666%),
+    linear-gradient(to bottom, #12100e 0%, #12100e 35%, #2f2b27 75%, #4a4640 100%);
+}
+.introLeft {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 66.666%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 22vh;
+}
+.mark {
+  position: relative;
+  z-index: 2;
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: max(44px, 7.43vw);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--beige);
+}
+.introThumb {
+  width: 13.9vw;
+  aspect-ratio: 200 / 270;
+  margin-top: -1.3vw;
+  overflow: hidden;
+}
+.introTag {
+  margin-top: 5vh;
+  text-align: center;
+  color: var(--beige);
+}
+.introPanel {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: var(--black);
+  clip-path: inset(0% 0% 0% 66.666%);
+}
+.introFrame {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+}
+.introQuote {
+  position: absolute;
+  left: 50%;
+  top: 13vh;
+  width: min(44vw, 640px);
+  transform: translateX(-50%);
+  color: var(--beige);
+  text-align: center;
+}
+
+/* ---------- 02 facade / design (7.6 screens) ---------- */
+.facade {
+  padding-top: 18vh;
+}
+.facadeHead {
+  position: relative;
+}
+.facadeHead .word {
+  position: relative;
+  z-index: 2;
+  margin-bottom: -4vw;
+}
+.facadePhoto {
+  aspect-ratio: 400 / 560;
+  overflow: hidden;
+}
+.facadeText {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 22vh 0;
+}
+.facadeText .leadLg {
+  grid-column: 1 / span 2;
+  max-width: 13em;
+  margin: 0 var(--g);
+  color: var(--beige);
+}
+.facadeNote {
+  grid-column: 3;
+  margin: 18vh var(--g) 0;
+}
+.bureau {
+  position: relative;
+  height: 160vh;
+}
+.bureauPhoto {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.bureauCard {
+  position: absolute;
+  right: var(--g);
+  bottom: 12vh;
+  display: grid;
+  grid-template-columns: 1fr 9vw;
+  grid-template-rows: auto 1fr;
+  gap: 2.4vw 1.6vw;
+  width: calc(33.333% * 2 - 2 * var(--g));
+  min-height: 15vw;
+  padding: 1.6vw;
+  background: var(--cream);
+  color: var(--black);
+}
+.bureauCard .lead {
+  grid-column: 1;
+  max-width: 14em;
+}
+.bureauFace {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  overflow: hidden;
+}
+.sky {
+  position: relative;
+  height: 210vh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #5f6b72 0%, #8a8f8c 55%, var(--beige) 100%);
+}
+.skyText {
+  position: sticky;
+  top: 24vh;
+  z-index: 2;
+  width: min(44vw, 640px);
+  margin: 24vh auto 0;
+  text-align: center;
+  color: var(--cream);
+}
+.skyBuilding {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 95vh;
+}
+
+/* ---------- 03 views / light (1.3 screens) ---------- */
+.views {
+  padding: 18vh 0 22vh;
+}
+.viewsPhoto {
+  height: 92vh;
+  margin-top: 4vh;
+  overflow: hidden;
+}
+.viewsText {
+  margin: 20vh auto 0;
+  width: min(44vw, 640px);
+  text-align: center;
+}
+
+/* ---------- 04 location / process (8 screens) ---------- */
+.location {
+  position: relative;
+  padding-bottom: 4vh;
+}
+.locationPhoto {
+  height: 100vh;
+  overflow: hidden;
+}
+.locationLead {
+  width: min(32vw, 470px);
+  margin: 22vh auto 0;
+  text-align: center;
+}
+.weeks {
+  margin-top: 26vh;
+}
+.weeksTitle {
+  margin-bottom: 6vh;
+  text-align: center;
+}
+.weekCard {
+  margin: 0 var(--g);
+}
+.weekMedia {
+  position: relative;
+  aspect-ratio: 400 / 260;
+  overflow: hidden;
+}
+.weekPlay {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(247, 242, 232, 0.85);
+}
+.weekPlay::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  border-left: 8px solid var(--black);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+.weekLabel {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 1;
+  color: var(--cream);
+  font-size: max(15px, 1.11vw);
+}
+.weekNum {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.6em;
+  margin-top: 3vh;
+}
+.weekNum b {
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: max(36px, 4.17vw);
+  line-height: 1;
+}
+.map {
+  position: relative;
+  height: 100vh;
+  margin-top: 26vh;
+  background: var(--cream);
+  overflow: hidden;
+}
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+.map svg path {
+  stroke: var(--beige);
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+}
+.map svg .mapRoad {
+  stroke: rgba(117, 115, 109, 0.25);
+  stroke-width: 1;
+}
+.pin {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translate(-13px, -13px);
+  color: var(--greige);
+}
+.pin i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--greige);
+}
+.pinMain i {
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  background: var(--black);
+}
+.pinMain {
+  color: var(--black);
+  transform: translate(-20px, -20px);
+}
+.stickyWord {
+  position: sticky;
+  bottom: 2vh;
+  z-index: 4;
+  margin-top: 8vh;
+}
+
+/* ---------- 05 courtyard / materials (5.8 screens) ---------- */
+.court {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--cream);
+}
+.courtPhoto {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.courtWord {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
+  color: var(--cream);
+}
+.courtBody {
+  padding: 16vh 0 20vh;
+}
+.courtLead {
+  max-width: 14em;
+  margin: 0 var(--g);
+  color: var(--greige);
+}
+.courtRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  margin-top: 10vh;
+}
+.courtPortrait {
+  grid-column: 2;
+  margin: 0 var(--g);
+  aspect-ratio: 400 / 560;
+  overflow: hidden;
+}
+.courtNote {
+  grid-column: 2;
+  margin: 4vh auto 0;
+  text-align: center;
+}
+.courtWide {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  align-items: start;
+  margin: 24vh 0;
+}
+.courtLand {
+  margin: 0 var(--g);
+  aspect-ratio: 900 / 600;
+  overflow: hidden;
+}
+.courtWide .body {
+  margin: 0 var(--g);
+}
+
+/* ---------- 06 residences / homes (6.8 screens) ---------- */
+.homes {
+  position: relative;
+  padding-bottom: 20vh;
+  overflow: hidden;
+}
+.homesBg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200vh;
+  overflow: hidden;
+}
+.homesBg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(18, 16, 14, 0.35) 0%, rgba(18, 16, 14, 0.6) 60%, var(--black) 100%);
+}
+.homes > *:not(.homesBg) {
+  position: relative;
+  z-index: 1;
+}
+.homesTop {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100vh;
+}
+.homesSub {
+  margin-top: 4vh;
+  text-align: center;
+}
+.stat {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: end;
+  margin-top: 22vh;
+  padding: 0 var(--g);
+}
+.statNum {
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: max(44px, 7.43vw);
+  line-height: 1;
+}
+.statLabel {
+  padding-bottom: 1.6vw;
+  text-align: center;
+}
+.statRight {
+  text-align: right;
+}
+.homesNote {
+  margin: 14vh auto 0;
+  text-align: center;
+}
+.rooms {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  align-items: start;
+  margin-top: 26vh;
+}
+.roomsPhoto {
+  position: relative;
+  margin: 0 var(--g);
+  aspect-ratio: 900 / 640;
+  overflow: hidden;
+}
+.roomsCaption {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 8em;
+  color: var(--cream);
+  text-align: center;
+}
+.roomsTitle {
+  margin: 0 var(--g) 2vh;
+  color: var(--beige);
+}
+.roomList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.roomList li {
+  margin: 0 var(--g);
+}
+.roomList button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.1vw 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.roomList button i {
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(247, 242, 232, 0.4);
+  border-radius: 50%;
+}
+.roomList button i::before,
+.roomList button i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.roomList button i::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.roomOpen button i::after {
+  transform: translate(-50%, -50%);
+}
+.roomBody {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.roomBody p {
+  overflow: hidden;
+}
+.roomOpen .roomBody {
+  grid-template-rows: 1fr;
+}
+.roomOpen .roomBody p {
+  padding-bottom: 1.2vw;
+}
+
+/* ---------- 07 lobby / kitchen (4.8 screens) ---------- */
+.lobbyHead {
+  padding-top: 18vh;
+  text-align: center;
+}
+.split {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+.splitRow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.splitLetter {
+  flex: none;
+  padding: 0 2.6vw;
+  font-family: var(--wide);
+  font-stretch: 125%;
+  font-weight: 400;
+  font-size: max(44px, 7.43vw);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--black);
+}
+.splitGap {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.splitGap img {
+  position: absolute;
+  inset: 0;
+}
+.splitGap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(18, 16, 14, 0.55);
+}
+.splitText {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: min(44vw, 640px);
+  transform: translate(-50%, -50%);
+  color: var(--cream);
+  text-align: center;
+}
+.lobbyBody {
+  padding: 18vh 0 20vh;
+}
+.lobbyNote {
+  margin: 14vh 0 0 calc(66.666% + var(--g));
+}
+.lobbyBig {
+  position: relative;
+  height: 110vh;
+  margin-top: 22vh;
+  overflow: hidden;
+}
+.lobbyCaption {
+  position: absolute;
+  right: var(--g);
+  bottom: 10vh;
+  width: min(30vw, 440px);
+  color: var(--cream);
+}
+.lobbySmall {
+  width: 50%;
+  aspect-ratio: 720 / 480;
+  margin: 24vh auto 0;
+  overflow: hidden;
+}
+
+/* ---------- 08 service (2.6 screens, beige) ---------- */
+.service {
+  padding: 18vh 0 20vh;
+}
+.serviceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: start;
+  margin-top: 12vh;
+}
+.serviceGrid > .lead {
+  margin: 0 var(--g);
+}
+.serviceTabs {
+  grid-column: 2;
+  margin: 18vh var(--g) 0;
+}
+.servicePhoto {
+  position: relative;
+  aspect-ratio: 400 / 520;
+  overflow: hidden;
+}
+.servicePhoto img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 0.7s ease, transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.servicePhoto .servicePhotoOn {
+  opacity: 1;
+  transform: none;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.2vw 2vw;
+  margin: 3vh 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tabs button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(18, 16, 14, 0.5);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.tabs button:hover,
+.tabs .tabOn {
+  color: var(--black);
+}
+.serviceNote {
+  grid-column: 3;
+  margin: 40vh var(--g) 0;
+}
+
+/* ---------- 09 engineering / details (1.2 screens, warm grey) ---------- */
+.details {
+  padding: 16vh 0 18vh;
+}
+.detailsLead {
+  width: min(32vw, 470px);
+  margin: 8vh auto 0;
+  text-align: center;
+}
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 12vh;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.6vw;
+  margin: 0 var(--g);
+  text-align: center;
+}
+
+/* ---------- 10 parking / warranty (2 screens) ---------- */
+.warranty {
+  padding: 18vh 0 22vh;
+}
+.warrantySub {
+  margin-top: 4vh;
+  text-align: center;
+}
+.warrantyRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  margin-top: 22vh;
+}
+.warrantyFig {
+  margin: 0 var(--g);
+}
+.warrantyFig .h2 {
+  display: block;
+  margin-bottom: 2vw;
+  color: var(--beige);
+}
+.warrantyPhoto {
+  margin: 0 var(--g);
+  aspect-ratio: 400 / 520;
+  overflow: hidden;
+}
+.warrantyNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 4vh;
+  margin: 0 var(--g);
+}
+
+/* ---------- 11 footer ---------- */
+.footer {
+  position: relative;
+  z-index: 46;
+  min-height: 420px;
+  padding: 10vh var(--g) 4vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--greige);
+}
+.footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.footer a:hover {
+  color: var(--black);
+}
+.footTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+}
+.footNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.4vw;
+}
+.footBottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 10vh;
+  padding-top: 2vh;
+  border-top: 1px solid rgba(18, 16, 14, 0.1);
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 760px) {
+  .cols3,
+  .facadeText,
+  .courtRow,
+  .courtWide,
+  .rooms,
+  .serviceGrid,
+  .warrantyRow {
+    grid-template-columns: 1fr;
+    row-gap: 6vh;
+  }
+  .facadeText .leadLg,
+  .facadeNote,
+  .courtPortrait,
+  .courtNote,
+  .serviceTabs,
+  .serviceNote {
+    grid-column: 1;
+  }
+  .facadeNote,
+  .serviceTabs,
+  .serviceNote {
+    margin-top: 0;
+  }
+  .introLeft {
+    width: 100%;
+  }
+  .introThumb {
+    width: 36vw;
+  }
+  .introQuote,
+  .skyText,
+  .viewsText,
+  .locationLead,
+  .detailsLead,
+  .splitText {
+    width: 86vw;
+  }
+  .bureauCard {
+    width: calc(100% - 2 * var(--g));
+    grid-template-columns: 1fr 24vw;
+  }
+  .detailGrid {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 6vh;
+  }
+  .stat {
+    grid-template-columns: 1fr 1fr;
+  }
+  .statLabel {
+    display: none;
+  }
+  .lobbyNote {
+    margin-left: var(--g);
+  }
+  .lobbySmall {
+    width: calc(100% - 2 * var(--g));
+  }
+  .tour {
+    display: none;
+  }
+  .guides {
+    display: none;
+  }
+}

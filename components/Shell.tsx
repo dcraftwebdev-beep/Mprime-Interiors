@@ -190,9 +190,14 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
       <header className="header fixed d-flex items-center w-1/1 p-1 px-2@sm z-80 justify-center justify-between@sm">
         <div className="header__logo d-flex absolute relative@sm items-center flex-no-shrink h-1/1 pointer-events-none">
           <a href="/" className="d-block pointer-events-auto" data-cursor="hide">
-            <svg viewBox="0 0 1263.3 159.6" role="img" aria-label="M Prime Interiors">
-              <text x="0" y="122" fontFamily="Saol Display, serif" fontSize="148" textLength="1255" lengthAdjust="spacing">
-                M Prime Interiors
+            {/* wordmark: M PRIME in the display serif, a hairline, INTERIORS small and tracked in the sans */}
+            <svg className="mp-logo" viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors">
+              <text x="2" y="128" fontFamily="Saol Display, Georgia, serif" fontSize="150" letterSpacing="14" textLength="756" lengthAdjust="spacing">
+                M PRIME
+              </text>
+              <rect x="800" y="34" width="3" height="96" />
+              <text x="840" y="101" fontFamily="Neue Montreal, Helvetica, Arial, sans-serif" fontSize="74" letterSpacing="14" textLength="476" lengthAdjust="spacing">
+                INTERIORS
               </text>
             </svg>
           </a>
@@ -275,6 +280,13 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
       </header>
       <div className="menu open overflow-hidden fixed z-70 h-1/1 js-menu">
         <div className="menu__inner absolute h-1/1 d-flex justify-center justify-start@lg items-center js-menu-inner">
+          {/* small photos in the empty space either side of the centred menu (tablet and small laptop widths) */}
+          <div className="mp-menu-art" aria-hidden="true">
+            <img className="mp-menu-art__a" src="/assets/menu/menu-1.jpg" alt="" width={360} height={450} />
+            <img className="mp-menu-art__b" src="/assets/menu/menu-2.jpg" alt="" width={440} height={330} />
+            <img className="mp-menu-art__c" src="/assets/menu/menu-3.jpg" alt="" width={440} height={330} />
+            <img className="mp-menu-art__d" src="/assets/menu/menu-4.jpg" alt="" width={360} height={450} />
+          </div>
           <div className="menu__nav d-flex items-start w-auto w-1/1@lg">
             <a href="/" className="menu__nav-item relative d-flex items-start js-menu-item js-nav-home" data-cursor="hide" aria-label="Index">
               <span className="menu__nav-number js-menu-number">
@@ -333,9 +345,23 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                 Studio
               </span>
             </a>
-            <a href="/symphony-of-spaces/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Symphony of Spaces" data-router-disabled="">
+            <a href="/signature/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Signature Homes" data-router-disabled="">
               <span className="menu__nav-number js-menu-number">
                 05
+              </span>
+              {" "}
+              <span className="menu__text t-ls-tighter relative js-menu-text">
+                {"\nSignature Homes\n"}
+                <span className="menu__underline js-active-underline" />
+              </span>
+              {" "}
+              <span className="t-serif t-italic t-ls-tighter menu__hover-text js-menu-hover-text">
+                Signature Homes
+              </span>
+            </a>
+            <a href="/symphony-of-spaces/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Symphony of Spaces" data-router-disabled="">
+              <span className="menu__nav-number js-menu-number">
+                06
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -350,7 +376,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/contact/" className="menu__nav-item relative d-flex items-start js-menu-item js-nav-contact" data-cursor="hide" aria-label="Contact">
               <span className="menu__nav-number js-menu-number">
-                06
+                07
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -365,7 +391,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/world/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="World">
               <span className="menu__nav-number js-menu-number">
-                07
+                08
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">

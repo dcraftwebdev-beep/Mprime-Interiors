@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import CubeLoader from '../standalone/CubeLoader';
 import NavBar from '../standalone/NavBar';
 import { BG_BLUSH, BG_MUSTARD, PRESETS } from './palettes';
 import type { Control, MouseState } from './SphereField';
@@ -182,18 +183,7 @@ export default function StudioPage() {
       <div className={styles.bg} style={{ background: bg }} />
       <SphereField hero={preset.pal} control={control} mouse={mouse} onReady={onReady} />
 
-      {/* loader: the site's rotating letter cube on pink */}
-      {phase !== 'done' && (
-        <div className={`${styles.loader} ${phase === 'leaving' ? styles.loaderOut : ''}`} role="progressbar" aria-label="Loading">
-          <div className={styles.cubeWrap}>
-            <div className={styles.cube}>
-              {['M', 'P', 'R', 'I', 'M', 'E'].map((l, i) => (
-                <div key={i}>{l}</div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {phase !== 'done' && <CubeLoader leaving={phase === 'leaving'} />}
 
       <NavBar tone="light" current="/studio/" />
 

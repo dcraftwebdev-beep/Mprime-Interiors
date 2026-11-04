@@ -91,6 +91,34 @@ const PATCHES = [
     'this.brownianMotion.update(.5*o.clockDelta)',
     'this.brownianMotion.update(.5*(o.clockDelta>0&&o.clockDelta<1?o.clockDelta:0))',
   ],
+  // end of a project: it used to need about two screens of unbroken wheel scrolling and rewound to zero after a
+  // 75ms pause. Now a short push past the end (30%) carries on by itself, smoothly, to the next project, and a
+  // pause only rewinds after a full second.
+  [
+    'bo(this,"onScroll",(e=>{if(this.transitioning)return;if(o.ASScroll.currentPos<o.ASScroll.maxScroll-10)return void(this.params.scrollPos=this.params.dragPos=this.params.transitionProgress=0);this.setTransitionTimeout(),this.params.scrollPos+=e.deltaY;const t=2*o.window.h;this.params.transitionProgress=(this.params.scrollPos-0)/(t-0)}))',
+    'bo(this,"onScroll",(e=>{if(this.transitioning||this._autoGo)return;if(o.ASScroll.currentPos<o.ASScroll.maxScroll-10)return void(this.params.scrollPos=this.params.dragPos=this.params.transitionProgress=0);this.params.scrollPos+=e.deltaY;const t=.9*o.window.h;this.params.transitionProgress=Math.max(0,this.params.scrollPos/t);this.params.transitionProgress>.3?(clearTimeout(this.transitionTimeout),this._autoGo=!0,v.ZP.killTweensOf(this.params,"scrollPos,dragPos,transitionProgress"),v.ZP.to(this.params,{transitionProgress:1,duration:1.6,ease:"power2.inOut"})):this.setTransitionTimeout()}))',
+  ],
+  [
+    'bo(this,"onDrag",(({oy:e,py:t,y:i})=>{if(this.transitioning)return;',
+    'bo(this,"onDrag",(({oy:e,py:t,y:i})=>{if(this.transitioning||this._autoGo)return;',
+  ],
+  ['this.params.dragPos+=t-i;this.params.transitionProgress=(this.params.dragPos-0)/400}))', 'this.params.dragPos+=t-i;this.params.transitionProgress=Math.max(0,this.params.dragPos/260);this.params.transitionProgress>.3&&(clearTimeout(this.transitionTimeout),this._autoGo=!0,v.ZP.killTweensOf(this.params,"scrollPos,dragPos,transitionProgress"),v.ZP.to(this.params,{transitionProgress:1,duration:1.6,ease:"power2.inOut"}))}))'],
+  ['transitionProgress:0,duration:1,ease:"power2.in"})}),75)}', 'transitionProgress:0,duration:1.2,ease:"power2.out"})}),1100)}'],
+  // World videos: keep playing (muted, looped) instead of freezing on the first frame, and share one <video> and one
+  // texture per file, so the same clip can sit on many tiles without decoding it many times over
+  [
+    'this.assets.itemTextures[t]=n,e.pause(),e.currentTime=0,i()}',
+    'this.assets.itemTextures[t]=n,e.__mpDone&&e.__mpDone(n),e.play().catch((()=>{})),i()}',
+  ],
+  [
+    'o.AssetLoader.add(new Promise((i=>{const s=document.createElement("video");s.crossOrigin=""',
+    'o.AssetLoader.add(new Promise((i=>{const _f=window.worldData[t].file,_c=this.assets._vid||(this.assets._vid={});if(_c[_f])return void _c[_f].then((v=>{this.assets.itemTextures[t]=v,i()}));let _r;_c[_f]=new Promise((r=>{_r=r}));const s=document.createElement("video");s.__mpDone=_r,s.crossOrigin=""',
+  ],
+  // ...and leaving a hovered World video only mutes it again, it keeps playing
+  [
+    'onComplete:()=>{e.material.uniforms.u_texture.value.image.pause()}',
+    'onComplete:()=>{e.material.uniforms.u_texture.value.image.muted=!0}',
+  ],
   // project cards with no link do nothing when clicked
   ['this.hoveredItem&&(this.toProjectTransitionData.bgColor=this.hoveredItem.bgColor', 'this.hoveredItem&&this.hoveredItem.url&&(this.toProjectTransitionData.bgColor=this.hoveredItem.bgColor'],
 ];

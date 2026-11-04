@@ -140,6 +140,7 @@ export function applyContent(doc) {
   const EXTRA_PAGES = [
     { label: 'Process', href: '/process/' },
     { label: 'Studio', href: '/studio/', menuOnly: true },
+    { label: 'Signature Homes', href: '/signature/', menuOnly: true },
     { label: 'Symphony of Spaces', href: '/symphony-of-spaces/' },
   ];
   const addProcessLink = (matchClass) => {
