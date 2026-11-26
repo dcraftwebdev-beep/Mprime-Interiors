@@ -1,0 +1,22 @@
+/* Phones and tablets, upright and sideways, on the 3D site's pages (loaded after style.css). */
+
+/* the top links need a wide screen: below it only the logo and the menu button stay, so nothing runs off the edge */
+@media (max-width: 1279px) {
+  .header .js-nav-inner {
+    display: none !important;
+  }
+}
+
+/* buttons keep their words on one line ("Book a similar space", "Enter level", ...) */
+.btn__text,
+.btn__content {
+  white-space: nowrap;
+}
+
+/* phones sideways: a short screen, so the header and the big words take less height */
+@media (max-height: 500px) and (orientation: landscape) {
+  .header {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+}

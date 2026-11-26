@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>M Prime Interiors: monogram options</title>
+<style>
+  @font-face { font-family: 'Display'; src: url('../public/assets/fonts/CormorantGaramond-Light.woff2') format('woff2'); font-weight: 300; }
+  @font-face { font-family: 'Display'; src: url('../public/assets/fonts/CormorantGaramond-LightItalic.woff2') format('woff2'); font-style: italic; font-weight: 300; }
+  @font-face { font-family: 'Text'; src: url('../public/assets/fonts/HankenGrotesk-Regular.woff2') format('woff2'); }
+  :root { --cream: #f3ede4; --paper: #faf6f0; --green: #1f3a2e; --gold: #a9802f; --ink: #2a2622; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: 'Text', Helvetica, Arial, sans-serif; }
+  header { padding: 56px 64px 24px; display: flex; justify-content: space-between; align-items: end; }
+  header h1 { margin: 0; font: 300 44px/1 'Display', Georgia, serif; letter-spacing: -.01em; }
+  header h1 i { font-style: italic; }
+  header p { margin: 0; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: #7a6a55; }
+  .opt { margin: 0 64px 40px; display: grid; grid-template-columns: 1.15fr 1.6fr 1fr; grid-template-rows: auto auto; gap: 12px; }
+  .opt h2 { grid-column: 1 / -1; margin: 28px 0 8px; display: flex; gap: 18px; align-items: baseline; font: 300 30px/1 'Display', Georgia, serif; }
+  .opt h2 b { font: 400 11px/1 'Text', sans-serif; letter-spacing: .24em; color: var(--gold); }
+  .opt h2 span { font: 400 13px/1.4 'Text', sans-serif; color: #6d6458; letter-spacing: 0; max-width: 560px; }
+  .tile { background: var(--cream); border-radius: 6px; display: flex; align-items: center; justify-content: center; min-height: 300px; position: relative; }
+  .tile.dark { background: var(--green); }
+  .tile small { position: absolute; left: 14px; bottom: 12px; font-size: 9px; letter-spacing: .22em; text-transform: uppercase; color: #9a8b75; }
+  .tile.dark small { color: #8fa597; }
+  .mark { width: 220px; height: 220px; }
+  .lockup { display: flex; align-items: center; gap: 22px; }
+  .lockup svg { width: 92px; height: 92px; }
+  .word { display: flex; flex-direction: column; gap: 9px; }
+  .word b { font: 300 46px/0.9 'Display', Georgia, serif; letter-spacing: .1em; color: var(--green); font-weight: 300; }
+  .word em { font: 400 11px/1 'Text', sans-serif; font-style: normal; letter-spacing: .62em; color: var(--gold); padding-left: 2px; }
+  .dark .word b { color: #f3ede4; }
+  .stack { display: flex; flex-direction: column; gap: 22px; align-items: center; }
+  .icons { display: flex; gap: 18px; align-items: end; }
+  .app { width: 64px; height: 64px; border-radius: 15px; background: var(--green); display: flex; align-items: center; justify-content: center; }
+  .app svg { width: 46px; height: 46px; }
+  .fav { width: 32px; height: 32px; }
+  .fav16 { width: 16px; height: 16px; }
+  footer { margin: 8px 64px 56px; font-size: 12px; color: #7a6a55; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7a5820" />
+      <stop offset=".38" stop-color="#b98c3a" />
+      <stop offset=".52" stop-color="#ead08e" />
+      <stop offset=".66" stop-color="#b98c3a" />
+      <stop offset="1" stop-color="#6e4f1a" />
+    </linearGradient>
+    <path id="ring" d="M100,100 m-79,0 a79,79 0 1,1 158,0 a79,79 0 1,1 -158,0" />
+
+    <!-- A. Twin Arches: a lowercase m drawn as two arched doorways standing on one floor line -->
+    <symbol id="arches" viewBox="0 0 200 200">
+      <g fill="none" stroke-linecap="butt">
+        <path d="M46,152 V98 A27,27 0 0 1 100,98 V152 M100,98 A27,27 0 0 1 154,98 V152" stroke="currentColor" stroke-width="7" />
+        <path d="M57,152 V100 A16,16 0 0 1 89,100 V152 M111,152 V100 A16,16 0 0 1 143,100 V152" stroke="currentColor" stroke-width="1.6" />
+        <path d="M30,152 H170" stroke="currentColor" stroke-width="1.6" />
+        <circle cx="100" cy="58" r="3.4" fill="currentColor" stroke="none" />
+      </g>
+    </symbol>
+
+    <!-- B. MP Ligature: a high contrast serif M whose last stem carries the bowl of the P, in a fine double ring -->
+    <symbol id="mp" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <circle cx="100" cy="100" r="82" fill="none" stroke="currentColor" stroke-width=".7" />
+      <g fill="currentColor" transform="translate(-12,0)">
+        <rect x="47" y="58" width="4.5" height="88" />
+        <polygon points="47,58 60,58 103,140 99,148 95,148" />
+        <polygon points="96,148 100,148 141,58 137,58" />
+        <rect x="137" y="58" width="14" height="88" />
+        <rect x="39" y="56" width="22" height="2.6" />
+        <rect x="38" y="145.5" width="23" height="2.6" />
+        <rect x="129" y="145.5" width="31" height="2.6" />
+        <rect x="129" y="56" width="22" height="2.6" />
+        <path d="M151,56 H164 C182,56 192,67 192,81 C192,95 182,106 164,106 H151 V101.5 H160 C171,101.5 176,93 176,81 C176,69 171,60.5 160,60.5 H151 Z" />
+      </g>
+    </symbol>
+
+    <!-- C. Doorway Seal: a serif M framed by an arched doorway, inside a ring that reads the name -->
+    <symbol id="seal" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="1.4" />
+      <circle cx="100" cy="100" r="68" fill="none" stroke="currentColor" stroke-width=".7" />
+      <text font-family="Text, Helvetica, Arial, sans-serif" font-size="10.5" letter-spacing="2" fill="currentColor">
+        <textPath href="#ring" startOffset="0" textLength="488" lengthAdjust="spacing">M PRIME • INTERIORS • CALM, CONSIDERED SPACES •</textPath>
+      </text>
+      <path d="M70,150 V100 A30,30 0 0 1 130,100 V150" fill="none" stroke="currentColor" stroke-width="2.6" />
+      <path d="M77,150 V101 A23,23 0 0 1 123,101 V150" fill="none" stroke="currentColor" stroke-width=".8" />
+      <path d="M62,150 H138" stroke="currentColor" stroke-width="1.4" />
+      <text x="100" y="142" text-anchor="middle" font-family="Display, Georgia, serif" font-weight="300" font-size="50" fill="currentColor">M</text>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <h1>M Prime <i>monogram</i> options</h1>
+  <p>Brand identity · round one</p>
+</header>
+
+<section class="opt">
+  <h2><b>A</b>Twin Arches<span>A lowercase m drawn as two arched doorways on one floor line, with a small pendant light above. Reads as the letter and as architecture at once. The simplest to animate: a bead draws the arches, then drops in as the light.</span></h2>
+  <div class="tile"><svg class="mark" style="color:var(--green)"><use href="#arches" /></svg><small>Mark</small></div>
+  <div class="tile"><div class="lockup"><svg style="color:var(--gold)"><use href="#arches" fill="url(#gold)" style="color:#a9802f" /></svg><div class="word"><b>M PRIME</b><em>INTERIORS</em></div></div><small>Lockup</small></div>
+  <div class="tile dark"><div class="stack"><svg class="mark" style="width:150px;height:150px;color:#d8b46a"><use href="#arches" /></svg><div class="icons"><div class="app"><svg style="color:#d8b46a"><use href="#arches" /></svg></div><svg class="fav" style="color:#f3ede4"><use href="#arches" /></svg><svg class="fav16" style="color:#f3ede4"><use href="#arches" /></svg></div></div><small>On green · app · favicon</small></div>
+</section>
+
+<section class="opt">
+  <h2><b>B</b>MP Ligature<span>A high contrast serif M whose last stem carries the bowl of the P, set in a fine double ring. The most classic and couture: monogrammed linen, a brass plaque, a wax seal.</span></h2>
+  <div class="tile"><svg class="mark" style="color:var(--green)"><use href="#mp" /></svg><small>Mark</small></div>
+  <div class="tile"><div class="lockup"><svg style="color:#a9802f"><use href="#mp" /></svg><div class="word"><b>M PRIME</b><em>INTERIORS</em></div></div><small>Lockup</small></div>
+  <div class="tile dark"><div class="stack"><svg class="mark" style="width:150px;height:150px;color:#d8b46a"><use href="#mp" /></svg><div class="icons"><div class="app"><svg style="color:#d8b46a"><use href="#mp" /></svg></div><svg class="fav" style="color:#f3ede4"><use href="#mp" /></svg><svg class="fav16" style="color:#f3ede4"><use href="#mp" /></svg></div></div><small>On green · app · favicon</small></div>
+</section>
+
+<section class="opt">
+  <h2><b>C</b>Doorway Seal<span>The serif M standing inside an arched doorway, wrapped in a ring that reads the name and the promise. A badge for packaging, site boards and stamps; the doorway alone works as the small icon.</span></h2>
+  <div class="tile"><svg class="mark" style="color:var(--green)"><use href="#seal" /></svg><small>Mark</small></div>
+  <div class="tile"><div class="lockup"><svg style="color:#a9802f"><use href="#seal" /></svg><div class="word"><b>M PRIME</b><em>INTERIORS</em></div></div><small>Lockup</small></div>
+  <div class="tile dark"><div class="stack"><svg class="mark" style="width:150px;height:150px;color:#d8b46a"><use href="#seal" /></svg><div class="icons"><div class="app"><svg style="color:#d8b46a"><use href="#seal" /></svg></div><svg class="fav" style="color:#f3ede4"><use href="#seal" /></svg><svg class="fav16" style="color:#f3ede4"><use href="#seal" /></svg></div></div><small>On green · app · favicon</small></div>
+</section>
+
+<footer>Colours: deep green #1F3A2E, antique gold #A9802F, cream #F3EDE4. Type: Cormorant Garamond Light and Hanken Grotesk, the site's own fonts.</footer>
+</body>
+</html>

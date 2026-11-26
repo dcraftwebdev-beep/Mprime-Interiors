@@ -1,0 +1,139 @@
+/* The image compare slider (components/ui/image-compare.tsx), in the M Prime look: a square-cornered photograph like the
+   Projects cards, a fine linen-white divider, a round white handle and small pill captions. */
+.root {
+  --line: #fbf8ee;
+  --chip-bg: rgba(251, 248, 238, 0.92);
+  --chip-ink: #2a211b;
+  --handle-bg: #fbf8ee;
+  --handle-ink: #2a211b;
+  --ring: #9a6a3e;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #e2d8cc;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+.root[data-orientation='vertical'] {
+  cursor: ns-resize;
+  touch-action: pan-x;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  /* each picture keeps what is drawn over it (the liquid hover's canvas) inside its own layer */
+  isolation: isolate;
+}
+.layer > img,
+.layer > picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.chip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 6px 11px;
+  border-radius: 9999px;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  font: 500 11px/1 'Hanken Grotesk', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.chip[data-place='end'] {
+  left: auto;
+  right: 12px;
+}
+.chip[data-place='bottom'] {
+  top: auto;
+  bottom: 12px;
+}
+/* the divider: a point that moves with the position, a line through it and the handle on it */
+.pivot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.root .pivot {
+  /* motion moves it with translate in percent of the frame: give it the frame's size, with the point at its top left */
+  width: 100%;
+  height: 100%;
+}
+.rotor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  display: block;
+}
+.line {
+  position: absolute;
+  left: -0.75px;
+  top: -150vmax;
+  width: 1.5px;
+  height: 300vmax;
+  background: var(--line);
+  box-shadow: 0 0 0 0.5px rgba(42, 33, 27, 0.12);
+}
+.handleSlot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+.handle {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  background: var(--handle-bg);
+  color: var(--handle-ink);
+  box-shadow: 0 8px 22px -8px rgba(42, 33, 27, 0.45), 0 1px 3px rgba(42, 33, 27, 0.16);
+  cursor: grab;
+  outline: none;
+  transition: box-shadow 160ms var(--ease);
+}
+.root[data-dragging] .handle {
+  cursor: grabbing;
+  box-shadow: 0 12px 28px -10px rgba(42, 33, 27, 0.55), 0 1px 3px rgba(42, 33, 27, 0.18);
+}
+.handle:focus-visible:not([data-quiet]) {
+  box-shadow: 0 0 0 2px var(--handle-bg), 0 0 0 4px var(--ring);
+}
+.chevrons {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.chevron {
+  display: grid;
+  place-items: center;
+  margin: 0 -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .handle {
+    transition: none;
+  }
+}

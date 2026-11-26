@@ -3,8 +3,9 @@
 import Head from 'next/head';
 import Shell from '../Shell';
 import { FILTERS, TITLE } from '../../content/process.mjs';
+import { abs } from '../../content/site.mjs';
 
-export const bodyClass = "archive post-type-archive post-type-archive-project wp-embed-responsive wp-theme-unseen";
+export const bodyClass = "archive post-type-archive post-type-archive-project wp-embed-responsive wp-theme-mprime";
 
 export default function Page() {
 
@@ -13,11 +14,11 @@ export default function Page() {
       <Head>
         <title key="h0">Our Process | M Prime Interiors</title>
         <meta key="h1" name="description" content="How we take an interior from first conversation to handover in eight clear steps." />
-        <link key="h2" rel="canonical" href="/process/" />
+        <link key="h2" rel="canonical" href={abs("/process/")} />
         <meta key="h4" property="og:type" content="website" />
         <meta key="h5" property="og:title" content="Our Process | M Prime Interiors" />
         <meta key="h6" property="og:description" content="How we take an interior from first conversation to handover in eight clear steps." />
-        <meta key="h7" property="og:url" content="/process/" />
+        <meta key="h7" property="og:url" content={abs("/process/")} />
         <meta key="h8" property="og:image" content="/uploads/2022/11/social-meta.jpg" />
         <meta key="h9" property="og:image:width" content="1200" />
         <meta key="h10" property="og:image:height" content="630" />

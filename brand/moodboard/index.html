@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M Prime Mood Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Cormorant+Unicase:wght@400;500&family=Geist:wght@400;500&family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion, calm and elegant: a studio presenting its look to a client
+   IDEA   the material board a design studio pins up: photographs, paint chips and a type card on linen
+   PICTURE the Residence at night, full width, the title in its quiet sky; then the board itself
+   COLOUR gallery paper ground, warm ink, midnight garden for the opening, bronze as the one accent
+   TYPE   Cormorant Unicase for display, Geist for text (the site's own pair)
+   LAYOUT laptop: image band, board in a 12-column grid, palette chips in rows, type card; phone: one column, two-up chips */
+:root{color-scheme:light dark;--bg:light-dark(#efe7dc,#15110e);--ink:light-dark(#2a211b,#efe7dc);--soft:light-dark(#6f6157,#b5a898);--line:light-dark(rgba(42,33,27,.14),rgba(239,231,220,.16));--card:light-dark(#f7f2eb,#1d1813);--bronze:light-dark(#9a6a3e,#d0a374)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Geist,"Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+.band{padding:clamp(36px,5vw,80px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.display{font-family:"Cormorant Unicase","Cormorant Garamond",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:10px}
+.lede{color:var(--soft);max-width:56ch;margin:0}
+/* the opening picture */
+.hero{position:relative;min-height:min(78svh,760px);display:flex;align-items:flex-end;color:#fbf8ee;background:#0b1c33 url(img/hero.jpg) 62% 50%/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,14,28,.78) 0%,rgba(6,14,28,.45) 42%,rgba(6,14,28,0) 70%),linear-gradient(0deg,rgba(6,14,28,.55),rgba(6,14,28,0) 45%)}
+.hero .in{position:relative;width:100%;max-width:1240px;margin:0 auto;padding:clamp(32px,6vw,72px) max(5vw,16px)}
+.mark{font:500 14px/1 Geist,system-ui,sans-serif;letter-spacing:.02em;opacity:.9;margin:0 0 18px}
+.hero h1{font-size:clamp(44px,6.4vw,92px);max-width:11ch}
+.hero p.sub{margin:18px 0 0;max-width:34em;font-size:17px;opacity:.92}
+/* mood words */
+.words{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:28px}
+.words div{border-top:1px solid var(--line);padding-top:14px}
+.words b{display:block;font:400 28px/1.1 "Cormorant Unicase",Georgia,serif;margin-bottom:6px}
+.words span{color:var(--soft);font-size:15px}
+/* the board */
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(90px,9vw,128px);gap:12px;margin-top:28px}
+.board figure{margin:0;position:relative;overflow:hidden;border-radius:4px;background:var(--card)}
+.board img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.board figure:hover img{transform:scale(1.04)}
+.board figcaption{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:20px;background:rgba(251,248,238,.9);color:#2a211b;font-size:13px;line-height:1.2}
+.a{grid-column:1/6;grid-row:span 4}.b{grid-column:6/10;grid-row:span 2}.c{grid-column:10/13;grid-row:span 2}.d{grid-column:6/9;grid-row:span 2}.e{grid-column:9/13;grid-row:span 2}
+.f{grid-column:1/4;grid-row:span 2}.g{grid-column:4/9;grid-row:span 3}.h{grid-column:9/13;grid-row:span 3}.i{grid-column:1/4;grid-row:span 1}
+.j{grid-column:1/5;grid-row:span 2}.k{grid-column:5/8;grid-row:span 2}.l{grid-column:8/13;grid-row:span 2}
+.chip-row{display:flex;gap:0;height:100%}.chip-row i{flex:1}
+/* palette */
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:28px}
+.sw{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;appearance:none;border:1px solid var(--line);background:var(--card);color:inherit;text-align:left;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;font:inherit;transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.sw:hover{transform:translateY(-3px);box-shadow:0 18px 30px -24px rgba(42,33,27,.6)}
+.sw:focus-visible{outline:2px solid var(--bronze);outline-offset:3px}
+.sw .c{height:118px;position:relative}
+.sw .c small{position:absolute;right:10px;top:10px;font-size:12px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.85);color:#2a211b;opacity:0;transition:opacity .25s}
+.sw.copied .c small{opacity:1}
+.sw .t{padding:12px 14px 14px}
+.sw b{display:block;font-weight:500;font-size:16px}
+.sw code{font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--soft);white-space:nowrap}
+.sw p{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--soft)}
+.group{margin-top:34px;font:500 15px/1 Geist,system-ui,sans-serif}
+/* type card */
+.types{display:grid;gap:0;margin-top:28px;border-top:1px solid var(--line)}
+.type{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
+.type .s{font-size:clamp(30px,3.6vw,48px);line-height:1.1;overflow-wrap:anywhere}
+.type .m b{display:block;font-weight:500}
+.type .m span{color:var(--soft);font-size:14.5px}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+@media(max-width:900px){.board{grid-template-columns:repeat(6,minmax(0,1fr))}.a{grid-column:1/7;grid-row:span 3}.b,.c,.d,.e,.f,.i,.k{grid-column:span 3;grid-row:span 2}.g,.h,.j,.l{grid-column:1/7;grid-row:span 3}}
+@media(max-width:600px){.words{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-auto-rows:84px}.pal{grid-template-columns:repeat(2,minmax(0,1fr))}.sw .c{height:84px}.type{grid-template-columns:1fr;gap:6px}.hero{min-height:70svh;background-position:68% 50%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* the PDF: A4 landscape, five pages: cover, the feeling, the board, the palette, the type. Colours printed exactly. */
+@page{size:A4 landscape;margin:0}
+.print-only{display:none}
+@media print{
+:root{color-scheme:light;--bg:#efe7dc;--ink:#2a211b;--soft:#6f6157;--card:#f7f2eb}
+html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#efe7dc!important}
+.screen-only{display:none!important}
+.print-only{display:block}
+.hero{height:210mm;min-height:0;break-after:page}
+.hero h1{font-size:64px}
+.band{padding:13mm 16mm 0!important;break-inside:avoid}
+#feel,#board,#palette,#type{height:210mm;overflow:hidden;break-after:page}
+#type{break-after:auto;height:auto}
+h2{font-size:36px;margin-bottom:2mm}
+.lede{font-size:13px;max-width:none}
+.words{margin-top:7mm;gap:8mm}
+.words b{font-size:24px}.words span{font-size:13px}
+.feel-pic{margin-top:8mm;height:105mm;border-radius:4px;background:url(img/study.jpg) center 60%/cover no-repeat}
+.board{grid-template-columns:repeat(12,minmax(0,1fr))!important;grid-auto-rows:15.5mm!important;gap:2.4mm!important;margin-top:5mm}
+.board figure{grid-row:auto}
+.a{grid-column:1/6!important;grid-row:1/5!important}.b{grid-column:6/10!important;grid-row:1/3!important}.c{grid-column:10/13!important;grid-row:1/3!important}
+.d{grid-column:6/9!important;grid-row:3/5!important}.e{grid-column:9/13!important;grid-row:3/5!important}
+.f{grid-column:1/4!important;grid-row:5/7!important}.g{grid-column:4/9!important;grid-row:5/8!important}.h{grid-column:9/13!important;grid-row:5/8!important}.i{grid-column:1/4!important;grid-row:7/8!important}
+.j{grid-column:1/5!important;grid-row:8/10!important}.k{grid-column:5/8!important;grid-row:8/10!important}.l{grid-column:8/13!important;grid-row:8/10!important}
+.board figcaption{font-size:10px;padding:3px 8px;left:6px;bottom:6px}
+.pal{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2.6mm;margin-top:2.5mm}
+.sw{border-radius:4px}
+.sw .c{height:15mm}
+.sw .t{padding:2mm 2.6mm 2.4mm}
+.sw b{font-size:11.5px}.sw code{font-size:8.6px;white-space:normal}.sw p{font-size:9px;margin-top:1mm;line-height:1.35}
+.group{margin-top:4mm;font-size:11.5px}
+.types{margin-top:5mm}
+.type{padding:4mm 0;break-inside:avoid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.type .s{font-size:30px}
+footer.band{padding:6mm 16mm 0!important;border-top:0}
+.board figure:hover img,.sw:hover{transform:none;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="in">
+    <p class="mark">M Prime Interiors</p>
+    <h1>Mood board and colour palette</h1>
+    <p class="sub">The look of the new website, gathered in one place: the rooms and materials it shows, the colours it is painted in, and the type it speaks in.</p>
+  </div>
+</header>
+
+<section class="band" id="feel">
+  <div class="wrap">
+    <h2>The feeling</h2>
+    <p class="lede">Calm, considered interiors in light, stone and wood. Warm daylight by day, a glowing house by night, and nothing on the page louder than the rooms themselves.</p>
+    <div class="words">
+      <div><b>Light</b><span>Daylight through tall glass, warm lamps and soft shadow at night.</span></div>
+      <div><b>Stone</b><span>Travertine, honed marble and slate with their veins left to speak.</span></div>
+      <div><b>Wood</b><span>Light oak, walnut and teak, finished by hand to show the grain.</span></div>
+      <div><b>Calm</b><span>Few objects, each one chosen; generous space around them.</span></div>
+    </div>
+    <div class="feel-pic print-only" role="img" aria-label="A study with walnut shelves and an olive garden view"></div>
+  </div>
+</section>
+
+<section class="band" id="board" style="padding-top:0">
+  <div class="wrap">
+    <h2>Mood board</h2>
+    <p class="lede">Rooms and details from the studio's imagery used across the site.</p>
+    <div class="board">
+      <figure class="a"><img src="img/kitchen.jpg" alt="Kitchen with a travertine island, walnut wall and olive trees outside"><figcaption>Travertine and walnut</figcaption></figure>
+      <figure class="b"><img src="img/bedroom.jpg" alt="Bedroom in linen and warm wood facing a garden"><figcaption>Linen and daylight</figcaption></figure>
+      <figure class="c"><img src="img/oak.jpg" alt="Close detail of a light oak stool"><figcaption>Light oak</figcaption></figure>
+      <figure class="d"><img src="img/driftwood.jpg" alt="Sculptural driftwood against a plaster wall"><figcaption>Natural form</figcaption></figure>
+      <figure class="e"><img src="img/dining.jpg" alt="Dining room with pale chairs and a glass table"><figcaption>Quiet dining</figcaption></figure>
+      <figure class="f"><img src="img/chair.jpg" alt="Bent oak chair with an orange and books"><figcaption>One chosen piece</figcaption></figure>
+      <figure class="g"><img src="img/living.jpg" alt="Living room with a low cream sofa and stone coffee table"><figcaption>Low and soft</figcaption></figure>
+      <figure class="h"><img src="img/stone.jpg" alt="Dark stone counter with ceramic vases and rattan lights"><figcaption>Stone and clay</figcaption></figure>
+      <figure class="i"><div class="chip-row" role="img" aria-label="Material colours: oak, travertine, walnut, stone, olive"><i style="background:#dcbfa2"></i><i style="background:#c9a77e"></i><i style="background:#603416"></i><i style="background:#62554d"></i><i style="background:#7f7153"></i></div></figure>
+      <figure class="j"><img src="img/fireplace.jpg" alt="Lounge with grey sofas and a fireplace in a plaster wall"><figcaption>Fire and plaster</figcaption></figure>
+      <figure class="k"><img src="img/ochre.jpg" alt="Ochre velvet sofa under a dark abstract painting"><figcaption>A warm accent</figcaption></figure>
+      <figure class="l"><img src="img/dusk.jpg" alt="The Residence at dusk with olive trees and the sea beyond"><figcaption>The Residence at dusk</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="palette" style="padding-top:0">
+  <div class="wrap">
+    <h2>Colour palette</h2>
+    <p class="lede">The colours of the website, with the codes to use them anywhere. The material colours are sampled from the photographs themselves.<span class="screen-only"> Click a colour to copy its code.</span></p>
+    <p class="group">The website</p>
+    <div class="pal" id="pal-site"></div>
+    <p class="group">Materials</p>
+    <div class="pal" id="pal-mat"></div>
+    <p class="group">Accents</p>
+    <div class="pal" id="pal-acc"></div>
+  </div>
+</section>
+
+<section class="band" id="type" style="padding-top:0">
+  <div class="wrap">
+    <h2>Typography</h2>
+    <p class="lede">Five typefaces, all free to use under the SIL Open Font License.</p>
+    <div class="types">
+      <div class="type"><div class="s" style="font-family:'Cormorant Unicase',Georgia,serif;text-transform:uppercase">Made for how you live</div><div class="m"><b>Cormorant Unicase</b><span>Display: headings and titles across the site.</span></div></div>
+      <div class="type"><div class="s" style="font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;font-style:italic">Symphony of Spaces</div><div class="m"><b>Cormorant Garamond</b><span>Serif: elegant secondary lines and the Symphony menu.</span></div></div>
+      <div class="type"><div class="s" style="font-family:Geist,system-ui,sans-serif;font-size:clamp(24px,2.4vw,32px)">Considered interiors in light, stone and wood.</div><div class="m"><b>Geist</b><span>Text: navigation, paragraphs and buttons.</span></div></div>
+      <div class="type"><div class="s" style="font-family:Bellefair,Georgia,serif;text-transform:uppercase">The Shape of Stone</div><div class="m"><b>Bellefair</b><span>Chapter titles in The Symphony of Spaces.</span></div></div>
+      <div class="type"><div class="s" style="font-family:Outfit,system-ui,sans-serif;font-size:clamp(24px,2.4vw,32px)">Hi, I'm Maya. May I help you?</div><div class="m"><b>Outfit</b><span>The M Prime assistant (the chat on every page).</span></div></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap"><span>M Prime Interiors · Website mood board, November 2026</span><span>Made by Dinesh Babu · dineshbabu1748@gmail.com · 6383091748</span></div>
+</footer>
+
+<script>
+{
+  const SITE = [
+    ['Midnight Garden', '#0b1c33', 'The home page: the night sky over the Residence.'],
+    ['Warm Ink', '#2a211b', 'Text and headings on light pages.'],
+    ['Gallery Paper', '#efe7dc', 'Light pages: Our Clients, the assistant, this board.'],
+    ['Blush Plaster', '#efded9', 'Project pages and the loading screen.'],
+    ['Linen White', '#fbf8ee', 'Light text on photographs and dark scenes.'],
+  ];
+  const MAT = [
+    ['Light Oak', '#dcbfa2', 'Sampled from the oak stool.'],
+    ['Travertine', '#c9a77e', 'Sampled from the kitchen island.'],
+    ['Plaster', '#d8c4b3', 'Sampled from the warm plaster walls.'],
+    ['Walnut', '#603416', 'Sampled from the walnut panelling.'],
+    ['Slate Stone', '#62554d', 'Sampled from the stone counter.'],
+    ['Olive Grove', '#7f7153', 'Sampled from the olive trees in the views.'],
+  ];
+  const ACC = [
+    ['Bronze', '#9a6a3e', 'The one accent: counts, labels and small details.'],
+    ['Lamp Glow', '#6d4425', 'The lit interior seen through the glass at night.'],
+    ['Plum', '#a2416d', 'The assistant: buttons and highlights.'],
+    ['Ember', '#ef9155', 'The assistant orb\'s warm side.'],
+  ];
+  const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(', '); };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const card = ([name, hex, use]) => '<button class="sw" type="button" data-hex="' + hex + '" aria-label="Copy ' + esc(name) + ' ' + hex + '">' +
+    '<div class="c" style="background:' + hex + '"><small>Copied</small></div>' +
+    '<div class="t"><b>' + esc(name) + '</b><code>' + hex.toUpperCase() + ' · RGB ' + rgb(hex) + '</code><p>' + esc(use) + '</p></div></button>';
+  document.getElementById('pal-site').innerHTML = SITE.map(card).join('');
+  document.getElementById('pal-mat').innerHTML = MAT.map(card).join('');
+  document.getElementById('pal-acc').innerHTML = ACC.map(card).join('');
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.sw'); if (!b) return;
+    const hex = b.dataset.hex.toUpperCase();
+    const done = () => { b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1400); };
+    try { navigator.clipboard.writeText(hex).then(done, () => {}); } catch (err) {}
+  });
+}
+</script>
+</body>
+</html>

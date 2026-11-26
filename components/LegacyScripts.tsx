@@ -1,14 +1,18 @@
 import { useEffect } from 'react';
 
 const SCRIPTS = [
+  // (home-hero.js, the painting home, is unmounted: the home page is the Residence, public/welcome/)
   '/assets/scripts/manifest.js',
   '/assets/scripts/vendor.js',
-  '/assets/scripts/theme.js',
+  '/assets/scripts/theme.js?v=20261126b',
+  // the home room's tiled floor (instead of the water) and its flower pots
+  '/assets/scripts/home-decor.js',
 ];
 
 declare global {
   interface Window {
-    __unseenBooted?: boolean;
+    __mprimeBooted?: boolean;
+    __mpWelcome?: boolean;
   }
 }
 
@@ -16,8 +20,8 @@ declare global {
 // It must start only after React has finished hydrating, otherwise React would patch over its changes.
 export default function LegacyScripts() {
   useEffect(() => {
-    if (window.__unseenBooted) return;
-    window.__unseenBooted = true;
+    if (window.__mprimeBooted) return;
+    window.__mprimeBooted = true;
 
     const load = (src: string) =>
       new Promise<void>((resolve, reject) => {

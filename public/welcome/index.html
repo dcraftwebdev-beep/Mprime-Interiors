@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- served at / (the home page): its own files stay under /welcome/ -->
+  <base href="/welcome/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>M Prime Interiors | Interior Design Studio in Tamil Nadu and Bengaluru</title>
+  <meta name="description" content="M Prime Interiors designs calm, considered homes, workplaces and hotels across Tamil Nadu and Bengaluru. Step inside The Residence and look around every room in 360 degrees.">
+  <link rel="canonical" href="https://www.mprimeinteriors.example/">
+  <meta property="og:url" content="https://www.mprimeinteriors.example/">
+  <!-- on this computer the canonical follows the address being browsed (as in /assets/scripts/curtain.js) -->
+  <script>if(/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)){document.querySelector('link[rel="canonical"]').href=location.origin+location.pathname;document.querySelector('meta[property="og:url"]').content=location.origin+location.pathname;}</script>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The Residence | M Prime Interiors">
+  <meta property="og:description" content="Step inside a home by M Prime. Look around the rooms in 360 degrees and touch any piece to discover it.">
+  <meta name="theme-color" content="#f3eee6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23efe7dc'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' font-family='Georgia' fill='%23212121'%3EM%3C/text%3E%3C/svg%3E">
+  <!-- the site's own fonts (the same files the other pages use) -->
+  <link rel="preload" href="/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/mprime/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="scenes.json" as="fetch" crossorigin>
+  <link rel="preload" href="pano/approach/exterior-night.webp" as="image">
+  <link rel="stylesheet" href="css/residence.css?v=42">
+  <script>
+    /* this is the site's welcome page: mark the tab as welcomed so home opens directly afterwards
+       (public/assets/scripts/curtain.js sends a tab's first visit to / here) */
+    try { sessionStorage.setItem('mp-welcomed', '1'); if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
+  </script>
+</head>
+<body class="is-loading">
+  <!-- the approach (js/approach.js): the Residence from its garden; scrolling walks through the glass into the Living Hall -->
+  <section class="approach" id="approach" data-frames="121" aria-label="The Residence by M Prime">
+    <canvas class="approach__film" id="approachFilm" aria-hidden="true"></canvas>
+    <header class="approach__top">
+      <a class="approach__mark" href="/" aria-label="M Prime Interiors, the website"><svg class="logo" viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors"><text x="2" y="128" font-family="MP Unicase, Cormorant Garamond, Georgia, serif" font-size="150" letter-spacing="14" textLength="756" lengthAdjust="spacing">M PRIME</text><rect x="800" y="34" width="3" height="96"></rect><text x="840" y="101" font-family="Hanken Grotesk, Helvetica, Arial, sans-serif" font-size="74" letter-spacing="14" textLength="476" lengthAdjust="spacing">INTERIORS</text></svg></a>
+      <a class="mbtn" href="/projects/">View our projects</a>
+    </header>
+    <div class="approach__copy">
+      <h1 class="approach__title" aria-label="Made for how you live."><span class="approach__w" style="--d:0.25s">Made</span> <span class="approach__w" style="--d:0.36s">for</span><br><span class="approach__w" style="--d:0.47s">how</span> <span class="approach__w" style="--d:0.58s">you</span> <span class="approach__w" style="--d:0.69s">live.</span></h1>
+      <p class="approach__line">Considered interiors in light, stone and wood, for homes, workplaces and hotels. Scroll to step inside.</p>
+      <a class="mbtn mbtn--line" href="/contact/">Book a consultation</a>
+    </div>
+    <!-- the second words, while the film walks in (js/approach.js shows them: .is-walk) -->
+    <div class="approach__copy approach__copy--walk" aria-hidden="true">
+      <h2 class="approach__title"><span class="approach__w" style="--d:0s">Every</span> <span class="approach__w" style="--d:0.08s">room,</span><br><span class="approach__w" style="--d:0.16s">a feeling.</span></h2>
+      <p class="approach__line">Light through the glass, stone underfoot, and pieces made for the life inside. Keep scrolling to walk in.</p>
+      <a class="mbtn mbtn--line" href="/projects/" tabindex="-1">View our projects</a>
+    </div>
+    <!-- the site's footer, as on its other pages: sound bottom left, M Prime World in the middle, the year on the right -->
+    <footer class="approach__foot">
+      <button class="apf-sound" id="approachSound" type="button" aria-label="Sound" aria-pressed="true" data-icon="none"><span class="apf-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+      <a class="apf-world" href="/world/" aria-label="M Prime World"><span class="apf-world__l">M Prime</span><span class="apf-world__c"><svg aria-hidden="true"><use href="/assets/images/svgsprite.svg#globe"></use></svg></span><span class="apf-world__r">World</span></a>
+      <span class="apf-cr">&copy;2026</span>
+    </footer>
+  </section>
+
+  <canvas id="gl" class="gl" aria-label="360 degree view of the residence. Drag to look around."></canvas>
+  <div class="veil" aria-hidden="true"></div>
+
+  <!-- the points in the room (placed by js/residence.js every frame) -->
+  <div class="spots" id="spots"></div>
+
+  <!-- the welcome, soft editorial: cream page, the wordmark and nav, a serif headline, and the real room live in a wide
+       frame (the canvas shows through it). Step inside opens the frame to the whole screen. -->
+  <section class="intro" id="intro" aria-live="polite">
+    <div class="ed-window" id="edWindow" aria-hidden="true"></div>
+    <header class="ed-head reveal" data-reveal="0.1"><a class="ed-mark" href="/" aria-label="M Prime Interiors, the website"><svg class="logo" viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors"><text x="2" y="128" font-family="MP Unicase, Cormorant Garamond, Georgia, serif" font-size="150" letter-spacing="14" textLength="756" lengthAdjust="spacing">M PRIME</text><rect x="800" y="34" width="3" height="96"></rect><text x="840" y="101" font-family="Hanken Grotesk, Helvetica, Arial, sans-serif" font-size="74" letter-spacing="14" textLength="476" lengthAdjust="spacing">INTERIORS</text></svg></a></header>
+    <p class="ed-eyebrow reveal" data-reveal="0.35"><i></i>The Residence<i></i></p>
+    <h1 class="ed-title display" aria-label="Spaces to slow down."><span class="reveal-line" data-chars data-delay="0.5">Spaces to slow down.</span></h1>
+    <div class="ed-frame reveal" data-reveal="0.9" id="edFrame">
+      <div class="ed-frame__load" id="introProgress"><div class="intro__bar"><i id="introBar"></i></div><span id="introCount">0%</span></div>
+      <p class="ed-frame__cap"><span id="edRoom">Living Hall</span> · five rooms to explore</p>
+    </div>
+    <div class="ed-foot reveal" data-reveal="1.2">
+      <button class="mbtn mbtn--dark mbtn--lg" id="enterBtn" type="button">Step inside</button>
+    </div>
+  </section>
+
+  <!-- top bar: the wordmark and the way into the website -->
+  <header class="top">
+    <a class="top__brand" href="/" id="brandLink" aria-label="M Prime Interiors, enter the website">
+      <svg class="logo" viewBox="0 0 1320 170" aria-hidden="true"><text x="2" y="128" font-family="Cormorant Garamond, Georgia, serif" font-size="150" letter-spacing="14" textLength="756" lengthAdjust="spacing">M PRIME</text><rect x="800" y="34" width="3" height="96"></rect><text x="840" y="101" font-family="Hanken Grotesk, Helvetica, Arial, sans-serif" font-size="74" letter-spacing="14" textLength="476" lengthAdjust="spacing">INTERIORS</text></svg>
+    </a>
+    <div class="top__right">
+      <button class="pill pill--glass icon-only" id="motionBtn" type="button" aria-label="Look with your phone" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+      </button>
+      <button class="pill pill--glass icon-only sound" id="soundBtn" type="button" aria-label="Sound off" aria-pressed="true" title="Sound">
+        <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+      <!-- the contact page's button -->
+      <a class="mbtn" href="/projects/" id="siteLink">View our projects</a>
+    </div>
+  </header>
+
+  <!-- the room's name, bottom left -->
+  <div class="room" id="roomInfo">
+    <p class="room__index" id="roomIndex">Room 1 of 3</p>
+    <h2 class="display room__name" id="roomName">Drawing Room</h2>
+    <p class="room__hint" id="hintText">Drag to look around, tap a point to see the piece</p>
+  </div>
+
+  <!-- rooms -->
+  <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+
+  <!-- the product card -->
+  <aside class="card" id="card" aria-hidden="true" aria-labelledby="cardName" role="dialog">
+    <div class="card__media">
+      <img id="cardImg" alt="">
+      <button class="card__close" id="cardClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="card__body">
+      <p class="card__meta"><span id="cardCollection"></span><span id="cardPos"></span></p>
+      <h3 class="display card__name" id="cardName"></h3>
+      <p class="card__line" id="cardLine"></p>
+      <dl class="card__specs">
+        <div><dt>Materials</dt><dd id="cardMaterials"></dd></div>
+        <div><dt>Size</dt><dd id="cardSize"></dd></div>
+        <div><dt>Price</dt><dd id="cardPrice"></dd></div>
+      </dl>
+      <div class="card__actions">
+        <a class="mbtn mbtn--card" id="cardEnquire" href="/contact/">Enquire</a>
+        <span class="card__nav">
+          <button type="button" id="cardPrev" aria-label="Previous piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="cardNext" aria-label="Next piece"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- saved pieces -->
+  <aside class="board" id="board" aria-hidden="true" aria-label="Your selection">
+    <div class="board__head">
+      <h3 class="display">Your selection</h3>
+      <button class="card__close" id="boardClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <ul class="board__list" id="boardList"></ul>
+    <p class="board__empty" id="boardEmpty">Nothing saved yet.</p>
+    <a class="pill pill--dark board__cta" id="boardEnquire" href="/contact/">Enquire about these pieces</a>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="nogl" id="nogl"><p>This view needs WebGL 2. <a href="/">Enter the website</a></p></div>
+
+  <script type="module" src="js/residence.js?v=18"></script>
+  <script type="module" src="js/approach.js?v=17"></script>
+  <script type="module" src="js/handoff.js?v=2"></script>
+  <script type="module" src="js/outdoors.js?v=4"></script>
+<script src="/assets/scripts/concierge.js?v=12" defer></script>
+</body>
+</html>

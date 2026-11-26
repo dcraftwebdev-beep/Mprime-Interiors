@@ -1,4 +1,4 @@
-/* Studio: about and services, over the sphere field. The site's own type (Saol Display titles, Neue Montreal text),
+/* Studio: about and services, over the sphere field. The site's own type (Cormorant Garamond titles, Hanken Grotesk text),
    ink and pink, laid out like the project pages: small uppercase labels, big serif titles, numbered lists. */
 .page {
   --ink: #212121;
@@ -8,12 +8,12 @@
   --gutter: clamp(1rem, 3vw, 2.5rem);
   position: relative;
   color: var(--ink);
-  font-family: 'Neue Montreal', sans-serif;
+  font-family: 'Hanken Grotesk', sans-serif;
   letter-spacing: -0.01em;
   overflow-x: clip;
 }
 .page em {
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-style: italic;
   font-weight: 400;
 }
@@ -43,7 +43,7 @@
   text-transform: uppercase;
 }
 .title {
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 400;
   font-size: clamp(2.6rem, 6.2vw, 7rem);
   line-height: 0.95;
@@ -88,7 +88,7 @@
 }
 .heroTitle {
   margin-top: auto;
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 400;
   font-size: clamp(3rem, 8.4vw, 10rem);
   line-height: 0.92;
@@ -189,7 +189,7 @@
   font-size: clamp(0.85rem, 0.9vw, 1rem);
 }
 .serviceName {
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 400;
   font-size: clamp(2rem, 3.6vw, 4rem);
   line-height: 1;
@@ -243,7 +243,7 @@
 }
 .stepTitle {
   margin: 1.4rem 0 0.8rem;
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-weight: 400;
   font-size: clamp(2rem, 3.2vw, 3.4rem);
   line-height: 1;
@@ -258,7 +258,7 @@
   text-decoration-thickness: 1px;
 }
 .textLink:hover {
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-style: italic;
 }
 
@@ -269,7 +269,7 @@
   display: inline-block;
   color: inherit;
   text-decoration: none;
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: clamp(3rem, 8.4vw, 10rem);
   line-height: 0.92;
   letter-spacing: -0.025em;
@@ -294,7 +294,7 @@
   text-decoration: none;
 }
 .footBar a:hover {
-  font-family: 'Saol Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-style: italic;
 }
 .footBar nav {

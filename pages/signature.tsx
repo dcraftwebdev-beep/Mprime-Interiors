@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import SignaturePage from '../components/signature/SignaturePage';
 import GlobalStyles from '../components/standalone/GlobalStyles';
+import { abs } from '../content/site.mjs';
 
 export const getStaticProps = () => ({ props: { bodyClass: 'signature-page' } });
 
@@ -12,7 +13,7 @@ export default function Signature() {
       <Head>
         <title key="title">{title}</title>
         <meta key="description" name="description" content={description} />
-        <link key="canonical" rel="canonical" href="/signature/" />
+        <link key="canonical" rel="canonical" href={abs("/signature/")} />
         <meta key="og:title" property="og:title" content={title} />
         <meta key="og:description" property="og:description" content={description} />
         {/* free near-equivalents of the reference fonts: a wide grotesque and a light Garamond */}

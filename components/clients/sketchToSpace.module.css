@@ -1,0 +1,158 @@
+/* "From sketch to space" on Our Clients, in the project pages' look: the two-part title (serif italic over sans
+   capitals), the overview row with small labels, then cards like the Projects page's: the picture, the name over the
+   kind of space, the arrow on the right and a fine rule below that fills on hover. */
+.section {
+  --wrap: min(1200px, calc(100% - 2 * clamp(20px, 4vw, 64px)));
+  position: relative;
+  padding: clamp(72px, 10vw, 140px) 0 clamp(80px, 9vw, 130px);
+  color: #000;
+}
+.head {
+  width: var(--wrap);
+  margin: 0 auto clamp(40px, 5vw, 80px);
+}
+.titles {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 clamp(36px, 4vw, 64px);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.serifLine {
+  padding-left: 0.12em;
+  font: italic 400 clamp(40px, 6vw, 120px) / 1 'Cormorant Garamond', Georgia, serif;
+  letter-spacing: -0.0167em;
+}
+.sansLine {
+  font: 400 clamp(40px, 6vw, 120px) / 1 'Hanken Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.0167em;
+}
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 6vw, 110px);
+}
+.label {
+  margin: 0 0 0.5em;
+  font: 500 clamp(11px, 0.8vw, 14px) / 1.5 'Hanken Grotesk', system-ui, sans-serif;
+  text-transform: uppercase;
+}
+.big {
+  margin: 0;
+  font: 300 clamp(20px, 2vw, 34px) / 1.3 'Hanken Grotesk', system-ui, sans-serif;
+}
+.list {
+  margin: 0;
+  max-width: 22em;
+  font: 500 clamp(15px, 1.2vw, 20px) / 1.3 'Hanken Grotesk', system-ui, sans-serif;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 10px 20px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: #212121;
+  font: 400 clamp(14px, 1.05vw, 16px) / 1.3 'Hanken Grotesk', system-ui, sans-serif;
+  text-decoration: none;
+  transition: background 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cta svg {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cta:hover {
+  background: #fff;
+}
+.cta:hover svg {
+  transform: translate(2px, 2px);
+}
+.grid {
+  width: var(--wrap);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 56px) clamp(20px, 2.6vw, 44px);
+}
+.card {
+  min-width: 0;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.info {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.name {
+  font: 500 clamp(16px, 1.2vw, 20px) / 1.1 'Hanken Grotesk', system-ui, sans-serif;
+}
+.meta {
+  font: 500 clamp(11px, 0.8vw, 14px) / 1.3 'Hanken Grotesk', system-ui, sans-serif;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.arrow {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-bottom: 4px;
+  fill: currentColor;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+.rule::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card:hover .rule::after,
+.info:focus-visible .rule::after {
+  transform: scaleX(1);
+}
+.card:hover .arrow {
+  transform: translate(2px, 2px);
+}
+.info:focus-visible {
+  outline: none;
+}
+@media (max-width: 760px) {
+  .grid,
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rule::after,
+  .arrow {
+    transition: none;
+  }
+}

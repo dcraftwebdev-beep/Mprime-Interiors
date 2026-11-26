@@ -19,7 +19,7 @@ const DEFAULT_FILTERS = ['Residential', 'Commercial', 'Hospitality', 'Styling'];
 export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected Projects', filters = DEFAULT_FILTERS }: { cta?: Cta; children: ReactNode; data?: string; title?: string; filters?: string[] }) {
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: "\n@font-face{font-family:Neue Montreal;font-style:normal;font-weight:400;src:url(/assets/fonts/NeueMontreal-Regular.woff2) format(\"woff2\"),url(/assets/fonts/NeueMontreal-Regular.woff) format(\"woff\")}@font-face{font-family:Saol Display;font-style:normal;font-weight:400;src:url(/assets/fonts/SaolDisplay-Light.woff2) format(\"woff2\"),url(/assets/fonts/SaolDisplay-Light.woff) format(\"woff\")}@font-face{font-family:Saol Display;font-style:italic;font-weight:400;src:url(/assets/fonts/SaolDisplay-LightItalic.woff2) format(\"woff2\"),url(/assets/fonts/SaolDisplay-LightItalic.woff) format(\"woff\")}.loader{align-items:center;background:#212121;color:#424242;display:flex;font-family:Neue Montreal,sans-serif;height:100%;justify-content:center;left:0;position:fixed;text-align:center;top:0;width:100%;z-index:12000}.loader__progress{background:#efded9;overflow:hidden;position:absolute;transform:translateY(100%);z-index:1}.loader__progress,.loader__progress>div{height:100%;transition:transform 1s ease-out;width:100%}.loader__progress>div{transform:translateY(-100%)}.loader__inner,.loader__progress>div{align-items:center;display:flex;justify-content:center}.loader__inner{flex-direction:column;position:relative}.loader__tagline,.loader__title{position:relative;z-index:1}.loader__eyes-container{position:absolute;top:-9.5rem;width:12.8rem}@media (min-width:768px){.loader__eyes-container{top:-10.5rem;width:14.4rem}}.loader__eyes{display:none;height:auto;transform:scale(0);width:100%}.loader__title{display:block;font-size:1.125rem;letter-spacing:-.025rem;margin-bottom:.35rem;text-transform:uppercase}.loader__tagline{font-size:1rem;letter-spacing:-.025rem;line-height:1.15;margin-bottom:1.75rem}.loader .btn{bottom:-2.5rem}.loader .btn,.loader__btn{opacity:0;position:absolute;visibility:hidden}.loader__btn{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:none;border:0;bottom:4rem;color:#000;cursor:pointer;display:block;font-size:.7rem;font-weight:500;overflow:hidden;padding:0 0 .1rem;text-transform:uppercase;z-index:2}.loader__btn span{background:#000;bottom:0;display:block;height:1px;position:absolute;transition:transform .2s ease-out;width:50%}.loader__btn span:first-child{left:0}.loader__btn span:last-child{right:0}.loader__btn:hover span:first-child{transform:translateX(-101%)}.loader__btn:hover span:last-child{transform:translateX(101%)}.loader__wrap{perspective:32rem;position:absolute;top:-9rem;z-index:-1}.loader__box{height:8rem;margin:0 auto 1rem;pointer-events:none;position:relative;transform-style:preserve-3d;width:8rem}.loader__box,.loader__box div{align-items:center;display:flex;justify-content:center}.loader__box div{background:#212121;font-size:4rem;height:100%;padding:5rem;position:absolute;width:100%}.loader__box div:first-child{transform:rotateY(0deg) translateZ(4rem)}.loader__box div:nth-child(2){transform:rotateY(-90deg) translateZ(4rem)}.loader__box div:nth-child(3){transform:rotateX(-90deg) rotate(-90deg) translateZ(4rem)}.loader__box div:nth-child(4){transform:rotateX(180deg) rotate(-90deg) translateZ(4rem)}.loader__box div:nth-child(5){transform:rotateX(90deg) translateZ(4rem)}.loader__box div:nth-child(6){transform:rotateY(90deg) rotate(90deg) translateZ(4rem)}.loader__box--pink div{background:#efded9}.loader--animate .loader__box{animation:loader 4s cubic-bezier(.34,1.56,.64,1) infinite}@keyframes loader{0%{transform:rotateY(0) rotateX(0)}16.6%{transform:rotateY(90deg) rotateX(0)}33.3%{transform:rotateY(90deg) rotateX(0) rotate(90deg)}50%{transform:rotateY(180deg) rotateX(0) rotate(90deg)}66.6%{transform:rotateY(180deg) rotateX(-90deg) rotate(90deg)}83.3%{transform:rotateY(270deg) rotateX(-90deg) rotate(90deg)}to{transform:rotateY(270deg) rotateX(-90deg) rotate(90deg) rotateX(90deg)}}\n/*# sourceMappingURL=/assets/css/loader.css.map*/\n" }} />
+      <style dangerouslySetInnerHTML={{ __html: "\n@font-face{font-family:Hanken Grotesk;font-style:normal;font-weight:400;src:url(/assets/fonts/mprime/geist-latin-400-normal.woff2) format(\"woff2\")}@font-face{font-family:Cormorant Garamond;font-style:normal;font-weight:400;src:url(/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2) format(\"woff2\")}@font-face{font-family:Cormorant Garamond;font-style:italic;font-weight:400;src:url(/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2) format(\"woff2\")}.loader{align-items:center;background:#212121;color:#424242;display:flex;font-family:Hanken Grotesk,sans-serif;height:100%;justify-content:center;left:0;position:fixed;text-align:center;top:0;width:100%;z-index:12000}.loader__progress{background:#efded9;overflow:hidden;position:absolute;transform:translateY(100%);z-index:1}.loader__progress,.loader__progress>div{height:100%;transition:transform 1s ease-out;width:100%}.loader__progress>div{transform:translateY(-100%)}.loader__inner,.loader__progress>div{align-items:center;display:flex;justify-content:center}.loader__inner{flex-direction:column;position:relative}.loader__tagline,.loader__title{position:relative;z-index:1}.loader__eyes-container{position:absolute;top:-9.5rem;width:12.8rem}@media (min-width:768px){.loader__eyes-container{top:-10.5rem;width:14.4rem}}.loader__eyes{display:none;height:auto;transform:scale(0);width:100%}.loader__title{display:block;font-size:1.125rem;letter-spacing:-.025rem;margin-bottom:.35rem;text-transform:uppercase}.loader__tagline{font-size:1rem;letter-spacing:-.025rem;line-height:1.15;margin-bottom:1.75rem}.loader .btn{bottom:-2.5rem}.loader .btn,.loader__btn{opacity:0;position:absolute;visibility:hidden}.loader__btn{-webkit-appearance:none;-moz-appearance:none;appearance:none;background:none;border:0;bottom:4rem;color:#000;cursor:pointer;display:block;font-size:.7rem;font-weight:500;overflow:hidden;padding:0 0 .1rem;text-transform:uppercase;z-index:2}.loader__btn span{background:#000;bottom:0;display:block;height:1px;position:absolute;transition:transform .2s ease-out;width:50%}.loader__btn span:first-child{left:0}.loader__btn span:last-child{right:0}.loader__btn:hover span:first-child{transform:translateX(-101%)}.loader__btn:hover span:last-child{transform:translateX(101%)}.loader__wrap{perspective:32rem;position:absolute;top:-9rem;z-index:-1}.loader__box{height:8rem;margin:0 auto 1rem;pointer-events:none;position:relative;transform-style:preserve-3d;width:8rem}.loader__box,.loader__box div{align-items:center;display:flex;justify-content:center}.loader__box div{background:#212121;font-size:4rem;height:100%;padding:5rem;position:absolute;width:100%}.loader__box div:first-child{transform:rotateY(0deg) translateZ(4rem)}.loader__box div:nth-child(2){transform:rotateY(-90deg) translateZ(4rem)}.loader__box div:nth-child(3){transform:rotateX(-90deg) rotate(-90deg) translateZ(4rem)}.loader__box div:nth-child(4){transform:rotateX(180deg) rotate(-90deg) translateZ(4rem)}.loader__box div:nth-child(5){transform:rotateX(90deg) translateZ(4rem)}.loader__box div:nth-child(6){transform:rotateY(90deg) rotate(90deg) translateZ(4rem)}.loader__box--pink div{background:#efded9}.loader--animate .loader__box{animation:loader 4s cubic-bezier(.34,1.56,.64,1) infinite}@keyframes loader{0%{transform:rotateY(0) rotateX(0)}16.6%{transform:rotateY(90deg) rotateX(0)}33.3%{transform:rotateY(90deg) rotateX(0) rotate(90deg)}50%{transform:rotateY(180deg) rotateX(0) rotate(90deg)}66.6%{transform:rotateY(180deg) rotateX(-90deg) rotate(90deg)}83.3%{transform:rotateY(270deg) rotateX(-90deg) rotate(90deg)}to{transform:rotateY(270deg) rotateX(-90deg) rotate(90deg) rotateX(90deg)}}\n/*# sourceMappingURL=/assets/css/loader.css.map*/\n" }} />
       <div className="loader loader--animate js-loader">
         <div className="loader__inner">
           <div className="loader__wrap js-loader-box">
@@ -192,11 +192,11 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
           <a href="/" className="d-block pointer-events-auto" data-cursor="hide">
             {/* wordmark: M PRIME in the display serif, a hairline, INTERIORS small and tracked in the sans */}
             <svg className="mp-logo" viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors">
-              <text x="2" y="128" fontFamily="Saol Display, Georgia, serif" fontSize="150" letterSpacing="14" textLength="756" lengthAdjust="spacing">
+              <text x="2" y="128" fontFamily="Cormorant Garamond, Georgia, serif" fontSize="150" letterSpacing="14" textLength="756" lengthAdjust="spacing">
                 M PRIME
               </text>
               <rect x="800" y="34" width="3" height="96" />
-              <text x="840" y="101" fontFamily="Neue Montreal, Helvetica, Arial, sans-serif" fontSize="74" letterSpacing="14" textLength="476" lengthAdjust="spacing">
+              <text x="840" y="101" fontFamily="Hanken Grotesk, Helvetica, Arial, sans-serif" fontSize="74" letterSpacing="14" textLength="476" lengthAdjust="spacing">
                 INTERIORS
               </text>
             </svg>
@@ -205,13 +205,14 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
         <div className="d-flex justify-end items-center w-1/1 w-auto@sm js-navigation">
           <nav className="overflow-hidden d-block js-nav-inner" data-cursor="navWrapper">
             <div className="d-none d-flex@sm align-center justify-end">
-              <a href="/" className="nav-item js-nav-item js-nav-home" data-cursor="navItem" data-audio-enter="audio.ratchet" aria-label="Index">
+              {/* Home: the Residence (public/welcome/, served at /), a static page, so the router leaves it to the browser */}
+              <a href="/" data-router-disabled="" className="nav-item js-nav-item js-nav-home" data-cursor="navItem" data-audio-enter="audio.ratchet" aria-label="Home">
                 <div className="relative">
                   <div className="nav-item__text t-lh-1.1 t-1.2 js-nav-item-text">
-                    Index
+                    Home
                   </div>
                   <div className="nav-item__text--hover t-lh-0.9 absolute t-serif t-1.3 t-italic js-nav-item-hover-text">
-                    Index
+                    Home
                   </div>
                 </div>
               </a>
@@ -233,6 +234,16 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                   </div>
                   <div className="nav-item__text--hover t-lh-0.9 absolute t-serif t-1.3 t-italic js-nav-item-hover-text" style={{ paddingLeft: "0.1rem" }}>
                     Process
+                  </div>
+                </div>
+              </a>
+              <a href="/clients/" className="nav-item js-nav-item" data-cursor="navItem" data-audio-enter="audio.ratchet" aria-label="Our Clients" data-router-disabled="">
+                <div className="relative">
+                  <div className="nav-item__text t-lh-1.1 t-1.2 js-nav-item-text">
+                    Our Clients
+                  </div>
+                  <div className="nav-item__text--hover t-lh-0.9 absolute t-serif t-1.3 t-italic js-nav-item-hover-text" style={{ paddingLeft: "0.1rem" }}>
+                    Our Clients
                   </div>
                 </div>
               </a>
@@ -282,24 +293,24 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
         <div className="menu__inner absolute h-1/1 d-flex justify-center justify-start@lg items-center js-menu-inner">
           {/* small photos in the empty space either side of the centred menu (tablet and small laptop widths) */}
           <div className="mp-menu-art" aria-hidden="true">
-            <img className="mp-menu-art__a" src="/assets/menu/menu-1.jpg" alt="" width={360} height={450} />
-            <img className="mp-menu-art__b" src="/assets/menu/menu-2.jpg" alt="" width={440} height={330} />
-            <img className="mp-menu-art__c" src="/assets/menu/menu-3.jpg" alt="" width={440} height={330} />
-            <img className="mp-menu-art__d" src="/assets/menu/menu-4.jpg" alt="" width={360} height={450} />
+            <img className="mp-menu-art__a" src="/assets/menu/menu-1.jpg" alt="" width={360} height={450} loading="lazy" decoding="async" />
+            <img className="mp-menu-art__b" src="/assets/menu/menu-2.jpg" alt="" width={440} height={330} loading="lazy" decoding="async" />
+            <img className="mp-menu-art__c" src="/assets/menu/menu-3.jpg" alt="" width={440} height={330} loading="lazy" decoding="async" />
+            <img className="mp-menu-art__d" src="/assets/menu/menu-4.jpg" alt="" width={360} height={450} loading="lazy" decoding="async" />
           </div>
           <div className="menu__nav d-flex items-start w-auto w-1/1@lg">
-            <a href="/" className="menu__nav-item relative d-flex items-start js-menu-item js-nav-home" data-cursor="hide" aria-label="Index">
+            <a href="/" data-router-disabled="" className="menu__nav-item relative d-flex items-start js-menu-item js-nav-home" data-cursor="hide" aria-label="Home">
               <span className="menu__nav-number js-menu-number">
                 01
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
-                {"\nIndex\n"}
+                {"\nHome\n"}
                 <span className="menu__underline js-active-underline" />
               </span>
               {" "}
               <span className="t-serif t-italic t-ls-tighter menu__hover-text js-menu-hover-text">
-                Index
+                Home
               </span>
             </a>
             {" "}
@@ -331,9 +342,23 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                 Process
               </span>
             </a>
-            <a href="/symphony-of-spaces/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Symphony of Spaces" data-router-disabled="">
+            <a href="/clients/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Our Clients" data-router-disabled="">
               <span className="menu__nav-number js-menu-number">
                 04
+              </span>
+              {" "}
+              <span className="menu__text t-ls-tighter relative js-menu-text">
+                {"\nOur Clients\n"}
+                <span className="menu__underline js-active-underline" />
+              </span>
+              {" "}
+              <span className="t-serif t-italic t-ls-tighter menu__hover-text js-menu-hover-text">
+                Our Clients
+              </span>
+            </a>
+            <a href="/symphony-of-spaces/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="Symphony of Spaces" data-router-disabled="">
+              <span className="menu__nav-number js-menu-number">
+                05
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -348,7 +373,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/contact/" className="menu__nav-item relative d-flex items-start js-menu-item js-nav-contact" data-cursor="hide" aria-label="Contact">
               <span className="menu__nav-number js-menu-number">
-                05
+                06
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">
@@ -363,7 +388,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             {" "}
             <a href="/world/" className="menu__nav-item relative d-flex items-start js-menu-item" data-cursor="hide" aria-label="World">
               <span className="menu__nav-number js-menu-number">
-                06
+                07
               </span>
               {" "}
               <span className="menu__text t-ls-tighter relative js-menu-text">

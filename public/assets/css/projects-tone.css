@@ -1,0 +1,37 @@
+/* The earlier welcome scroll's tone, lightly, on the projects page (the page the welcome scroll leads into, /welcome/).
+   Scoped with :has() to the projects grid, so it comes and goes with the page when the site's router swaps views.
+   Welcome palette: ink #0f0b08, paper #fbf8ee, a warm varnish over everything. */
+
+/* the 3D hall behind the grid: a little warmer and older, as under old varnish */
+html:has(.js-project-filters) canvas {
+  filter: sepia(0.2) saturate(0.9) contrast(1.04) brightness(0.98);
+  transition: filter 1.2s ease;
+}
+
+/* a fine canvas grain and the welcome scroll's soft vignette, over the whole page */
+html:has(.js-project-filters) body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 42%, rgba(15, 11, 8, 0) 55%, rgba(15, 11, 8, 0.22) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .06 0 0 0 0 .04 0 0 0 0 .03 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+}
+
+/* the heading in the welcome scroll's display type */
+html:has(.js-project-filters) .project-filters__title {
+  font-family: "Cormorant Garamond", Georgia, serif !important;   /* Cormorant Unicase on this site now (components/Shell.tsx) */
+  text-transform: uppercase;
+  letter-spacing: -0.03em !important;
+  color: #0f0b08 !important;
+}
+
+/* the filter: ink and paper */
+html:has(.js-project-filters) .project-filters__filter__button.is-active {
+  background: #0f0b08;
+  color: #fbf8ee;
+}

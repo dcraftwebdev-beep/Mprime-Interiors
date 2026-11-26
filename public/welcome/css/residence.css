@@ -1,0 +1,569 @@
+/* The Residence (public/welcome/): a 360 degree home with clickable pieces.
+   In the site's own type and tone: Cormorant (display) and Geist (text), from /assets/fonts/mprime/,
+   ink #212121 on warm paper, soft pill buttons in sentence case. */
+@font-face { font-family: "MP Unicase"; font-weight: 400; font-style: normal; font-display: swap; src: url(/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 400; font-style: normal; font-display: swap; src: url(/assets/fonts/mprime/geist-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 500; font-style: normal; font-display: swap; src: url(/assets/fonts/mprime/geist-latin-500-normal.woff2) format("woff2"); }
+
+:root {
+  --ink: #212121;
+  --ink-60: rgba(33, 33, 33, .62);
+  --ink-40: rgba(33, 33, 33, .42);
+  --ink-10: rgba(33, 33, 33, .1);
+  --paper: #f6f1ea;
+  --paper-2: #efe7dc;
+  --blush: #efded9;
+  --white: #fff;
+  --glass: rgba(246, 241, 234, .78);
+  --glass-dark: rgba(20, 18, 16, .28);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --edge: clamp(16px, 2.4vw, 36px);
+  --display: "MP Unicase", "Cormorant Garamond", Georgia, serif;
+  --text: "Hanken Grotesk", "Geist", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--paper-2); color: var(--ink); }
+body { font: 400 14px/1.5 var(--text); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+.display { font-family: var(--display); font-weight: 400; letter-spacing: -.045em; line-height: 1; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.logo { display: block; width: 168px; height: auto; fill: currentColor; stroke: none; }
+.logo text, .logo rect { fill: currentColor; }
+
+/* ---------------------------------------------------------------- the room */
+.gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: none; }
+.gl.is-dragging { cursor: grabbing; }
+.veil { position: fixed; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 18, 16, .32) 0, transparent 16%, transparent 72%, rgba(20, 18, 16, .42) 100%); }
+
+/* ---------------------------------------------------------------- pills (the site's buttons) */
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 20px; border-radius: 999px; font: 400 14px/1 var(--text); letter-spacing: -.01em; white-space: nowrap;
+  transition: background-color .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease), transform .35s var(--ease); }
+.pill:active { transform: scale(.97); }
+.pill--dark { background: var(--ink); color: var(--paper); }
+.pill--dark:hover { background: #000; }
+.pill--light { background: var(--paper); color: var(--ink); }
+.pill--light:hover { background: var(--white); }
+.pill--line { border: 1px solid var(--ink-10); color: var(--ink); }
+.pill--line:hover, .pill--line[aria-pressed="true"] { border-color: var(--ink); }
+.pill--glass { background: var(--glass-dark); color: var(--white); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.pill--glass:hover { background: rgba(20, 18, 16, .45); }
+.pill b { font-weight: 500; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--paper); color: var(--ink); font-size: 11px; line-height: 20px; }
+.pill.icon-only { width: 40px; padding: 0; }
+.pill:disabled { opacity: .35; cursor: default; }
+
+/* ---------------------------------------------------------------- points */
+.spots { position: fixed; inset: 0; pointer-events: none; transition: opacity .6s var(--ease); }
+body.is-loading .spots, body.is-moving .spots, body.is-intro .spots { opacity: 0; }
+body.is-moving .spots *, body.is-intro .spots * { pointer-events: none !important; }
+.spot { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: auto; will-change: transform; }
+.spot.is-off { visibility: hidden; }
+.spot__dot { position: absolute; left: -18px; top: -18px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; outline: none; }
+.spot__ring { position: absolute; inset: 7px; border-radius: 50%; background: rgba(255, 255, 255, .28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 2px 14px rgba(0, 0, 0, .18); transition: inset .45s var(--ease), background .3s; }
+.spot__dot::before { content: ""; position: relative; z-index: 1; width: 8px; height: 8px; border-radius: 50%; background: var(--white); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: transform .45s var(--ease); }
+.spot__dot::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .85); animation: ring 2.8s var(--ease) infinite; animation-delay: var(--delay, 0s); }
+@keyframes ring { 0% { transform: scale(.8); opacity: 0; } 25% { opacity: .9; } 100% { transform: scale(2); opacity: 0; } }
+.spot:hover .spot__ring, .spot.is-active .spot__ring { inset: 3px; background: rgba(255, 255, 255, .5); }
+.spot.is-active .spot__dot::before { transform: scale(1.3); }
+.spot__label { position: absolute; left: 24px; top: 50%; transform: translate(-6px, -50%); pointer-events: none; white-space: nowrap; opacity: 0; transition: opacity .3s var(--ease), transform .45s var(--ease);
+  padding: 8px 14px 9px; border-radius: 999px; background: var(--paper); color: var(--ink); box-shadow: 0 6px 24px rgba(0, 0, 0, .14); }
+.spot__label small { display: none; }
+.spot__label strong { font: 400 14px/1 var(--text); letter-spacing: -.01em; }
+.spot.is-left .spot__label { left: auto; right: 24px; transform: translate(6px, -50%); }
+.spot:hover .spot__label, .spot__dot:focus-visible + .spot__label, .spot.is-peek .spot__label { opacity: 1; transform: translate(0, -50%); }
+/* walking through to another room */
+/* walking to another room: a ring and chevron lying on the floor in perspective, gently moving forward */
+.spot--go { z-index: 2; }
+.spot--go .spot__dot { width: 132px; height: 132px; left: -66px; top: -66px; transform: perspective(460px) rotateX(64deg); transform-style: preserve-3d; transition: transform .5s var(--ease); }
+.spot--go .spot__dot::before { display: none; }
+.spot--go .spot__dot::after { inset: 6px; border-width: 2px; animation-duration: 2.4s; }
+.spot--go .spot__ring { inset: 6px; background: radial-gradient(circle, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .12) 62%, rgba(255, 255, 255, .04) 100%);
+  border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 0 30px rgba(255, 255, 255, .35), inset 0 0 22px rgba(255, 255, 255, .25); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.spot--go .spot__arrow { position: relative; color: var(--white); display: grid; place-items: center; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .35)); }
+.spot--go .spot__arrow svg { width: 64px; height: 64px; stroke-width: 2.2; animation: goForward 1.8s var(--ease) infinite; }
+@keyframes goForward { 0% { transform: translateY(10px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-12px); opacity: 0; } }
+.spot--go:hover .spot__dot { transform: perspective(460px) rotateX(58deg) scale(1.08); }
+.spot--go:hover .spot__ring { background: radial-gradient(circle, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, .2) 62%, rgba(255, 255, 255, .06) 100%); }
+/* the room name is a small tooltip, only while the arrow is hovered */
+.spot--go .spot__label, .spot--go.is-left .spot__label { opacity: 0; left: 50%; right: auto; top: -34px; transform: translate(-50%, 6px); padding: 8px 14px 9px; white-space: nowrap; }
+.spot--go .spot__label > span { display: flex; align-items: baseline; gap: 6px; }
+.spot--go .spot__label small { display: inline; font-size: 13px; letter-spacing: -.01em; text-transform: none; color: var(--ink-60); margin: 0; }
+.spot--go .spot__label strong { font: 400 13px/1 "Hanken Grotesk", Helvetica, sans-serif; letter-spacing: -.01em; }
+.spot--go:hover .spot__label, .spot--go .spot__dot:focus-visible + .spot__label { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------------------------------------------------------------- welcome: soft editorial
+   Cream page, deep olive ink, Cormorant Garamond. The frame (#edFrame) is a hole: #edWindow sits exactly over it
+   and its huge cream shadow paints the page round it, so the live room shows through. js/residence.js keeps the
+   window on the frame (--wx, --wy, --ww, --wh) and opens it to the whole screen on Step inside. */
+.intro { --cream: #f3eee6; --olive: #212121; --olive-2: #000; --brown: #212121; --ink-soft: rgba(33, 33, 33, .62);
+  --serif: var(--display);
+  position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: clamp(18px, 3.2vh, 34px) clamp(20px, 3.6vw, 56px) clamp(18px, 3.4vh, 36px); color: var(--olive); background: var(--cream);
+  transition: opacity .8s var(--ease), visibility .8s; }
+.intro.is-ready { background: transparent; }
+.intro.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
+.intro > *:not(.ed-window) { position: relative; z-index: 1; }
+.ed-window { position: fixed; z-index: 0; left: var(--wx, 50%); top: var(--wy, 50%); width: var(--ww, 0); height: var(--wh, 0); pointer-events: none;
+  box-shadow: 0 0 0 300vmax var(--cream); }
+
+.ed-head { display: grid; justify-items: center; gap: clamp(14px, 2.4vh, 22px); }
+.ed-mark { display: block; color: var(--ink); }
+.ed-mark .logo { width: clamp(170px, 15vw, 230px); }
+
+.ed-eyebrow { display: flex; align-items: center; gap: 22px; margin: clamp(22px, 4.6vh, 50px) 0 clamp(8px, 1.4vh, 14px);
+  font: 400 clamp(11px, .85vw, 13px)/1 var(--text-font, "Hanken Grotesk", Helvetica, Arial, sans-serif); letter-spacing: .42em; text-transform: uppercase; color: var(--ink-soft); margin-right: -.42em; }
+.ed-eyebrow i { width: clamp(30px, 3.4vw, 48px); height: 1px; background: currentColor; opacity: .55; }
+.ed-title { font-size: clamp(44px, 5.6vw, 90px); line-height: 1; letter-spacing: -.045em; color: var(--ink); margin-bottom: clamp(16px, 3vh, 30px); }
+.ed-title .reveal-line { display: block; }
+
+.ed-frame { position: relative; flex: 1 1 auto; align-self: stretch; min-height: 180px; }
+.ed-frame__load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; transition: opacity .6s; }
+.intro.is-ready .ed-frame__load { opacity: 0; }
+.ed-frame .intro__bar { width: 120px; height: 1px; background: rgba(46, 50, 31, .18); overflow: hidden; }
+.ed-frame .intro__bar i { display: block; height: 100%; background: var(--olive); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+.ed-frame__cap { position: absolute; left: 18px; bottom: 14px; font-size: 12px; letter-spacing: .04em; color: rgba(255, 255, 255, .9); text-shadow: 0 1px 12px rgba(0, 0, 0, .35); opacity: 0; transition: opacity 1s .6s; }
+.intro.is-ready .ed-frame__cap { opacity: 1; }
+
+.ed-foot { margin-top: clamp(18px, 3.2vh, 32px); }
+  font: 500 clamp(18px, 1.4vw, 21px)/1 var(--serif); letter-spacing: .01em; transition: background-color .4s var(--ease); }
+
+/* while the welcome shows, the room's own grade and controls stay away */
+body.is-loading .veil, body.is-intro .veil { opacity: 0; }
+.veil { transition: opacity 1.2s var(--ease); }
+/* leaving: the words go, the frame opens */
+.intro.is-leaving > *:not(.ed-window) { opacity: 0; transform: translateY(-10px); transition: opacity .5s var(--ease), transform .7s var(--ease); }
+.intro.is-leaving .ed-frame { opacity: 1; transform: none; }
+.intro.is-leaving .ed-frame > * { opacity: 0; }
+
+@media (max-width: 760px) {
+  .ed-eyebrow { margin-top: 22px; }
+  .ed-title { font-size: clamp(36px, 10.5vw, 48px); }
+  .ed-frame { min-height: 0; }
+}
+
+/* the reveal: lines and letters rise out of a mask, softly */
+.reveal { opacity: 0; transform: translateY(18px); filter: blur(6px); transition: opacity 1.2s var(--ease), transform 1.4s var(--ease), filter 1.2s var(--ease); transition-delay: var(--d, 0s); }
+.is-revealed .reveal { opacity: 1; transform: none; filter: none; }
+.reveal-line { overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.reveal-line .ch { display: inline-block; transform: translateY(105%) rotate(4deg); transform-origin: left bottom; opacity: 0; filter: blur(8px);
+  transition: transform 1.3s var(--ease), opacity 1s var(--ease), filter 1.2s var(--ease); transition-delay: var(--d, 0s); white-space: pre; }
+.is-revealed .reveal-line .ch { transform: none; opacity: 1; filter: none; }
+
+/* ---------------------------------------------------------------- the site's button (contact page; built by js/site-button.js) */
+.mbtn { --bg: #fff; --text: #212121; --hoverText: #fff; --hoverBorder: #fff;
+  position: relative; display: inline-block; border-radius: 24px; cursor: pointer; text-decoration: none; color: var(--text); background: none; border: 0; padding: 0; font: inherit; }
+.mbtn * { pointer-events: none; }
+.mbtn--card { --hoverText: #212121; --hoverBorder: #212121; }
+.mbtn--dark { --bg: #212121; --text: #fff; --hoverText: #212121; --hoverBorder: #212121; }
+.mbtn__inner { position: relative; z-index: 2; display: block; overflow: hidden; border-radius: 24px; margin: 2px 0 3px; padding: 9.5px 21.6px; }
+.mbtn__content { display: flex; align-items: flex-end; justify-content: center; will-change: transform; }
+.mbtn__content--cloned { position: absolute; inset: 0; align-items: center; transform: translateY(-120%); }
+.mbtn__text { font: 400 15px/13px var(--text-font, "Hanken Grotesk", Helvetica, Arial, sans-serif); letter-spacing: -.01em; color: var(--text); white-space: nowrap; }
+.mbtn__content--cloned .mbtn__text { color: var(--hoverText); }
+.mbtn__icon { width: 8px; height: 9.5px; margin-left: 8px; fill: var(--text); stroke: none; flex: none; }
+.mbtn__content--cloned .mbtn__icon { fill: var(--hoverText); transform: translateX(-1.8rem); }
+.mbtn__svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; overflow: hidden; }
+.mbtn__body { fill: var(--bg); stroke: var(--bg); stroke-width: 2; transform-box: fill-box; }
+.mbtn__border { stroke: var(--hoverBorder); }
+.mbtn--lg .mbtn__inner { padding: 14px 30px; }
+.mbtn--lg .mbtn__text { font-size: 16px; }
+.mbtn:focus-visible { outline: none; }
+
+/* ---------------------------------------------------------------- chrome */
+.top { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: var(--edge); pointer-events: none; color: var(--white); }
+.top > * { pointer-events: auto; }
+.top__brand { filter: drop-shadow(0 1px 12px rgba(0, 0, 0, .25)); }
+.top__right { display: flex; align-items: center; gap: 8px; }
+
+.room { position: fixed; left: var(--edge); bottom: var(--edge); z-index: 6; color: var(--white); pointer-events: none; text-shadow: 0 1px 24px rgba(0, 0, 0, .3); max-width: 46vw; }
+.room__index { font-size: 12px; opacity: .8; margin-bottom: 10px; }
+.room__name { font-size: clamp(40px, 4.6vw, 68px); margin-bottom: 12px; }
+.room__hint { font-size: 13px; opacity: .8; transition: opacity 1.2s var(--ease); }
+body.has-looked .room__hint { opacity: 0; }
+
+.rooms { position: fixed; right: var(--edge); bottom: var(--edge); z-index: 10; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--glass-dark); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.room-tab { height: 36px; padding: 0 16px; border-radius: 999px; color: rgba(255, 255, 255, .85); font-size: 14px; letter-spacing: -.01em; white-space: nowrap; transition: background-color .35s var(--ease), color .35s var(--ease); }
+.room-tab:hover { color: var(--white); background: rgba(255, 255, 255, .12); }
+.room-tab[aria-current="true"] { background: var(--paper); color: var(--ink); }
+
+body.is-loading .top, body.is-loading .rooms, body.is-loading .room,
+body.is-intro .top, body.is-intro .rooms, body.is-intro .room { opacity: 0; transform: translateY(8px); }
+body.is-loading .top, body.is-loading .rooms, body.is-intro .top, body.is-intro .rooms { pointer-events: none; }
+body.is-loading .top > *, body.is-intro .top > * { pointer-events: none; }
+.top, .rooms, .room { transition: opacity 1s var(--ease), transform 1s var(--ease); }
+
+/* ---------------------------------------------------------------- product card */
+.card { position: fixed; z-index: 30; top: var(--edge); right: var(--edge); bottom: var(--edge); width: min(400px, calc(100vw - 2 * var(--edge))); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--paper); border-radius: 18px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateX(24px); visibility: hidden; transition: opacity .5s var(--ease), transform .7s var(--ease), visibility .7s; }
+.card.is-open { opacity: 1; transform: none; visibility: visible; }
+.card__media { position: relative; flex: 1 1 auto; min-height: 180px; overflow: hidden; background: var(--paper-2); }
+.card__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .7s var(--ease), transform 1.4s var(--ease); }
+.card.is-open .card__media img.is-in { opacity: 1; transform: none; }
+.card__close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); transition: transform .35s var(--ease); }
+.card__close:hover { transform: rotate(90deg); }
+.card__close svg { width: 16px; height: 16px; }
+.card__body { flex: none; padding: 24px 26px 22px; overflow: auto; max-height: 64%; }
+.card__meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-40); margin-bottom: 10px; }
+.card__name { font-size: 40px; margin-bottom: 12px; }
+.card__line { color: var(--ink-60); font-size: 14px; line-height: 1.55; margin-bottom: 18px; }
+.card__specs { border-top: 1px solid var(--ink-10); margin-bottom: 20px; }
+.card__specs > div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--ink-10); font-size: 13px; }
+.card__specs dt { color: var(--ink-40); }
+.card__specs dd span { display: block; }
+.card__actions { display: flex; align-items: center; gap: 8px; }
+.card__actions .pill { flex: none; }
+.card__nav { margin-left: auto; display: flex; gap: 4px; }
+.card__nav button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-60); transition: background-color .3s, color .3s; }
+.card__nav button:hover { background: var(--paper-2); color: var(--ink); }
+
+/* ---------------------------------------------------------------- selection */
+.board { position: fixed; z-index: 31; top: var(--edge); right: var(--edge); bottom: var(--edge); width: min(380px, calc(100vw - 2 * var(--edge))); padding: 24px; display: flex; flex-direction: column; gap: 16px;
+  background: var(--paper); border-radius: 18px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .35);
+  opacity: 0; transform: translateX(24px); visibility: hidden; transition: opacity .5s var(--ease), transform .7s var(--ease), visibility .7s; }
+.board.is-open { opacity: 1; transform: none; visibility: visible; }
+.board__head { display: flex; align-items: center; justify-content: space-between; }
+.board__head h3 { font-size: 32px; }
+.board__head .card__close { position: static; background: var(--paper-2); }
+.board__list { list-style: none; padding: 0; display: grid; gap: 8px; overflow: auto; }
+.board__list li { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 6px; border-radius: 12px; cursor: pointer; transition: background-color .3s; }
+.board__list li:hover { background: var(--paper-2); }
+.board__list img { width: 64px; height: 52px; object-fit: cover; border-radius: 8px; background: var(--paper-2); }
+.board__list strong { font: 400 22px/1 var(--display); letter-spacing: -.04em; display: block; margin-bottom: 4px; }
+.board__list small { color: var(--ink-40); font-size: 12px; }
+.board__list button { width: 30px; height: 30px; color: var(--ink-40); } .board__list button:hover { color: var(--ink); }
+.board__empty { color: var(--ink-60); }
+.board__cta { margin-top: auto; }
+.board.is-empty .board__cta { display: none; }
+.board:not(.is-empty) .board__empty { display: none; }
+
+.toast { position: fixed; left: 50%; top: calc(var(--edge) + 56px); z-index: 50; transform: translate(-50%, -8px); padding: 10px 18px; border-radius: 999px; background: var(--paper); color: var(--ink); box-shadow: 0 8px 30px rgba(0, 0, 0, .15);
+  font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .35s, transform .5s var(--ease); max-width: calc(100vw - 32px); text-align: center; }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.nogl { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; text-align: center; background: var(--paper-2); padding: 24px; }
+.nogl.is-on { display: grid; } .nogl a { text-decoration: underline; }
+
+/* edit mode (/welcome/?edit) */
+body.is-edit .gl { cursor: crosshair; }
+body.is-edit .spot__dot::after { animation: none; }
+body.is-edit .spot__label { opacity: 1; transform: translate(0, -50%); }
+body.is-edit .spot__label small { display: block; font-size: 10px; color: var(--ink-40); margin-bottom: 4px; }
+.edit-mark { position: fixed; z-index: 20; width: 16px; height: 16px; margin: -8px; border-radius: 50%; border: 2px solid #ff4d4d; pointer-events: none; }
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 760px) {
+  .logo { width: 132px; }
+  .top__right .pill { height: 36px; padding: 0 14px; font-size: 13px; }
+  .top__right .mbtn__inner { padding: 8px 16px; }
+  .top__right .pill.icon-only { width: 36px; padding: 0; }
+  .room { bottom: calc(var(--edge) + 60px); max-width: none; right: var(--edge); }
+  .room__name { font-size: 42px; margin-bottom: 8px; }
+  .rooms { left: var(--edge); right: var(--edge); justify-content: space-between; }
+  .room-tab { flex: 1; padding: 0 8px; font-size: 13px; }
+  .card, .board { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 78vh; transform: translateY(24px); }
+  .card__media { flex: none; height: 30vh; }
+  .card__body { max-height: none; }
+  .card__name { font-size: 34px; }
+  .spot__label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot__dot::after { animation: none; }
+}
+
+/* sound: four bars that dance while the music plays, and lie flat when it is off */
+.sound__bars { display: flex; align-items: center; gap: 2px; height: 14px; }
+.sound__bars i { width: 2px; height: 100%; border-radius: 1px; background: currentColor; transform-origin: center; animation: bars 1.1s ease-in-out infinite; }
+.sound__bars i:nth-child(2) { animation-delay: -.3s; } .sound__bars i:nth-child(3) { animation-delay: -.6s; } .sound__bars i:nth-child(4) { animation-delay: -.15s; }
+@keyframes bars { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+.sound[aria-pressed="false"] .sound__bars i { animation: none; transform: scaleY(.15); }
+
+/* ---------------------------------------------------------------- the approach (js/approach.js) */
+/* The Residence from its garden at golden hour; scrolling walks through the glass into the Living Hall. */
+.approach { position: fixed; inset: 0; z-index: 60; background: var(--paper-2); color: var(--ink); --p: 0; overflow: hidden; }
+.approach__film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+.approach.is-ready .approach__film { opacity: 1; }
+/* a soft warm light behind the words on the left, gone as the walk begins */
+.approach__shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(246, 236, 222, .62) 0%, rgba(246, 236, 222, .3) 26%, rgba(246, 236, 222, 0) 46%);
+  opacity: calc(1 - var(--p) * 5); }
+.approach__top { position: absolute; left: var(--edge); right: var(--edge); top: var(--edge); display: flex; align-items: center; justify-content: space-between;
+  opacity: calc(1 - var(--p) * 4); }
+.approach__top .logo { width: 176px; color: var(--ink); }
+.approach__copy { position: absolute; left: clamp(20px, 6vw, 96px); top: 50%; transform: translateY(calc(-56% - var(--p) * 120px)); max-width: 520px;
+  opacity: calc(1 - var(--p) * 5); }
+.approach__eyebrow { font: 400 12px/1 var(--text); letter-spacing: .32em; text-transform: uppercase; color: var(--ink-60); margin-bottom: 22px; }
+.approach__title { font-size: clamp(54px, 7.4vw, 118px); line-height: .86; letter-spacing: -.045em; color: #2a211b; }
+.approach__line { font: 400 16px/1.45 var(--text); color: rgba(42, 33, 27, .78); max-width: 360px; margin: 26px 0 30px; }
+.approach__hint { position: absolute; left: 50%; bottom: calc(var(--edge) + 6px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 12px;
+  font: 400 12px/1 var(--text); letter-spacing: .24em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 12px rgba(30, 20, 12, .45);
+  opacity: calc(1 - var(--p) * 8); }
+.approach__hint i { width: 1px; height: 38px; background: linear-gradient(#fff, rgba(255, 255, 255, 0)); animation: approach-hint 2.2s var(--ease) infinite; transform-origin: top; }
+@keyframes approach-hint { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+/* the words come in softly once the first picture is there */
+.approach__top, .approach__copy > *, .approach__hint { transition: filter 1.4s var(--ease), translate 1.4s var(--ease); }
+.approach:not(.is-revealed) .approach__copy > *, .approach:not(.is-revealed) .approach__top, .approach:not(.is-revealed) .approach__hint { opacity: 0; filter: blur(12px); translate: 0 14px; }
+.approach.is-revealed .approach__copy > :nth-child(2) { transition-delay: .15s; }
+.approach.is-revealed .approach__copy > :nth-child(3) { transition-delay: .35s; }
+.approach.is-revealed .approach__copy > :nth-child(4) { transition-delay: .5s; }
+.approach.is-moving .approach__copy, .approach.is-moving .approach__top { pointer-events: none; }
+/* handing over to the room */
+.approach.is-leaving { opacity: 0; transition: opacity 1.1s var(--ease); pointer-events: none; }
+body.has-approach .intro { visibility: hidden; }
+@media (max-width: 767px) {
+  .approach__copy { left: 20px; right: 20px; top: auto; bottom: 120px; transform: translateY(calc(var(--p) * -80px)); }
+  .approach__shade { background: linear-gradient(0deg, rgba(246, 236, 222, .78) 0%, rgba(246, 236, 222, .3) 45%, rgba(246, 236, 222, 0) 65%); }
+  .approach__top .logo { width: 140px; }
+}
+@media (prefers-reduced-motion: reduce) { .approach__hint i { animation: none; } }
+
+/* ---------------------------------------------------------------- the approach, in the home page's style */
+/* White words over a soft, blurred dark glow (no box: it fades at its edges), a capitals title that comes in word by
+   word from a blur and ripples like liquid under the pointer (js/approach.js), light pill buttons. */
+.approach__shade { background: none; }
+.approach__copy::before { content: ""; position: absolute; left: -30%; right: -40%; top: -34%; bottom: -30%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(15, 11, 8, .62), rgba(15, 11, 8, .36) 55%, rgba(15, 11, 8, 0));
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent); mask-image: radial-gradient(closest-side, #000 45%, transparent);
+  opacity: 0; transition: opacity 1.6s var(--ease); }
+.approach.is-revealed .approach__copy::before { opacity: 1; }
+.approach__eyebrow { color: #fff; letter-spacing: .3em; text-shadow: 0 1px 14px rgba(15, 11, 8, .7); }
+.approach__title { color: #fff; text-transform: uppercase; letter-spacing: -.035em; line-height: .86; font-size: clamp(50px, 6.6vw, 104px);
+  text-shadow: 0 2px 40px rgba(15, 11, 8, .45); padding: .06em .12em .06em 0; pointer-events: auto; cursor: default; }
+.approach__title.is-liquid { filter: url(#approachLiquid); }
+.approach__line { color: #fff; text-shadow: 0 1px 16px rgba(15, 11, 8, .75); }
+/* the reveal: each word from a blur, then the line and the button */
+.approach__w { display: inline-block; white-space: pre; opacity: 0; filter: blur(14px); transform: translateY(.35em); }
+.approach.is-revealed .approach__w { opacity: 1; filter: blur(0); transform: none;
+  transition: opacity 1.3s var(--ease), filter 1.5s var(--ease), transform 1.5s var(--ease); transition-delay: var(--d, 0s); }
+.approach.is-revealed .approach__copy > .approach__title { transition-delay: 0s; }
+.approach.is-revealed .approach__copy > :nth-child(3) { transition-delay: 1s; }
+.approach.is-revealed .approach__copy > :nth-child(4) { transition-delay: 1.2s; }
+/* the logo and the hint read light on the picture too */
+.approach__top { background: none; }
+.approach__top .logo { color: #fff; filter: drop-shadow(0 1px 10px rgba(15, 11, 8, .55)); }
+.approach::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 160px; z-index: 0; pointer-events: none;
+  background: linear-gradient(rgba(15, 11, 8, .38), rgba(15, 11, 8, 0)); opacity: calc(1 - var(--p) * 4); }
+.approach__film { z-index: -1; }
+.approach__hint { text-shadow: 0 1px 14px rgba(15, 11, 8, .8); }
+@media (max-width: 767px) {
+  .approach__copy::before { left: -20%; right: -20%; top: -20%; bottom: -16%; }
+}
+/* (approach) the title on two lines; the glow a little stronger; the top shade only once the picture is there */
+.approach__copy { max-width: min(680px, 88vw); }
+.approach__title { white-space: nowrap; }
+.approach__copy::before { background: radial-gradient(closest-side, rgba(15, 11, 8, .7), rgba(15, 11, 8, .42) 55%, rgba(15, 11, 8, 0)); }
+.approach:not(.is-ready)::before { opacity: 0; }
+@media (max-width: 767px) { .approach__title { white-space: normal; } }
+/* (approach) behind the words: a soft blur only, no dark layer */
+.approach__copy::before { background: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* (approach) a lighter blur, and the white words carry a deeper soft shadow so they read on the bright sky */
+.approach__copy::before { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.approach__title { text-shadow: 0 2px 22px rgba(15, 11, 8, .55), 0 1px 3px rgba(15, 11, 8, .35); }
+.approach__eyebrow, .approach__line { text-shadow: 0 1px 12px rgba(15, 11, 8, .85), 0 1px 2px rgba(15, 11, 8, .5); }
+.approach__title { text-shadow: 0 0 28px rgba(15, 11, 8, .55), 0 2px 10px rgba(15, 11, 8, .45), 0 1px 2px rgba(15, 11, 8, .4); }
+/* (approach) no blur and no shadow behind the words: clean text on the picture */
+.approach__copy::before { display: none; }
+.approach__title, .approach__eyebrow, .approach__line { text-shadow: none; }
+
+/* ---------------------------------------------------------------- the approach, as the welcome mockup */
+/* Open light sky on the left (a soft wash over the picture, fading into it), dark ink words with a bronze accent word,
+   a light serif title in mixed case, a dark pill button and "Scroll to explore" bottom left. */
+@font-face { font-family: "MP Garamond"; font-weight: 300 400; font-style: normal; font-display: swap; src: url(/assets/fonts/CormorantGaramond-Light.woff2) format("woff2"); }
+.approach::before { display: none; }
+.approach__shade { background:
+    linear-gradient(90deg, rgba(248, 239, 229, .94) 0%, rgba(248, 239, 229, .86) 22%, rgba(248, 239, 229, .52) 38%, rgba(248, 239, 229, 0) 56%),
+    linear-gradient(180deg, rgba(236, 228, 226, .55) 0%, rgba(236, 228, 226, 0) 30%);
+  opacity: calc(1 - var(--p) * 4); }
+.approach__top .logo { color: #1c1a17; filter: none; }
+.approach__eyebrow { display: flex; align-items: center; gap: 22px; color: #2a2622; text-shadow: none; letter-spacing: .34em; font-size: 13px; margin-bottom: 30px; }
+.approach__eyebrow::before, .approach__eyebrow::after { content: ""; width: 52px; height: 1px; background: rgba(42, 38, 34, .35); }
+.approach__title { font-family: "MP Garamond", "Cormorant Garamond", Georgia, serif; font-weight: 400; text-transform: none; color: #17150f;
+  font-size: clamp(54px, 7.2vw, 122px); line-height: .9; letter-spacing: -.025em; text-shadow: none; white-space: nowrap; }
+.approach__accent { color: #9a6a3e; }
+.approach__line { color: rgba(42, 38, 34, .62); text-shadow: none; font-size: 17px; line-height: 1.6; margin: 34px 0 34px; max-width: 440px; }
+/* "Scroll to explore", bottom left: a thin line, a mouse, the words */
+.approach__hint { left: clamp(20px, 6vw, 96px); transform: none; bottom: calc(var(--edge) + 34px); flex-direction: row; align-items: center; gap: 18px;
+  color: #fff; text-shadow: none; letter-spacing: .3em; font-size: 12px; }
+.approach__hint i { position: absolute; left: 11px; bottom: 44px; width: 1px; height: 38px; background: rgba(255, 255, 255, .8); }
+.approach__mouse { position: relative; width: 22px; height: 34px; border: 1.4px solid #fff; border-radius: 11px; flex: none; }
+.approach__mouse::after { content: ""; position: absolute; left: 50%; top: 7px; width: 2px; height: 7px; margin-left: -1px; border-radius: 1px; background: #fff; animation: approach-wheel 1.8s var(--ease) infinite; }
+@keyframes approach-wheel { 0% { opacity: 0; transform: translateY(-2px); } 30% { opacity: 1; } 70% { opacity: 1; transform: translateY(6px); } 100% { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .approach__mouse::after { animation: none; } }
+@media (max-width: 767px) {
+  .approach__shade { background: linear-gradient(0deg, rgba(248, 239, 229, .92) 0%, rgba(248, 239, 229, .7) 42%, rgba(248, 239, 229, 0) 64%); }
+  .approach__title { white-space: normal; }
+  .approach__hint { left: 50%; transform: translateX(-50%); bottom: 22px; }
+  .approach__hint i { display: none; }
+}
+.approach__hint { color: #2a2622; }
+.approach__hint i { background: rgba(42, 38, 34, .45); }
+.approach__mouse { border-color: #2a2622; }
+.approach__mouse::after { background: #2a2622; }
+
+/* ---------------------------------------------------------------- the approach: night, then day, then the walk in */
+/* The house opens at night (the windows lit); the first touch of scroll turns it to day, and the words go from white to
+   ink with the light. Then the two pictures give way to the film that walks in through the glass. */
+.approach { --day: 0; --scene: 1; }
+.approach__scene { position: absolute; inset: 0; z-index: 0; background: center / cover no-repeat; pointer-events: none; }
+.approach__scene--night { background-image: url(../pano/approach/exterior-night.webp); background-color: #0d1630; opacity: var(--scene); }
+.approach__scene--day { background-image: url(../pano/approach/exterior-day.webp); opacity: calc(var(--scene) * var(--day)); }
+.approach__shade { z-index: 1; opacity: calc(var(--day) * var(--scene) * .85); }
+.approach__top, .approach__copy, .approach__hint { z-index: 2; }
+/* the words: white at night, ink by day */
+.approach__top .logo { color: color-mix(in srgb, #1c1a17 calc(var(--day) * 100%), #fff); }
+.approach__eyebrow { color: color-mix(in srgb, #2a2622 calc(var(--day) * 100%), #fff); }
+.approach__eyebrow::before, .approach__eyebrow::after { background: color-mix(in srgb, rgba(42, 38, 34, .35) calc(var(--day) * 100%), rgba(255, 255, 255, .5)); }
+.approach__title { color: color-mix(in srgb, #17150f calc(var(--day) * 100%), #fff); }
+.approach__accent { color: color-mix(in srgb, #9a6a3e calc(var(--day) * 100%), #d9a873); }
+.approach__line { color: color-mix(in srgb, rgba(42, 38, 34, .62) calc(var(--day) * 100%), rgba(255, 255, 255, .78)); }
+.approach__hint { color: color-mix(in srgb, #2a2622 calc(var(--day) * 100%), #fff); }
+.approach__hint i { background: color-mix(in srgb, rgba(42, 38, 34, .45) calc(var(--day) * 100%), rgba(255, 255, 255, .6)); }
+.approach__mouse { border-color: color-mix(in srgb, #2a2622 calc(var(--day) * 100%), #fff); }
+.approach__mouse::after { background: color-mix(in srgb, #2a2622 calc(var(--day) * 100%), #fff); }
+/* the words stay through the change of light, and go as the walk begins */
+.approach__copy, .approach__top { opacity: calc(1 - max(0, var(--p) - .11) * 12); }
+.approach__shade { }
+.approach__hint { opacity: calc(1 - max(0, var(--p) - .1) * 14); }
+/* the button: a light pill at night, the dark pill by day */
+.approach__copy .mbtn--dark { --bg: color-mix(in srgb, #212121 calc(var(--day) * 100%), #fff); --text: color-mix(in srgb, #fff calc(var(--day) * 100%), #212121); }
+
+/* ---------------------------------------------------------------- the approach, in the home page's white style */
+/* The house at night, and in the middle one heading, one line and one button, as on the home page: white capitals in
+   the site's display type, coming in word by word from a blur. The first touch of scroll fades the night into the walk. */
+.approach__scene, .approach__shade, .approach__eyebrow, .approach__hint { display: none !important; }
+.approach__top .logo { color: #fff; filter: none; }
+.approach__copy { left: 50%; right: auto; top: 50%; bottom: auto; width: min(92vw, 1000px); max-width: none; text-align: center;
+  transform: translate(-50%, calc(-50% - var(--p) * 90px)); opacity: calc(1 - var(--p) * 9); }
+.approach__title { font-family: var(--display); text-transform: uppercase; color: #fff; font-size: clamp(44px, 6.4vw, 96px); line-height: .86;
+  letter-spacing: -.035em; white-space: normal; text-shadow: none; padding: .08em .2em; display: inline-block; }
+.approach__line { color: #fff; font: 400 15px/1.4 var(--text); letter-spacing: -.01em; text-shadow: none; max-width: 440px; margin: 24px auto 30px; }
+.approach__copy .mbtn { --bg: #fff; --text: #212121; }
+.approach.is-revealed .approach__copy > :nth-child(2) { transition-delay: 1s; }
+.approach.is-revealed .approach__copy > :nth-child(3) { transition-delay: 1.2s; }
+.approach__top { opacity: calc(1 - var(--p) * 9); }
+@media (max-width: 767px) {
+  .approach__copy { left: 50%; right: auto; bottom: auto; top: 50%; }
+  .approach__line { font-size: 14px; max-width: 320px; }
+}
+/* (approach) the heading, the line and the button on the left, left aligned */
+.approach__copy { left: clamp(20px, 6vw, 96px); width: min(88vw, 720px); text-align: left; transform: translateY(calc(-50% - var(--p) * 90px)); }
+.approach__title { padding-left: 0; }
+.approach__line { margin-left: 0; margin-right: 0; }
+@media (max-width: 767px) { .approach__copy { left: 20px; right: 20px; width: auto; } }
+
+/* ---------------------------------------------------------------- the approach: outline buttons, and the walk's own words */
+/* The button: no fill, a white line round it at rest; on hover the site's own animation (the label rolls, the line draws). */
+.approach__copy .mbtn--line { --bg: transparent; --text: #fff; --hoverText: #fff; --hoverBorder: #fff; }
+.approach__copy .mbtn--line::before { content: ""; position: absolute; left: 0; right: 0; top: 2px; bottom: 3px; border: 1px solid rgba(255, 255, 255, .7);
+  border-radius: 24px; pointer-events: none; transition: opacity .4s ease; }
+.approach__copy .mbtn--line:hover::before, .approach__copy .mbtn--line:focus-visible::before { opacity: 0; }
+
+/* While the film walks in, a second heading, line and button come up on the left, and go before the room arrives.
+   The film is daylight, so these are in ink. */
+.approach__copy--walk { opacity: 1; transform: translateY(-50%); pointer-events: none; }
+.approach__copy--walk .approach__title, .approach__copy--walk .approach__line { color: #1c1a17; }
+.approach__copy--walk .approach__line { color: rgba(28, 26, 23, .78); }
+.approach__copy--walk .mbtn--line { --text: #1c1a17; --hoverText: #1c1a17; --hoverBorder: #1c1a17; }
+.approach__copy--walk .mbtn--line::before { border-color: rgba(28, 26, 23, .55); }
+.approach .approach__copy--walk .approach__w, .approach .approach__copy--walk > .approach__line, .approach .approach__copy--walk > .mbtn {
+  opacity: 0; filter: blur(14px); transform: translateY(.35em); transition: opacity .6s var(--ease), filter .6s var(--ease), transform .6s var(--ease); transition-delay: 0s; }
+.approach.is-walk .approach__copy--walk .approach__w, .approach.is-walk .approach__copy--walk > .approach__line, .approach.is-walk .approach__copy--walk > .mbtn {
+  opacity: 1; filter: blur(0); transform: none; transition: opacity 1.1s var(--ease), filter 1.3s var(--ease), transform 1.3s var(--ease); transition-delay: var(--d, 0s); }
+.approach.is-walk .approach__copy--walk > .approach__line { transition-delay: .35s; }
+.approach.is-walk .approach__copy--walk > .mbtn { transition-delay: .5s; }
+.approach.is-walk .approach__copy--walk { pointer-events: auto; }
+/* (approach) one place for the words: they do not drift or fade with the scroll. As the night turns into the film
+   they change once, in the same spot (the night words blur away, the walk's words blur in), and stay. */
+.approach__copy, .approach__copy--walk { transform: translateY(-50%); opacity: 1; }
+.approach__top { opacity: 1; }
+.approach .approach__copy:not(.approach__copy--walk) > * { transition: opacity .6s var(--ease), filter .7s var(--ease), transform .7s var(--ease); }
+.approach.is-walk .approach__copy:not(.approach__copy--walk) > *, .approach.is-walk .approach__copy:not(.approach__copy--walk) .approach__w {
+  opacity: 0 !important; filter: blur(14px) !important; transform: translateY(-.25em) !important; transition-delay: 0s !important; pointer-events: none; }
+.approach.is-walk .approach__copy--walk .approach__w { transition-delay: calc(.35s + var(--d, 0s)); }
+.approach.is-walk .approach__copy--walk > .approach__line { transition-delay: .7s; }
+.approach.is-walk .approach__copy--walk > .mbtn { transition-delay: .85s; }
+/* (approach) walking back out fades the approach in again, as softly as it left */
+.approach { transition: opacity .7s var(--ease); }
+/* (approach) the buttons a little taller */
+.approach__copy .mbtn .mbtn__inner { padding: 13px 26px; }
+/* (approach) the walk's words leave after a short stretch of the walk (and come back when scrolling up) */
+.approach.is-walk-out .approach__copy--walk .approach__w, .approach.is-walk-out .approach__copy--walk > .approach__line, .approach.is-walk-out .approach__copy--walk > .mbtn {
+  opacity: 0; filter: blur(14px); transform: translateY(-.25em); transition: opacity .6s var(--ease), filter .7s var(--ease), transform .7s var(--ease); transition-delay: 0s; }
+.approach.is-walk-out .approach__copy--walk { pointer-events: none; }
+
+/* ---------------------------------------------------------------- the approach: the site's footer */
+/* As on the site's other pages: the sound button bottom left (a white disc, four bars that move while the music is
+   on), the M Prime World button in the middle (a white disc with the globe; on hover it turns dark and the words
+   "M Prime" and "World" open out either side), the year on the right. */
+.approach__foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; height: 0; pointer-events: none; }
+.approach__foot > * { pointer-events: auto; }
+.apf-sound, .apf-world__c { width: 39px; height: 39px; border-radius: 50%; background: #fff; display: grid; place-items: center; transition: transform .45s var(--ease), background .35s ease; }
+.apf-sound { position: absolute; left: 29px; bottom: 29px; padding: 0; }
+.apf-sound:hover, .apf-world:hover .apf-world__c { transform: scale(1.08); }
+.apf-bars { display: flex; align-items: flex-end; gap: 2.5px; height: 14px; }
+.apf-bars i { display: block; width: 2px; height: 100%; background: #111; transform-origin: bottom; animation: apf-bar 1.1s ease-in-out infinite alternate; }
+.apf-bars i:nth-child(2) { animation-delay: -.35s; animation-duration: .9s; }
+.apf-bars i:nth-child(3) { animation-delay: -.6s; animation-duration: 1.25s; }
+.apf-bars i:nth-child(4) { animation-delay: -.2s; animation-duration: .8s; }
+@keyframes apf-bar { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+.apf-sound.is-off .apf-bars i { animation: none; transform: scaleY(.15); }
+.apf-world { position: absolute; left: 50%; bottom: 29px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.apf-world__c svg { width: 21px; height: 21px; fill: #111; stroke: none; transition: fill .35s ease; }
+.apf-world:hover .apf-world__c { background: #1a1a1a; }
+.apf-world:hover .apf-world__c svg { fill: #fff; }
+.apf-world__l, .apf-world__r { font: 400 12px/1.05 var(--text); text-transform: uppercase; letter-spacing: .02em; color: #fff; opacity: 0; transition: opacity .35s ease, transform .45s var(--ease); }
+/* the words sit either side of the globe on one line each, outside it, so the globe stays exactly centred */
+.apf-world__l, .apf-world__r { position: absolute; top: 50%; margin-top: -0.55em; white-space: nowrap; }
+.apf-world__l { right: calc(100% + 12px); text-align: right; transform: translateX(8px); }
+.apf-world__r { left: calc(100% + 12px); transform: translateX(-8px); }
+.apf-world:hover .apf-world__l, .apf-world:hover .apf-world__r { opacity: 1; transform: none; }
+.apf-cr { position: absolute; right: 29px; bottom: 38px; font: 400 14px/1 var(--text); color: #fff; }
+.approach.is-walk .apf-world__l, .approach.is-walk .apf-world__r, .approach.is-walk .apf-cr { color: #1c1a17; }
+@media (prefers-reduced-motion: reduce) { .apf-bars i { animation: none; } }
+@media (max-width: 767px) { .apf-world, .apf-cr { display: none; } }
+/* the globe is drawn in lines (svgsprite.svg#globe), not filled */
+.apf-world__c svg { width: 21px; height: 14px; fill: none; stroke: #111; stroke-width: 1.1; transition: stroke .35s ease; }
+.apf-world:hover .apf-world__c svg { fill: none; stroke: #fff; }
+
+/* ---------- the welcome, before the home page's own words (js/approach.js: .is-welcome, then .is-welcome-out) ----------
+   "Welcome to" in small capitals, M Prime Interiors in the display type rising letter by letter out of a soft blur, and
+   a line beneath, over the night house under a gentle veil. Then it lifts and the page's own words come in. */
+.approach__welcome { position: absolute; inset: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 0 24px; color: #fbf8ee; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(120% 90% at 50% 50%, rgba(8, 10, 18, .55) 0%, rgba(8, 10, 18, .35) 55%, rgba(8, 10, 18, .15) 100%);
+  transition: opacity 1.1s var(--ease), visibility 0s linear 1.1s, filter 1.1s var(--ease); }
+.approach.is-welcome .approach__welcome { opacity: 1; visibility: visible; transition: opacity .8s var(--ease), visibility 0s; }
+.approach.is-welcome-out .approach__welcome { opacity: 0; filter: blur(10px); visibility: hidden; transition: opacity 1.1s var(--ease), filter 1.1s var(--ease), visibility 0s linear 1.1s; }
+.approach__welcome .aw-kicker { font: 500 12px/1 "Hanken Grotesk", system-ui, sans-serif; letter-spacing: .42em; text-transform: uppercase; opacity: 0;
+  transform: translateY(10px); transition: opacity 1s var(--ease) .15s, transform 1s var(--ease) .15s; }
+.approach__welcome .aw-name { margin: 22px 0 0; font: 400 clamp(46px, 8vw, 132px)/.9 var(--display); letter-spacing: -.035em; text-transform: uppercase; white-space: nowrap; }
+.approach__welcome .aw-name .ch { display: inline-block; opacity: 0; filter: blur(14px); transform: translateY(42%);
+  transition: opacity 1s var(--ease), filter 1.2s var(--ease), transform 1.2s var(--ease); transition-delay: calc(.35s + var(--i) * .045s); }
+.approach__welcome .aw-rule { width: 0; height: 1px; margin: 26px auto 0; background: rgba(251, 248, 238, .6); transition: width 1.2s var(--ease) 1.2s; }
+.approach__welcome .aw-line { margin: 22px 0 0; max-width: 34em; font: 400 clamp(14px, 1.2vw, 17px)/1.55 "Hanken Grotesk", system-ui, sans-serif; opacity: 0;
+  transform: translateY(10px); transition: opacity 1s var(--ease) 1.45s, transform 1s var(--ease) 1.45s; }
+.approach.is-welcome .aw-kicker, .approach.is-welcome .aw-line { opacity: .92; transform: none; }
+.approach.is-welcome .aw-name .ch { opacity: 1; filter: blur(0); transform: none; }
+.approach.is-welcome .aw-rule { width: 64px; }
+.approach__welcome .aw-skip { position: absolute; left: 50%; bottom: clamp(28px, 6vh, 56px); transform: translateX(-50%); font: 500 10px/1 "Hanken Grotesk", system-ui, sans-serif;
+  letter-spacing: .3em; text-transform: uppercase; opacity: .55; }
+@media (max-width: 640px) { .approach__welcome .aw-name { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { .approach__welcome .aw-name .ch, .approach__welcome .aw-kicker, .approach__welcome .aw-line, .approach__welcome .aw-rule { transition: none; } }
+/* the footer (sound, M Prime World, the year) waits for the welcome to lift, so nothing sits under its words */
+.approach .approach__foot { transition: opacity .9s var(--ease) .3s; }
+.approach.is-welcome:not(.is-welcome-out) .approach__foot { opacity: 0; pointer-events: none; transition-delay: 0s; }
+/* the welcome sits exactly where the home page's own words sit (left, as .approach__copy), and changes into them there */
+.approach__welcome { display: block; text-align: left; padding: 0;
+  background: linear-gradient(90deg, rgba(8, 10, 18, .55) 0%, rgba(8, 10, 18, .32) 45%, rgba(8, 10, 18, .06) 80%); }
+.approach__welcome .aw-box { position: absolute; left: clamp(20px, 6vw, 96px); top: 50%; transform: translateY(-56%); max-width: min(680px, 88vw); }
+.approach__welcome .aw-name { margin: 18px 0 0; font-size: clamp(50px, 6.6vw, 104px); line-height: .86; white-space: normal; }
+.approach__welcome .aw-name .w { display: inline-block; white-space: nowrap; }
+.approach__welcome .aw-rule { margin: 26px 0 0; }
+.approach__welcome .aw-line { margin: 22px 0 0; max-width: 30em; }
+@media (max-width: 760px) {
+  .approach__welcome .aw-box { left: 20px; right: 20px; top: auto; bottom: 120px; transform: none; }
+}

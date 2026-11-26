@@ -9,7 +9,7 @@ import zlib from 'node:zlib';
 const PUBLIC = path.join(process.cwd(), 'public');
 const ROOTS: Record<string, { dir: string; cache: string }> = {
   // never changes under the same name
-  symphony: { dir: path.join(PUBLIC, 'symphony-of-spaces', 'wp-content'), cache: 'public, max-age=31536000, immutable' },
+  symphony: { dir: path.join(PUBLIC, 'symphony-of-spaces', 'static'), cache: 'public, max-age=31536000, immutable' },
   // shared scripts and styles keep their names when edited, so they are checked on every load (a cheap 304 when unchanged)
   assets: { dir: path.join(PUBLIC, 'assets'), cache: 'no-cache' },
 };

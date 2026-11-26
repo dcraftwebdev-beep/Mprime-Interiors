@@ -1,0 +1,6 @@
+# M Prime Interiors
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://www.mprimeinteriors.example/sitemap.xml

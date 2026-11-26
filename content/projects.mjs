@@ -1,6 +1,6 @@
 // Single source of truth for the M Prime Interiors project list.
 // Used by scripts/convert.mjs (Node) and by the Next pages (TypeScript, allowJs).
-// All imagery is generated dummy art (see scripts/dummy-art.mjs), all copy is placeholder.
+// Project imagery: free Pexels photos and videos (see brand/asset-credits.md), all copy is placeholder.
 
 export const KEY_LABEL = { branding: 'Residential', digital: 'Commercial', motion: 'Hospitality', experiment: 'Styling' };
 export const DESCRIPTION = { branding: 'Residential Interior', digital: 'Commercial Interior', motion: 'Hospitality Interior', experiment: 'Interior Styling' };
@@ -11,7 +11,7 @@ const TYPE_LABEL = { branding: 'home', digital: 'workspace', motion: 'hospitalit
 export const THEMES = [{ bg: '#efded9', light: false }];
 
 export const POOL = { card: 8, wide: 8, square: 8, tall: 6, land: 6 };
-export const VIDEOS = ['/dummy/video-1.mp4'];
+export const VIDEOS = ['/dummy/video-2.mp4', '/dummy/video-3.mp4', '/dummy/video-4.mp4'];
 export const MODELS = ['/assets/models/home/chair.glb', '/assets/models/home/table-3.glb', '/assets/models/home/pillows.glb'];
 
 // slug, title, client, category key, city, sq ft, weeks, season, year

@@ -10,6 +10,7 @@ next-env.d.ts
 # never commit secrets
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 
@@ -25,3 +26,12 @@ Thumbs.db
 # original media dropped in for the World page; the site uses the converted copies in public/assets/world/media
 public/assets/world/pics/
 public/assets/world/videos/
+
+# test screenshots and working files that are not part of the site
+.playwright-mcp/
+blender/
+brand/brand-clean-backup/
+brand/unused-fonts-backup/
+brand/symphony-msdf-cormorant-backup/
+brand/dummy-before-pexels/
+brand/residence/*.mp4

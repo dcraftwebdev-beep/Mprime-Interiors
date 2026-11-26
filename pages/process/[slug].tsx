@@ -4,8 +4,9 @@ import Shell from '../../components/Shell';
 import ProjectMain from '../../components/ProjectMain';
 import { STEPS, bySlug, nextOf, pic } from '../../content/process.mjs';
 import { PROCESS_OFFSET } from '../../content/all.mjs';
+import { abs } from '../../content/site.mjs';
 
-const BODY_CLASS = 'wp-singular project-template-default single single-project wp-embed-responsive wp-theme-unseen';
+const BODY_CLASS = 'wp-singular project-template-default single single-project wp-embed-responsive wp-theme-mprime';
 const BRAND = 'M Prime Interiors';
 
 type Props = { slug: string; bodyClass: string };
@@ -38,11 +39,11 @@ export default function ProcessStepPage({ slug }: Props) {
       <Head>
         <title key="title">{title}</title>
         <meta key="description" name="description" content={step.overview} />
-        <link key="canonical" rel="canonical" href={step.link} />
+        <link key="canonical" rel="canonical" href={abs(step.link)} />
         <meta key="og:type" property="og:type" content="article" />
         <meta key="og:title" property="og:title" content={title} />
         <meta key="og:description" property="og:description" content={step.overview} />
-        <meta key="og:url" property="og:url" content={step.link} />
+        <meta key="og:url" property="og:url" content={abs(step.link)} />
         <meta key="og:image" property="og:image" content={pic(step, 'wide')} />
       </Head>
       <Shell>

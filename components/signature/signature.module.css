@@ -7,8 +7,8 @@
   --beige: #bdb6a9;
   --cream: #f7f2e8;
   --g: max(16px, 2.08vw); /* 30px gutter */
-  --wide: 'Archivo', 'Neue Montreal', sans-serif;
-  --serif: 'Cormorant Garamond', 'Saol Display', Georgia, serif;
+  --wide: 'Archivo', 'Hanken Grotesk', sans-serif;
+  --serif: 'Cormorant Garamond', 'Cormorant Garamond', Georgia, serif;
   position: relative;
   background: var(--black);
   color: var(--cream);

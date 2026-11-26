@@ -1,10 +1,14 @@
 const prod = process.env.NODE_ENV === 'production';
+// On Vercel, files in /public are served by its CDN, compressed and cached at the edge. The /api/zstatic route
+// (compressed copies for self hosting with `next start`) would put a serverless function in front of every script
+// instead: never cached, a cold start per visit, 1 to 3 s per file on a tablet. So it is only used off Vercel.
+const onVercel = !!process.env.VERCEL;
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // The original engine owns the DOM after load; double-invoked effects would boot it twice.
   reactStrictMode: false,
-  // Matches the original WordPress URLs (/projects/asaro/).
+  // Every address ends in a slash (/projects/anand-villa/), as the site's links and sitemap expect.
   trailingSlash: true,
   poweredByHeader: false,
   // lets a throwaway dev server use its own build folder so it never overwrites the production one
@@ -16,12 +20,23 @@ const nextConfig = {
     return [
       {
         // the experience's models, textures, audio and scripts never change under the same name
-        source: '/symphony-of-spaces/wp-content/:path*',
+        source: '/symphony-of-spaces/static/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        // the Residence (the home page): its film frames, panoramas, audio and scripts
+        source: '/welcome/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
       },
       {
         source: '/(assets|dummy)/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
+      {
+        // the site's own scripts and styles keep their names when edited: browsers check them on each visit
+        // (a quick "not modified" from the CDN) so a new deploy shows straight away. Later rules win.
+        source: '/assets/:p(.*\\.(?:js|css|json|svg|wasm))',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=0, must-revalidate' }],
       },
     ];
   },
@@ -32,16 +47,28 @@ const nextConfig = {
       { source: '/gravity/', destination: '/', permanent: false },
       { source: '/studio/', destination: '/', permanent: false },
       { source: '/signature/', destination: '/', permanent: false },
+      // the Residence is the home page now: its old address sends visitors to /
+      { source: '/welcome/', destination: '/', permanent: false },
+      { source: '/welcome', destination: '/', permanent: false },
     ];
   },
   async rewrites() {
     return {
       // beforeFiles so these win over the plain copies in /public (compressed copies of the big text files)
       beforeFiles: [
-        { source: '/symphony-of-spaces/wp-content/:p(.*\\.(?:js|json|wasm))', destination: '/api/zstatic?r=symphony&p=:p' },
-        { source: '/assets/:p(.*\\.(?:js|css|json|svg|wasm))', destination: '/api/zstatic?r=assets&p=:p' },
+        // the home page is the Residence (public/welcome/), a static page of its own, not the 3D site's home room
+        { source: '/', destination: '/welcome/index.html' },
+      ].concat(onVercel
+        ? []
+        : [
+            { source: '/symphony-of-spaces/static/:p(.*\\.(?:js|json|wasm))', destination: '/api/zstatic?r=symphony&p=:p' },
+            { source: '/assets/:p(.*\\.(?:js|css|json|svg|wasm))', destination: '/api/zstatic?r=assets&p=:p' },
+          ]),
+      afterFiles: [
+        { source: '/symphony-of-spaces/', destination: '/symphony-of-spaces/index.html' },
+        // The Residence: the 360 degree welcome page, a static page of its own (public/welcome/; the old earlier welcome scroll is in legacy/welcome-empire/)
+        { source: '/welcome/', destination: '/welcome/index.html' },
       ],
-      afterFiles: [{ source: '/symphony-of-spaces/', destination: '/symphony-of-spaces/index.html' }],
     };
   },
 };

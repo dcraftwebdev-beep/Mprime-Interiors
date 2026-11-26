@@ -121,6 +121,40 @@ const PATCHES = [
   ],
   // project cards with no link do nothing when clicked
   ['this.hoveredItem&&(this.toProjectTransitionData.bgColor=this.hoveredItem.bgColor', 'this.hoveredItem&&this.hoveredItem.url&&(this.toProjectTransitionData.bgColor=this.hoveredItem.bgColor'],
+  // sound filters: a sound that is not playing (autoplay blocked, or already stopped) has no bufferSource, and adding
+  // a filter to it threw "Cannot read properties of null (reading 'disconnect')". Skip those sounds.
+  [
+    'if(s._sprite===r){const e=ho.Howler.ctx.createBiquadFilter();',
+    'if(s._sprite===r){if(!s._node||!s._node.bufferSource)continue;const e=ho.Howler.ctx.createBiquadFilter();',
+  ],
+  // the projects page butterfly flock, reachable from home-decor.js (the home page uses the same swarm, fewer of them)
+  ['.assets.textures.matcap=e}))}}function Es(e,t)', '.assets.textures.matcap=e}))}}window.__mpFlockClass=Ls;function Es(e,t)'],
+  ['build(){this.count=120;const e=[];for(let t=0,i=4*this.count;t<i;t+=4){const i=Math.random()*js-As', 'build(){this.count=this.mpCount||120;const e=[];for(let t=0,i=4*this.count;t<i;t+=4){const i=Math.random()*js-As'],
+  // the visitor's own choice of sound, kept apart from the site's automatic entries (curtain.js): "Enter without
+  // audio" is remembered as mp-audio-off; "Enter" clears it
+  ['w(this,"onEnterButtonClick",(()=>{try{sessionStorage.setItem("mp-entered","1")}catch(e){}', 'w(this,"onEnterButtonClick",(()=>{try{sessionStorage.setItem("mp-entered","1"),sessionStorage.removeItem("mp-audio-off")}catch(e){}'],
+  ['w(this,"onEnterNoAudioButtonClick",(()=>{try{sessionStorage.setItem("mp-entered","2")}catch(e){}', 'w(this,"onEnterNoAudioButtonClick",(()=>{try{sessionStorage.setItem("mp-entered","2"),sessionStorage.setItem("mp-audio-off","1")}catch(e){}'],
+  // World page, an opened picture: the two pointing hands (previous / next) are hidden; the page shows "Prev" and
+  // "Next" buttons instead (home-decor.js), which call switchItem on the engine exposed here
+  ['this.detailsScene.add(this.navHands),this.resourceTracker.track(this.navHands)}', 'this.detailsScene.add(this.navHands),this.navHands.visible=!1,window.__mpWorld=this,this.resourceTracker.track(this.navHands)}'],
+  // project pages: the paragraphs' scroll reveal lifted a cover painted in the page colour, which the 3D layer's grain
+  // turned into a visible box. The cover is hidden; the reveal is done on the text itself (public/assets/scripts/text-reveal.js).
+  ['this.item.material.uniforms.u_bgColor.value=o.Project.backgroundColorGl,this.renderOrder=-2', 'this.item.material.uniforms.u_bgColor.value=o.Project.backgroundColorGl,this.renderOrder=-2,this.item.visible=!1'],
+  // the paragraph reveal hides its cover when done; after a page change (or before the cover is built) there is none,
+  // which threw "Cannot set properties of undefined (setting 'visible')"
+  ['onComplete(){e[0]._webGLItem.visible=!1}', 'onComplete(){e[0]._webGLItem&&(e[0]._webGLItem.visible=!1)}'],
+  // project pages, the way on to the next project: its 3D model may not have loaded yet when the transition is built,
+  // which threw "Cannot read properties of undefined (reading 'material')". Use a stand-in until it is there.
+  [',this.nextModel.item.children[0].material.uniforms.uTransitionProgress,', ',this.nextModel.item&&this.nextModel.item.children&&this.nextModel.item.children[0]?this.nextModel.item.children[0].material.uniforms.uTransitionProgress:{value:0},'],
+  // ...and the same in the project page's exit (leaving after a project-to-project move): it threw inside the router's
+  // hide step, so the router stayed "running" and the menu, the World button and every link stopped working
+  [',o.Project.nextModel.item.children[0].material.uniforms.uTransitionProgress,', ',o.Project.nextModel.item&&o.Project.nextModel.item.children&&o.Project.nextModel.item.children[0]?o.Project.nextModel.item.children[0].material.uniforms.uTransitionProgress:{value:0},'],
+  // World page: a click sound when a picture or video opens, and when it changes to the previous / next one
+  ['showItem(){this.openTimeline&&this.openTimeline.kill(),', 'showItem(){try{o.Audio.play({key:"audio.click",isInteraction:!0})}catch(e){}this.openTimeline&&this.openTimeline.kill(),'],
+  ['switchItem(e){if(!this.itemOpen)return;', 'switchItem(e){if(!this.itemOpen)return;try{o.Audio.play({key:"audio.click",isInteraction:!0})}catch(e){}'],
+  // text drawn in WebGL uses the earlier welcome scroll's fonts, like the rest of the site: Geist and Cormorant Unicase
+  ['url:`${o.assetsUrl}fonts/HankenGrotesk-Regular.woff`', 'url:`${o.assetsUrl}fonts/mprime/geist-latin-400-normal.woff`'],
+  ['url:`${o.assetsUrl}fonts/CormorantGaramond-LightItalic.ttf`', 'url:`${o.assetsUrl}fonts/mprime/cormorant-unicase-latin-400-normal.woff`'],
 ];
 
 // Process joins the same page transitions as Projects (home, contact, world and the lists)

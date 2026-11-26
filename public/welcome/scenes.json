@@ -1,0 +1,596 @@
+{
+  "_help": [
+    "The Welcome residence: every room, picture and clickable point lives in this file.",
+    "A room is either a 360 degree picture (2:1 equirectangular) or a photo: set \"type\": \"photo\" and \"fov\" (how wide the camera saw, in degrees, about 100 for these renders). A photo room can be looked around inside the picture, but not all the way round.",
+    "Change a room's picture: put the JPG in public/welcome/pano/ and point 'image' at it. For a 360 picture, 'preview' is an optional small copy shown while the big one loads ('node scripts/pano-web.mjs <picture.jpg> <name>' makes both).",
+    "Place a point: open /welcome/?edit, click the spot in the room, and the u/v for it is copied. u is 0..1 left to right across the picture, v is 0..1 top to bottom.",
+    "A point with 'product' opens the product card. A point with 'goto' walks to another room. 'image' on a product is optional: without it the card shows a close view of the room at that point.",
+    "start: where the room opens (yaw, pitch in degrees; 0, 0 is the centre of the picture)."
+  ],
+  "brand": "M Prime",
+  "title": "The Residence",
+  "contactUrl": "/contact/",
+  "siteUrl": "/",
+  "scenes": [
+    {
+      "id": "hall",
+      "name": "Living Hall",
+      "caption": "Travertine, boucle and the olive grove",
+      "image": "pano/hall-360.jpg?v=2",
+      "start": {
+        "yaw": 0,
+        "pitch": -2
+      },
+      "hotspots": [
+        {
+          "u": 0.3833,
+          "v": 0.6313,
+          "product": "hall-sofa"
+        },
+        {
+          "u": 0.5411,
+          "v": 0.6764,
+          "product": "hall-table"
+        },
+        {
+          "u": 0.6962,
+          "v": 0.6539,
+          "product": "hall-armchair"
+        },
+        {
+          "u": 0.3811,
+          "v": 0.4656,
+          "product": "hall-pendant"
+        },
+        {
+          "u": 0.3134,
+          "v": 0.4791,
+          "product": "hall-column"
+        },
+        {
+          "u": 0.1127,
+          "v": 0.5919,
+          "product": "hall-dining"
+        },
+        {
+          "u": 0.2255,
+          "v": 0.6144,
+          "goto": "kitchen",
+          "label": "Kitchen"
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "caption": "A travertine island under a ribbon of light",
+      "image": "pano/kitchen-360.jpg?v=2",
+      "start": {
+        "yaw": 0,
+        "pitch": -2
+      },
+      "hotspots": [
+        {
+          "u": 0.6201,
+          "v": 0.6313,
+          "product": "kitchen-island"
+        },
+        {
+          "u": 0.4848,
+          "v": 0.6764,
+          "product": "kitchen-stools"
+        },
+        {
+          "u": 0.4989,
+          "v": 0.3856,
+          "product": "kitchen-pendant"
+        },
+        {
+          "u": 0.2818,
+          "v": 0.3833,
+          "product": "kitchen-cabinetry"
+        },
+        {
+          "u": 0.3286,
+          "v": 0.5073,
+          "product": "kitchen-ovens"
+        },
+        {
+          "u": 0.482,
+          "v": 0.5017,
+          "product": "kitchen-tap"
+        },
+        {
+          "u": 0.1917,
+          "v": 0.5919,
+          "goto": "play",
+          "label": "Play Room"
+        }
+      ]
+    },
+    {
+      "id": "play",
+      "name": "Play Room",
+      "caption": "Solid oak toys, wool and garden light",
+      "image": "pano/play-360.jpg?v=2",
+      "start": {
+        "yaw": 0,
+        "pitch": -2
+      },
+      "hotspots": [
+        {
+          "u": 0.2396,
+          "v": 0.5186,
+          "product": "play-dollhouse"
+        },
+        {
+          "u": 0.7413,
+          "v": 0.6313,
+          "product": "play-horse"
+        },
+        {
+          "u": 0.5045,
+          "v": 0.6539,
+          "product": "play-table"
+        },
+        {
+          "u": 0.4904,
+          "v": 0.5524,
+          "product": "play-daybed"
+        },
+        {
+          "u": 0.2153,
+          "v": 0.7666,
+          "product": "play-pouf"
+        },
+        {
+          "u": 0.2373,
+          "v": 0.3833,
+          "product": "play-print"
+        },
+        {
+          "u": 0.0676,
+          "v": 0.7328,
+          "goto": "bedroom",
+          "label": "Bedroom"
+        }
+      ]
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "caption": "Walnut, linen and the morning view",
+      "image": "pano/bedroom-360.jpg?v=2",
+      "start": {
+        "yaw": 0,
+        "pitch": -2
+      },
+      "hotspots": [
+        {
+          "u": 0.5073,
+          "v": 0.699,
+          "product": "bed-bed"
+        },
+        {
+          "u": 0.823,
+          "v": 0.6144,
+          "product": "bed-armchair"
+        },
+        {
+          "u": 0.3692,
+          "v": 0.5975,
+          "product": "bed-nightstand"
+        },
+        {
+          "u": 0.6065,
+          "v": 0.451,
+          "product": "bed-pendant"
+        },
+        {
+          "u": 0.8878,
+          "v": 0.451,
+          "product": "bed-curtains"
+        },
+        {
+          "u": 0.4961,
+          "v": 0.3946,
+          "product": "bed-wall"
+        },
+        {
+          "u": 0.0676,
+          "v": 0.699,
+          "goto": "study",
+          "label": "Study"
+        }
+      ]
+    },
+    {
+      "id": "study",
+      "name": "Study",
+      "caption": "A walnut desk facing the olive tree",
+      "image": "pano/study-360.jpg?v=2",
+      "start": {
+        "yaw": 0,
+        "pitch": -2
+      },
+      "hotspots": [
+        {
+          "u": 0.5045,
+          "v": 0.699,
+          "product": "study-desk"
+        },
+        {
+          "u": 0.5034,
+          "v": 0.5637,
+          "product": "study-chair"
+        },
+        {
+          "u": 0.5017,
+          "v": 0.372,
+          "product": "study-shelves"
+        },
+        {
+          "u": 0.5654,
+          "v": 0.4915,
+          "product": "study-lamp"
+        },
+        {
+          "u": 0.7694,
+          "v": 0.6201,
+          "product": "study-lounge"
+        },
+        {
+          "u": 0.4036,
+          "v": 0.5524,
+          "product": "study-vase"
+        },
+        {
+          "u": 0.3016,
+          "v": 0.5693,
+          "goto": "hall",
+          "label": "Living Hall"
+        }
+      ]
+    }
+  ],
+  "products": {
+    "hall-sofa": {
+      "name": "Grove Sectional",
+      "collection": "Seating",
+      "line": "A deep, low sectional in ivory boucle with a long chaise, sized for the whole family on a slow afternoon.",
+      "materials": [
+        "Wool boucle, Ivory",
+        "Feather and foam cushions",
+        "Solid beech frame"
+      ],
+      "size": "W 380 x D 190 x H 72 cm",
+      "price": "Price on request"
+    },
+    "hall-table": {
+      "name": "Travertine Block Table",
+      "collection": "Tables",
+      "line": "A single block of honed travertine on a recessed plinth, so it seems to float above the rug.",
+      "materials": [
+        "Honed Roman travertine",
+        "Recessed bronze plinth"
+      ],
+      "size": "W 140 x D 100 x H 34 cm",
+      "price": "Price on request"
+    },
+    "hall-armchair": {
+      "name": "Pebble Lounge Chair",
+      "collection": "Seating",
+      "line": "A rounded boucle armchair that wraps around you, turned towards the view.",
+      "materials": [
+        "Wool boucle, Ivory",
+        "Swivel base"
+      ],
+      "size": "W 90 x D 85 x H 72 cm",
+      "price": "Price on request"
+    },
+    "hall-pendant": {
+      "name": "Disc Pendant",
+      "collection": "Lighting",
+      "line": "A thin brass disc that washes the dining table in warm, even light.",
+      "materials": [
+        "Brushed brass",
+        "Opal diffuser",
+        "Dimmable LED, 2700 K"
+      ],
+      "size": "ø 80 cm, drop to measure",
+      "price": "Price on request"
+    },
+    "hall-column": {
+      "name": "Travertine Cladding",
+      "collection": "Walls and Finishes",
+      "line": "Columns and walls clad in vein cut travertine, laid in long courses like stone strata.",
+      "materials": [
+        "Vein cut travertine, unfilled",
+        "Matt sealed"
+      ],
+      "size": "Designed per project",
+      "price": "Quoted per project"
+    },
+    "hall-dining": {
+      "name": "Walnut Sideboard",
+      "collection": "Storage",
+      "line": "A long curved walnut sideboard under a framed artwork, styled with a stoneware vase, olive stems and a brass lamp.",
+      "materials": [
+        "Solid American walnut",
+        "Soft close doors"
+      ],
+      "size": "W 240 x D 50 x H 75 cm",
+      "price": "Price on request"
+    },
+    "kitchen-island": {
+      "name": "Travertine Island",
+      "collection": "Kitchens",
+      "line": "A monolithic island with softly rounded ends, carved from travertine, with seating for three.",
+      "materials": [
+        "Vein cut travertine",
+        "Integrated induction hob"
+      ],
+      "size": "L 320 x W 120 x H 92 cm",
+      "price": "Quoted per project"
+    },
+    "kitchen-stools": {
+      "name": "Arc Counter Stools",
+      "collection": "Seating",
+      "line": "Walnut frames with curved boucle backs and brass footrests.",
+      "materials": [
+        "Solid walnut",
+        "Wool boucle",
+        "Brass footrest"
+      ],
+      "size": "W 52 x D 50 x H 92 cm, seat 65 cm",
+      "price": "Price on request"
+    },
+    "kitchen-pendant": {
+      "name": "Ribbon Light",
+      "collection": "Lighting",
+      "line": "A long, slim oval of light that runs the length of the island.",
+      "materials": [
+        "Brushed brass",
+        "Opal diffuser",
+        "Dimmable LED"
+      ],
+      "size": "L 220 cm",
+      "price": "Price on request"
+    },
+    "kitchen-cabinetry": {
+      "name": "Walnut Cabinetry",
+      "collection": "Kitchens",
+      "line": "Floor to ceiling walnut, handle free, with the grain running continuously across every door.",
+      "materials": [
+        "American walnut veneer",
+        "Soft close fittings"
+      ],
+      "size": "Made to measure",
+      "price": "Quoted per project"
+    },
+    "kitchen-ovens": {
+      "name": "Built-in Oven Tower",
+      "collection": "Kitchens",
+      "line": "Two ovens set flush in the walnut tower, with bronze trims.",
+      "materials": [
+        "Pyrolytic oven and combi steam oven",
+        "Bronze trims"
+      ],
+      "size": "60 cm units",
+      "price": "Quoted per project"
+    },
+    "kitchen-tap": {
+      "name": "Bronze Mixer and Splashback",
+      "collection": "Kitchens",
+      "line": "A bronze gooseneck mixer against a full height travertine splashback lit from beneath the shelf.",
+      "materials": [
+        "Brushed bronze mixer",
+        "Travertine splashback",
+        "Hidden LED strip"
+      ],
+      "size": "Splashback to measure",
+      "price": "Price on request"
+    },
+    "play-dollhouse": {
+      "name": "Oak Doll's House",
+      "collection": "Play",
+      "line": "A three storey doll's house in solid oak with tiny furniture to match.",
+      "materials": [
+        "Solid oak",
+        "Water based finish"
+      ],
+      "size": "W 60 x D 30 x H 70 cm",
+      "price": "Price on request"
+    },
+    "play-horse": {
+      "name": "Rocking Horse",
+      "collection": "Play",
+      "line": "A hand carved rocking horse with a sage saddle and a soft mane.",
+      "materials": [
+        "Solid beech",
+        "Felt saddle",
+        "Wool mane"
+      ],
+      "size": "L 100 x W 35 x H 75 cm",
+      "price": "Price on request"
+    },
+    "play-table": {
+      "name": "Children's Table and Chairs",
+      "collection": "Play",
+      "line": "A round oak table with two arched chairs, cushioned in ivory boucle.",
+      "materials": [
+        "Solid oak",
+        "Boucle seat pads"
+      ],
+      "size": "Table ø 80 x H 50 cm",
+      "price": "Price on request"
+    },
+    "play-daybed": {
+      "name": "Reading Daybed",
+      "collection": "Seating",
+      "line": "A built in daybed in a walnut niche, with sage and terracotta cushions for story time.",
+      "materials": [
+        "Boucle mattress",
+        "Linen cushions",
+        "Walnut niche"
+      ],
+      "size": "L 200 x D 80 cm",
+      "price": "Price on request"
+    },
+    "play-pouf": {
+      "name": "Knitted Pouf",
+      "collection": "Soft Furnishings",
+      "line": "A chunky knitted wool pouf, soft enough to fall onto.",
+      "materials": [
+        "Hand knitted wool",
+        "Bead filling"
+      ],
+      "size": "ø 55 x H 35 cm",
+      "price": "Price on request"
+    },
+    "play-print": {
+      "name": "Balloon Print",
+      "collection": "Art and Walls",
+      "line": "A calm hot air balloon print in terracotta and sage, framed in oak.",
+      "materials": [
+        "Giclee print",
+        "Oak frame"
+      ],
+      "size": "50 x 70 cm",
+      "price": "Price on request"
+    },
+    "bed-bed": {
+      "name": "Low Upholstered Bed",
+      "collection": "Bedroom",
+      "line": "A low platform bed wrapped in textured ivory fabric, dressed in linen and a wool throw.",
+      "materials": [
+        "Textured jacquard, Ivory",
+        "Linen bedding",
+        "Wool throw"
+      ],
+      "size": "Super king, W 220 x L 230 cm",
+      "price": "Price on request"
+    },
+    "bed-armchair": {
+      "name": "Swirl Armchair",
+      "collection": "Seating",
+      "line": "A sculptural boucle armchair beside the window, with a bronze side table.",
+      "materials": [
+        "Wool boucle",
+        "Bronze side table"
+      ],
+      "size": "W 85 x D 80 x H 70 cm",
+      "price": "Price on request"
+    },
+    "bed-nightstand": {
+      "name": "Walnut Nightstand",
+      "collection": "Bedroom",
+      "line": "A two drawer walnut nightstand with a stoneware vase and olive stems.",
+      "materials": [
+        "Solid walnut",
+        "Soft close drawers"
+      ],
+      "size": "W 70 x D 45 x H 50 cm",
+      "price": "Price on request"
+    },
+    "bed-pendant": {
+      "name": "Bedside Pendants",
+      "collection": "Lighting",
+      "line": "Slim bronze pendants that drop beside the bed, leaving the nightstands clear.",
+      "materials": [
+        "Brushed bronze",
+        "Warm LED"
+      ],
+      "size": "ø 30 cm, drop to measure",
+      "price": "Price on request"
+    },
+    "bed-curtains": {
+      "name": "Sheer Linen Curtains",
+      "collection": "Soft Furnishings",
+      "line": "Floor to ceiling linen sheers that soften the glass without hiding the olive tree.",
+      "materials": [
+        "Linen voile",
+        "Ceiling track"
+      ],
+      "size": "Made to measure",
+      "price": "Price on request"
+    },
+    "bed-wall": {
+      "name": "Walnut and Travertine Wall",
+      "collection": "Walls and Finishes",
+      "line": "Wide walnut panels with travertine strips behind each pendant.",
+      "materials": [
+        "Walnut veneer panels",
+        "Vein cut travertine"
+      ],
+      "size": "Designed per wall",
+      "price": "Quoted per project"
+    },
+    "study-desk": {
+      "name": "Walnut Pedestal Desk",
+      "collection": "Study",
+      "line": "A generous walnut desk on two rounded pedestals, facing the garden.",
+      "materials": [
+        "Solid American walnut",
+        "Hidden cable tray"
+      ],
+      "size": "W 220 x D 90 x H 75 cm",
+      "price": "Price on request"
+    },
+    "study-chair": {
+      "name": "Boucle Desk Chair",
+      "collection": "Seating",
+      "line": "A swivel desk chair in ivory boucle on a bronze star base.",
+      "materials": [
+        "Wool boucle",
+        "Bronze base",
+        "Height adjustable"
+      ],
+      "size": "W 62 x D 60 x H 85 cm",
+      "price": "Price on request"
+    },
+    "study-shelves": {
+      "name": "Lit Walnut Shelving",
+      "collection": "Joinery",
+      "line": "Built in walnut shelving with a warm light under every shelf.",
+      "materials": [
+        "Walnut veneer",
+        "Integrated LED"
+      ],
+      "size": "Made to measure",
+      "price": "Quoted per project"
+    },
+    "study-lamp": {
+      "name": "Brass Desk Lamp",
+      "collection": "Lighting",
+      "line": "A long reach brass lamp with a shallow dome shade.",
+      "materials": [
+        "Brushed brass",
+        "Warm LED"
+      ],
+      "size": "H 45 cm, reach 60 cm",
+      "price": "Price on request"
+    },
+    "study-lounge": {
+      "name": "Reading Chair",
+      "collection": "Seating",
+      "line": "A deep boucle tub chair by the window, with a travertine side table.",
+      "materials": [
+        "Wool boucle",
+        "Travertine side table"
+      ],
+      "size": "W 88 x D 82 x H 72 cm",
+      "price": "Price on request"
+    },
+    "study-vase": {
+      "name": "Stoneware Vase",
+      "collection": "Objects",
+      "line": "A speckled stoneware vase holding a single sprawling olive branch.",
+      "materials": [
+        "Hand thrown stoneware"
+      ],
+      "size": "H 35 cm",
+      "price": "Price on request"
+    }
+  }
+}

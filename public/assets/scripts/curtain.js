@@ -13,15 +13,20 @@
 (function () {
   var KEY = 'mp-curtain';
   var root = document.documentElement;
-  var BG = { symphony: '#0a0901', engine: '#212121', site: '#efded9' };
+  // Welcome is the home page with the Welcome gate in front of it (see pages/welcome.tsx, welcome-gate.js)
+  var isWelcome = /^\/welcome\/?$/.test(location.pathname);
+  if (isWelcome) { root.classList.add('mp-welcome'); root.style.backgroundColor = '#050608'; } // the intro's black from the first paint
+  var BG = { symphony: '#0a0901', welcome: '#17120e', engine: '#212121', site: '#efded9' };
 
   // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
   function isEnginePath(path) {
-    return !/^\/(symphony-of-spaces|studio|signature|gravity)\//.test(path);
+    if (path === '/' || path.indexOf('/welcome') === 0) return false; // the home page is the Residence, a page of its own
+    return !/^\/(symphony-of-spaces|studio|signature|gravity|clients|design-your-space)\//.test(path);
   }
   function colorFor(path) {
     if (path.indexOf('/symphony-of-spaces') === 0) return BG.symphony;
     if (path.indexOf('/signature') === 0) return '#12100e'; // its own dark LOADING screen
+    if (path.indexOf('/clients') === 0 || path.indexOf('/design-your-space') === 0) return '#efded9'; // the clients and design pages: the project pages' blush
     if (isEnginePath(path)) return BG.engine;
     return BG.site;
   }
@@ -40,24 +45,85 @@
   var style = document.createElement('style');
   style.textContent =
     'html::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;background:var(--mp-curtain,' + BG.site + ');' +
+    'background-image:var(--mp-curtain-img,none);background-size:cover;background-position:center;' +
     'opacity:0;pointer-events:none;z-index:2147483000;transition:opacity .5s cubic-bezier(.76,0,.24,1)}' +
+    // full page loads within the site cross-fade (where the browser supports cross-document view transitions)
+    '@view-transition{navigation:auto}' +
+    '::view-transition-old(root),::view-transition-new(root){animation-duration:.7s;animation-timing-function:cubic-bezier(.22,1,.36,1)}' +
     'html.mp-curtain::after{opacity:1;transition:none}' +
     'html.mp-leaving::after{opacity:1;pointer-events:auto;transition:opacity .35s cubic-bezier(.76,0,.24,1)}' +
     // a quiet wordmark on the cover, so a full page load reads as a designed pause, not a black screen
     'html::before{content:"M PRIME";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483001;' +
-    'font:400 12px/1 NeueMontreal,Helvetica,Arial,sans-serif;letter-spacing:.6em;padding-left:.6em;color:var(--mp-ink,#efded9);' +
+    'font:400 12px/1 HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:.6em;padding-left:.6em;color:var(--mp-ink,#efded9);' +
     'opacity:0;pointer-events:none;transition:opacity .35s ease}' +
     'html.mp-curtain::before,html.mp-leaving::before{animation:mp-breathe 1.8s ease-in-out .2s infinite both}' +
     '@keyframes mp-breathe{0%,100%{opacity:.25}50%{opacity:.8}}' +
+    // the gate to home hand-off is a plain dark pause, no wordmark
+    'html.mp-quiet::before{content:none}' +
     // engine pages never show the browser's white behind the scene
     'html:has([data-router-wrapper]){background-color:' + BG.site + '}';
   (document.head || root).appendChild(style);
+
+  // The inner page loader: the M PRIME letter cube turning on pink (as components/standalone/CubeLoader.tsx). It is
+  // what shows while a page change loads, in place of a plain (or dark) cover and the wordmark.
+  var cubeCss = document.createElement('style');
+  cubeCss.textContent =
+    'html::before{content:none!important}' +
+    '#mp-cube{position:fixed;inset:0;z-index:2147483002;display:grid;place-items:center;background:#efded9;color:#424242;' +
+    'font-family:HankenGrotesk,"Hanken Grotesk",Helvetica,Arial,sans-serif;opacity:0;pointer-events:none;transition:opacity .6s cubic-bezier(.65,0,.35,1)}' +
+    'html.mp-curtain #mp-cube{opacity:1;transition:none}' +
+    'html.mp-leaving #mp-cube{opacity:1;pointer-events:auto;transition:opacity .3s ease}' +
+    '#mp-cube .mpc-w{perspective:32rem}' +
+    '#mp-cube .mpc{position:relative;width:8rem;height:8rem;transform-style:preserve-3d;animation:mpc 4s cubic-bezier(.34,1.56,.64,1) infinite}' +
+    '#mp-cube .mpc div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#efded9;font-size:4rem}' +
+    '#mp-cube .mpc div:nth-child(1){transform:rotateY(0) translateZ(4rem)}' +
+    '#mp-cube .mpc div:nth-child(2){transform:rotateY(-90deg) translateZ(4rem)}' +
+    '#mp-cube .mpc div:nth-child(3){transform:rotateX(-90deg) rotate(-90deg) translateZ(4rem)}' +
+    '#mp-cube .mpc div:nth-child(4){transform:rotateX(180deg) rotate(-90deg) translateZ(4rem)}' +
+    '#mp-cube .mpc div:nth-child(5){transform:rotateX(90deg) translateZ(4rem)}' +
+    '#mp-cube .mpc div:nth-child(6){transform:rotateY(90deg) rotate(90deg) translateZ(4rem)}' +
+    '@keyframes mpc{0%{transform:rotateY(0) rotateX(0)}16.6%{transform:rotateY(90deg) rotateX(0)}33.3%{transform:rotateY(90deg) rotateX(0) rotate(90deg)}' +
+    '50%{transform:rotateY(180deg) rotateX(0) rotate(90deg)}66.6%{transform:rotateY(180deg) rotateX(-90deg) rotate(90deg)}' +
+    '83.3%{transform:rotateY(270deg) rotateX(-90deg) rotate(90deg)}100%{transform:rotateY(270deg) rotateX(-90deg) rotate(90deg) rotateX(90deg)}}' +
+    '@media (prefers-reduced-motion:reduce){#mp-cube .mpc{animation:none}}';
+  (document.head || root).appendChild(cubeCss);
+  var cube = document.createElement('div');
+  cube.id = 'mp-cube';
+  cube.setAttribute('aria-hidden', 'true');
+  var faces = '';
+  ['M', 'P', 'R', 'I', 'M', 'E'].forEach(function (l) { faces += '<div>' + l + '</div>'; });
+  cube.innerHTML = '<div class="mpc-w"><div class="mpc">' + faces + '</div></div>';
+  root.appendChild(cube);
+
+  // The pages that are not part of the 3D engine (Our Clients, Studio, Signature, Symphony, the Residence) open with a
+  // real page load. They are prepared in the background the moment a pointer rests on a link to them (Speculation
+  // Rules prerender, Chrome and Edge), so the click swaps straight into a page that is already there.
+  try {
+    if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {
+      var spec = document.createElement('script');
+      spec.type = 'speculationrules';
+      spec.textContent = JSON.stringify({ prerender: [{ source: 'document', eagerness: 'moderate', where: { href_matches: [
+        '/clients/', '/clients/*', '/design-your-space/', '/studio/', '/signature/', '/symphony-of-spaces/', '/'] } }] });
+      (document.head || root).appendChild(spec);
+    }
+  } catch (e) {}
+
+  // the earlier welcome scroll's last frame, as its View our projects button left it: shown on the cover instead of plain dark
+  function welcomeShot() {
+    var shot = null;
+    try { shot = sessionStorage.getItem('mp-hero-shot'); sessionStorage.removeItem('mp-hero-shot'); } catch (e) {}
+    if (shot) root.style.setProperty('--mp-curtain-img', 'url("' + shot + '")');
+  }
+
+  // Sound: a tab the site itself once marked "entered without sound" (its automatic entries used to) is moved to "with
+  // sound", so the site's music and hover sounds play. A visitor's own "Enter without audio" (mp-audio-off) stays.
+  try { if (sessionStorage.getItem('mp-entered') === '2' && !sessionStorage.getItem('mp-audio-off')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
 
   // ---- arriving ----
   var arriving = null;
   try { arriving = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (e) {}
 
-  // Coming from another page of this site onto an engine page: treat it as entered (sound stays off, a browser only
+  // Coming from another page of this site onto an engine page: treat it as entered (with sound on: a browser still only
   // allows sound after a click on the page itself), so the engine's loader runs without its Enter button and
   // closes by itself once everything has loaded. A first visit from outside the site still gets the Enter button.
   // The home page always keeps its Enter button: a load of it starts the tab fresh.
@@ -66,13 +132,96 @@
   var then = null;
   try { then = sessionStorage.getItem('mp-then'); sessionStorage.removeItem('mp-then'); } catch (e) {}
   if (location.pathname !== '/') then = null;
+  // coming in through the Welcome page's Enter button: home skips its own Enter screen
+  var fromWelcome = false;
+  // a timestamp, not a one-shot flag: a page can load twice in a row (the dev server reloads a route it just built)
+  try { fromWelcome = location.pathname === '/' && Date.now() - Number(sessionStorage.getItem('mp-from-welcome') || 0) < 20000; } catch (e) {}
+  if (fromWelcome) window.addEventListener('mp:ready', function () { try { sessionStorage.removeItem('mp-from-welcome'); } catch (e) {} }, { once: true });
 
-  if (location.pathname === '/' && !then) {
-    try { sessionStorage.removeItem('mp-entered'); } catch (e) {}
+  // Home being prerendered in the background by the Welcome page (Speculation Rules): it is built, hidden, while the
+  // visitor looks at the gate, and swapped in the moment Enter navigates here. Never redirect it to Welcome. Once shown,
+  // fade in from the gate's dark: straight to the scene if it is ready, otherwise to the letter cube loader until it is.
+  var prerendering = !!document.prerendering;
+
+  // Welcome shows once per tab: sessionStorage survives refreshes but is cleared when the tab or window is closed,
+  // so closing the site and opening it again shows Welcome again, while refreshing home stays on home
+  var welcomed = false;
+  try {
+    if (isWelcome) {
+      sessionStorage.setItem('mp-welcomed', '1');
+      // no Enter screen in front of Welcome: its own Enter button is the way in
+      if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1');
+    }
+    welcomed = !!sessionStorage.getItem('mp-welcomed');
+  } catch (e) {}
+  if (prerendering && location.pathname === '/') {
+    root.classList.add('mp-quiet');
+    try { sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
+    document.addEventListener('prerenderingchange', function () {
+      cover(BG.engine);
+      root.classList.add('mp-curtain');
+      lift();
+    }, { once: true });
+  } else if (prerendering && isEnginePath(location.pathname)) {
+    // Projects being prerendered by the earlier welcome scroll page (/welcome/, js/exit.js) while its last chapter plays:
+    // already entered, no loader, no wordmark. Shown as it is if the scene is ready by then, otherwise on the welcome scroll's
+    // own dark until it is.
+    root.classList.add('mp-quiet');
+    try { sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
+    document.addEventListener('prerenderingchange', function () {
+      try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('mp-from-welcome'); } catch (e) {}
+      if (window.__mpReady) { try { sessionStorage.removeItem('mp-hero-shot'); } catch (e) {} return; }   // ready: straight in
+      cover('#0f0b08');
+      welcomeShot();
+      root.classList.add('mp-curtain');
+      window.addEventListener('mp:ready', lift, { once: true });
+      setTimeout(lift, 12000);
+    }, { once: true });
+  } else if (location.pathname === '/' && fromWelcome) {
+    root.classList.add('mp-quiet');
+    try { sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
+  } else if (location.pathname === '/' && !then && !arriving && !welcomed && !/[?&]nowelcome\b/.test(location.search)) {
+    // the first visit in a tab (the site just opened) starts at the Welcome page; after that, refreshes stay on home;
+    // its Enter button comes back here. ?nowelcome opens home directly.
+    // the gate's own ink, without the wordmark, so the hop to Welcome is not seen
+    cover('#efe7dc');
+    root.classList.add('mp-curtain', 'mp-quiet');
+    location.replace('/welcome/');
+    return;
+  } else if (location.pathname === '/' && !then) {
+    // home from another page of the site: already entered, no Enter screen
+    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
   } else if (then) {
-    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '2'); } catch (e) {}
+    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
   } else if (arriving && isEnginePath(location.pathname)) {
-    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '2'); } catch (e) {}
+    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
+  }
+
+  // from the earlier welcome scroll without a prerender: its dark stays up, quietly, until the page is ready
+  var fromWelcome = false;
+  try { fromWelcome = Date.now() - Number(sessionStorage.getItem('mp-from-welcome') || 0) < 20000; sessionStorage.removeItem('mp-from-welcome'); } catch (e) {}
+  if (fromWelcome) {
+    root.classList.add('mp-quiet');
+    welcomeShot();
+    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
+  }
+
+  // Home in the earlier welcome scroll's look (home-hero.js): home is a painting and words, so it never shows the 3D
+  // engine's loader. The painting is there from the first paint; the engine loads quietly underneath (the site's page
+  // transitions still use it), and its loader closes by itself (already entered, no Enter screen).
+  // Set HOME_HERO to false (and remove home-hero.js from components/LegacyScripts.tsx) to bring back the 3D home.
+  var HOME_HERO = true;
+  if (HOME_HERO && location.pathname === '/') {
+    root.classList.add('mp-hero-home');
+    try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
+  }
+  if (HOME_HERO) {
+    var eh = document.createElement('style');
+    eh.textContent =
+      'html.mp-hero-home #gl{opacity:0!important}' +
+      'html.mp-hero-home .js-loader,html.mp-hero-home .loader-robot{opacity:0!important;visibility:hidden!important;pointer-events:none!important}' +
+      'html.mp-hero-home{background:#0f0b08 url(/assets/images/home/home-painting.webp) center 40%/cover no-repeat fixed!important}';
+    (document.head || root).appendChild(eh);
   }
 
   if (arriving) {
@@ -106,7 +255,7 @@
 
   function whenReady() {
     // every page now has a loader of its own on the cover colour: hand over to it straight away
-    var own = /^\/(symphony-of-spaces|studio|signature)\//.test(location.pathname);
+    var own = /^\/(symphony-of-spaces|studio|signature|clients|design-your-space)\//.test(location.pathname);
     var engine = !!document.querySelector('[data-router-wrapper]');
     if (engine && then) {
       // hop through home: wait for the engine, show home for a beat, then run its transition to the page asked for
@@ -129,6 +278,8 @@
       setTimeout(go, 20000);
       return;
     }
+    // from the Welcome gate: lift at once, so the home page's own letter cube loader shows for the few seconds the
+    // scene still needs (it closes itself when loaded) instead of a plain dark screen
     if (engine && location.pathname !== '/') {
       // arriving on an engine page from inside the site: keep the cover up until the engine's own loader has finished,
       // so neither the loader nor the half built first frames are seen, then fade straight to the page
@@ -163,22 +314,155 @@
       // on the site engine pages, links without data-router-disabled are handled by the engine's own transitions
       // only once the engine is running: before that nothing handles the click and the browser would do a bare reload
       var engine = !!document.querySelector('[data-router-wrapper]') && !!(window.store && window.store.Highway);
-      if (engine && !a.hasAttribute('data-router-disabled')) return;
+      if (engine && !a.hasAttribute('data-router-disabled') && isEnginePath(url.pathname)) return;
+      // between the plain React pages (Our Clients, Design your space) the Next router swaps the page with no load
+      if (a.hasAttribute('data-spa') && !document.querySelector('[data-router-wrapper]')) return;
 
       e.preventDefault();
       e.stopImmediatePropagation();
       leaving = true;
       var target = url.href;
       var here = !!document.querySelector('[data-router-wrapper]');
-      if (!here && isEnginePath(url.pathname) && url.pathname !== '/') {
-        try { sessionStorage.setItem('mp-then', url.pathname + url.search + url.hash); target = location.origin + '/'; } catch (err) {}
-      }
+      if (location.pathname === '/' || location.pathname.indexOf('/welcome') === 0) root.classList.add('mp-quiet');
       var color = colorFor(url.pathname);
       cover(color);
       root.classList.add('mp-leaving');
       try { sessionStorage.setItem(KEY, color); } catch (err) {}
-      setTimeout(function () { location.href = target; }, 380);
+      setTimeout(function () { location.href = target; }, 220);
     },
     true
   );
+})();
+
+/* Hover sound on every link and button, on every page.
+   The 3D site plays its own sounds on the parts it tags (data-audio-enter) and on its menu; everything else
+   (other buttons, the filters, the logo, and every link on the pages built without the 3D site) gets the site's
+   "hover" sound here: through the site's own player where it is loaded, or straight from the same sound file.
+   Browsers allow no sound until the visitor has clicked or pressed a key once, so the first hover after a
+   refresh stays silent until then. Turned off with the site's sound (Enter without audio). */
+(function () {
+  var SRC = '/assets/audio/audio.webm', AT = 37.6, LEN = 0.5, VOL = 0.45;
+  var SEL = 'a[href], button, [role="button"], .mbtn, .btn, label[for], summary';
+  var ctx = null, buf = null, loading = null, last = 0;
+  function off() {
+    try { if (sessionStorage.getItem('mp-audio-off')) return true; } catch (e) {}
+    if (window.Howler && window.Howler._muted) return true;
+    var r = window.__residence; if (r && r.music && r.music.on === false) return true;
+    return false;
+  }
+  function active() { var u = navigator.userActivation; return !u || u.hasBeenActive; }
+  function load() {
+    if (loading) return loading;
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    ctx = ctx || new AC();
+    loading = fetch(SRC).then(function (x) { return x.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); }); })
+      .then(function (d) { buf = d; }).catch(function () { loading = null; });
+    return loading;
+  }
+  function play() {
+    var A = window.store && window.store.Audio;
+    if (A && A.play) { try { A.play({ key: 'audio.hover', isInteraction: true }); } catch (e) {} return; }
+    if (!buf) { load(); return; }
+    if (ctx.state === 'suspended') ctx.resume();
+    var s = ctx.createBufferSource(), g = ctx.createGain();
+    s.buffer = buf; g.gain.value = VOL; s.connect(g); g.connect(ctx.destination); s.start(0, AT, LEN);
+  }
+  // own sounds: tagged parts, the 3D site's menu, the Residence's own buttons
+  function own(el) { return el.closest('[data-audio-enter],[data-audio-click],.js-menu-item,[data-built]'); }
+  document.addEventListener('pointerover', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    var el = e.target && e.target.closest && e.target.closest(SEL); if (!el) return;
+    if (e.relatedTarget && el.contains(e.relatedTarget)) return; // moving inside the same button
+    if (own(el) || off() || !active()) return;
+    var now = Date.now(); if (now - last < 70) return; last = now;
+    play();
+  }, true);
+  // get the file ready at the first click or key press, so the next hover already has it
+  function warm() { if (!(window.store && window.store.Audio)) { load(); if (ctx && ctx.state === 'suspended') ctx.resume(); } }
+  addEventListener('pointerdown', warm, { once: true, passive: true, capture: true });
+  addEventListener('keydown', warm, { once: true, capture: true });
+})();
+
+/* M Prime Concierge, the demo design assistant (concierge.js), on every page */
+(function () {
+  if (document.querySelector('script[src*="concierge.js"]')) return;
+  var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=12'; s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* liquid hover on pictures (liquid-hover.js), on every page */
+(function () {
+  if (document.querySelector('script[src*="liquid-hover.js"]')) return;
+  var s = document.createElement('script'); s.src = '/assets/scripts/liquid-hover.js?v=3'; s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* the project pages' paragraph reveal, on the text itself (text-reveal.js) */
+(function () {
+  if (document.querySelector('script[src*="text-reveal.js"]')) return;
+  var s = document.createElement('script'); s.src = '/assets/scripts/text-reveal.js?v=1'; s.defer = true;
+  (document.head || document.documentElement).appendChild(s);
+})();
+
+/* Safety net for the 3D site's page router: if a page transition throws part way, the router stays "running" and then
+   ignores every link, the menu and the World button. If it has been running for more than 9 seconds, let it go. */
+(function () {
+  var since = 0;
+  setInterval(function () {
+    var H = window.store && window.store.Highway; if (!H) return;
+    if (H.running) { if (!since) since = Date.now(); else if (Date.now() - since > 9000) { H.running = false; since = 0; try { console.warn('[router] released a stuck page transition'); } catch (e) {} } }
+    else since = 0;
+  }, 1000);
+})();
+
+/* Back (or Forward) to the home page from a page of the 3D site: the home page is the Residence, which the 3D site's
+   router cannot swap in, so load it as a page */
+(function () {
+  addEventListener('popstate', function (e) {
+    if (location.pathname !== '/' && location.pathname.indexOf('/welcome') !== 0) return;
+    if (!document.querySelector('[data-router-wrapper]')) return;
+    e.stopImmediatePropagation();
+    location.reload();
+  }, true);
+})();
+
+/* The 3D site's menu and logo send the router to "/" in code. The home page is the Residence, which the router cannot
+   swap in, so any router trip to the home page becomes a normal page load. */
+(function () {
+  setInterval(function () {
+    var H = window.store && window.store.Highway;
+    if (!H || H.__mpHome) return;
+    H.__mpHome = true;
+    var orig = H.redirect;
+    H.redirect = function (u) {
+      try {
+        var path = new URL(u, location.href).pathname;
+        if (path === '/' || path.indexOf('/welcome') === 0) {
+          document.documentElement.classList.add('mp-curtain', 'mp-leaving', 'mp-quiet');
+          setTimeout(function () { location.href = '/'; }, 200);
+          return false;
+        }
+      } catch (e) {}
+      return orig.apply(this, arguments);
+    };
+  }, 500);
+})();
+
+/* Canonical links carry the live site's address (content/site.mjs). When the site runs on this computer (localhost,
+   a local network address), point them at the address being browsed instead, so a Lighthouse run here checks the
+   same thing it will on the live site. Kept up when the page swaps its head. */
+(function () {
+  if (!/^(localhost|127\.|10\.|192\.168\.|\[::1\])/.test(location.hostname)) return;
+  function align() {
+    var here = location.origin + location.pathname;
+    var l = document.querySelectorAll('link[rel="canonical"]');
+    for (var i = 0; i < l.length; i++) if (l[i].href !== here) l[i].setAttribute('href', here);
+    var m = document.querySelectorAll('meta[property="og:url"]');
+    for (var j = 0; j < m.length; j++) if (m[j].content !== here) m[j].setAttribute('content', here);
+  }
+  align();
+  document.addEventListener('DOMContentLoaded', align);
+  addEventListener('load', align);
+  new MutationObserver(align).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['href', 'content'] });
 })();

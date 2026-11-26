@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 // robot-heads (MIT, github.com/fayazara/robot-heads): a canvas robot whose head and eyes follow the pointer.
@@ -12,16 +13,40 @@ const CSS = `
 @media (min-width: 768px) { .loader-robot { top: 10.5rem; } }
 `;
 
+declare global {
+  interface Window {
+    __mpReady?: number;
+  }
+}
+
 /**
  * Replaces the engine's animated eyes on the loader. The original eyes SVG stays in the DOM
  * (the engine still animates it) but is hidden, so nothing in the engine breaks.
+ *
+ * The robot redraws its canvas every frame, so it only exists while the loader can be seen: never on the Welcome
+ * page (the Welcome gate covers the loader there), and it is removed once the loader has closed.
  */
 export default function LoaderRobot() {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    if (/^\/welcome\/?$/.test(window.location.pathname) || window.__mpReady) return;
+    setShow(true);
+    let timer = 0;
+    // the loader fades out after the scene is ready; let it finish, then stop drawing
+    const done = () => { timer = window.setTimeout(() => setShow(false), 2000); };
+    window.addEventListener('mp:ready', done, { once: true });
+    return () => {
+      window.removeEventListener('mp:ready', done);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <>
       <style>{CSS}</style>
       <div className="loader-robot">
-        <RobotHead state="idle" shape="rectangle" size={190} color="#d8342a" trimColor="#93a6c8" screenColor="#ffffff" aria-label="M Prime robot" />
+        {show && <RobotHead state="idle" shape="rectangle" size={190} color="#d8342a" trimColor="#93a6c8" screenColor="#ffffff" aria-label="M Prime robot" />}
       </div>
     </>
   );

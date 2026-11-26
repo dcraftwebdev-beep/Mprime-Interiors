@@ -80,8 +80,9 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
   return (
     <div asscroll-container="" data-router-wrapper="">
       <main asscroll="" data-router-view="project" role="main" itemScope itemProp="mainContentOfPage" style={{ visibility: 'hidden', opacity: '0' }}>
-        <div className="absolute center-x top mt-6 mt-3@sm">
-          <p className="t-uppercase t-500 t-lh-1.1 t-center">{p.topLabel ?? `${p.client} & Us`}</p>
+        {/* the client line sits below the header (it used to share the header's row and ran into the nav links) */}
+        <div className="absolute center-x top" style={{ marginTop: 'clamp(96px, 7.5vw, 118px)' }}>
+          <p className="t-uppercase t-500 t-lh-1.1 t-center" style={{ letterSpacing: '.12em', fontSize: '.8rem', opacity: 0.8 }}>{p.topLabel ?? `${p.client} & Us`}</p>
         </div>
 
         <div className="container relative pt-10" data-bgcolor={p.bg}>
@@ -359,9 +360,17 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
               {next.title}
             </h2>
             <span className="t-sans t-uppercase t-1.3 t-normal t-lh-1 js-keep-scrolling" dom2webgl="c:ProjectTransitionText" data-next-color={textColor(next.light)}>
-              (Keep Scrolling)
+              (View Project)
             </span>
             <div className="mt-0.25 js-scroll-progress" dom2webgl="c:ProjectScrollProgress" data-color={textColor(p.light)} data-next-color={textColor(next.light)} />
+            {/* the way on: a round button with the home page buttons' arrow (the site sprite's #arrow) plays the engine's next project transition (scrolling no longer does).
+                Plain markup with an inline handler, because the engine swaps project pages in without React. */}
+            <span
+              className="mp-next-wrap"
+              dangerouslySetInnerHTML={{
+                __html: `<button type="button" class="mp-next-arrow" style="color:${textColor(p.light)}" aria-label="Next project: ${next.title}" onclick="if(window.__mpProjectGoNext){window.__mpProjectGoNext()}else{location.href='${next.link}'}"><span class="mp-next-arrow__a"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M.4 2.6l13.8 13.8H1.5v3.2h18.1V1.5h-3.2v12.7L2.6.4.4 2.6z"/></svg></span><span class="mp-next-arrow__b"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M.4 2.6l13.8 13.8H1.5v3.2h18.1V1.5h-3.2v12.7L2.6.4.4 2.6z"/></svg></span></button>`,
+              }}
+            />
           </div>
           <div className="container d-flex justify-center items-center absolute">
             <div className="w-2/3 w-5/12@sm pointer-events-none">

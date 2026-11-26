@@ -17,7 +17,7 @@ export default class MyDocument extends Document<Props> {
           {/* page curtain: hides full page loads, see public/assets/scripts/curtain.js */}
           <script src="/assets/scripts/curtain.js" />
           <script src="/assets/scripts/site-lists.js" />
-          <StaticHead />
+          <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page'].includes(bodyClass)} />
           {/* once entered in this tab, the loader is only the rotating letter cube: no robot, text or Enter buttons, and it closes by itself when loaded */}
           <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('mp-entered'))document.documentElement.classList.add('mp-entered')}catch(e){}" }} />
           <style
@@ -51,7 +51,7 @@ export default class MyDocument extends Document<Props> {
                 '.menu__nav{position:relative;z-index:1}}' +
                 // current page: was a pale grey sans with a thick bar, hard to read and off from the rest. Now the same
                 // serif in italic, full ink, with a small dot after it, and the same spacing as the other items.
-                '.menu__nav-item.active{color:#212121!important;font-family:Saol Display,Georgia,Cambria,serif!important;font-style:italic;margin-bottom:.6rem!important}' +
+                '.menu__nav-item.active{color:#212121!important;font-family:Cormorant Garamond,Georgia,Cambria,serif!important;font-style:italic;margin-bottom:.6rem!important}' +
                 '@media (min-width:1366px){.menu__nav-item.active{margin-bottom:0!important}}' +
                 '.menu__nav-item.active .menu__underline{display:none!important}' +
                 '.menu__nav-item.active .menu__nav-number{padding-top:.75rem!important;font-style:normal}' +
@@ -60,6 +60,32 @@ export default class MyDocument extends Document<Props> {
                 '@media (min-width:768px) and (max-height:900px){.menu__inner{padding-top:6.5rem;padding-bottom:7.5rem}.menu__nav-item,.menu__nav-item.active{font-size:3rem!important;line-height:3.3rem!important;margin-bottom:.35rem!important}.menu__nav-number,.menu__nav-item.active .menu__nav-number{padding-top:.55rem!important}}' +
                 '@media (min-width:768px) and (max-height:740px){.menu__nav-item,.menu__nav-item.active{font-size:2.5rem!important;line-height:2.8rem!important;margin-bottom:.25rem!important}.menu__nav-number,.menu__nav-item.active .menu__nav-number{font-size:.85rem!important;padding-top:.45rem!important}}' +
                 '@media (max-width:767px) and (max-height:760px){.menu__nav-item{font-size:2.2rem!important;line-height:2.5rem!important}}',
+            }}
+          />
+          {/* project pages: the round right arrow at the foot that moves on to the next project (components/ProjectMain.tsx) */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html:
+                '.mp-next-wrap{display:flex;justify-content:center;margin-top:2.4rem;position:relative;z-index:5}' +
+                '.mp-next-arrow{position:relative;width:64px;height:64px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;color:inherit;font:inherit;font-size:20px;line-height:1;cursor:pointer;overflow:hidden;pointer-events:auto;transition:background-color .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1)}' +
+                '.mp-next-arrow span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .35s ease}' +
+                '.mp-next-arrow svg{width:16px;height:16px;fill:currentColor}' +
+                '.mp-next-arrow__b{transform:translate(-120%,-120%);opacity:0}' +
+                '.mp-next-arrow:hover{background-color:currentColor;transform:scale(1.06)}' +
+                '.mp-next-arrow:hover .mp-next-arrow__a{transform:translate(120%,120%);opacity:0}' +
+                '.mp-next-arrow:hover .mp-next-arrow__b{transform:none;opacity:1;filter:invert(1)}' +
+                '.mp-next-arrow:focus-visible{outline:1px solid currentColor;outline-offset:4px}',
+            }}
+          />
+          {/* Welcome (the home scene in welcome mode): no navigation, no footer buttons, only the wordmark, the words and Enter */}
+          <style
+            dangerouslySetInnerHTML={{
+              __html:
+                '.mp-welcome .js-navigation,.mp-welcome .js-menu,.mp-welcome .js-footer-cta,.mp-welcome .js-world-btn,.mp-welcome .js-global-mute-btn{opacity:0!important;visibility:hidden!important;pointer-events:none!important}' +
+                // walking between the Welcome room and home (welcome-scene.js): the navigation fades with the walk
+                '.mp-welcome-room .js-navigation,.mp-welcome-room .js-footer-cta,.mp-welcome-room .js-world-btn,.mp-welcome-room .js-global-mute-btn{transition:opacity .9s ease,visibility .9s}' +
+                '.mp-welcome .header__logo{pointer-events:none}' +
+                '.mp-welcome-going .js-view-projects-btn{pointer-events:none}',
             }}
           />
           {/* header wordmark (components/Shell.tsx): sized by its height, the width follows the artwork */}
@@ -77,6 +103,10 @@ export default class MyDocument extends Document<Props> {
           />
         </Head>
         <body itemScope itemType="http://schema.org/WebPage" className={bodyClass}>
+          {/* The old Welcome gate (welcome-gate.js) is unmounted, and with it its copy of gsap (gsap.min.js): a second, global
+              gsap made the site's ScrollTrigger attach to it, so every scroll animation on the project pages failed and their
+              paragraphs stayed hidden under cream boxes. To bring the gate back, restore both lines:
+              <script src="/assets/scripts/gsap.min.js" /> and <script src="/assets/scripts/welcome-gate.js" /> */}
           <Main />
           <NextScript />
         </body>
