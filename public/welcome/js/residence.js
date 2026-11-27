@@ -808,9 +808,32 @@ async function enterDirect() {
   cam.d = 0; cam.yaw = (s.yaw || 0) * DEG; cam.pitch = (s.pitch || 0) * DEG; cam.tan = baseTan();
   cam.tYaw = cam.yaw; cam.tPitch = cam.pitch; cam.tTan = cam.tan;
   GL.fade = 1;
-  entered = true; idleAt = performance.now();
-  setTimeout(() => body.classList.add('has-looked'), 14000);
-  setTimeout(peekSpot, 1400);
+  // the first room opens as a little planet: the view lifts up and curls into a small round world, turning, then
+  // unrolls back down around you to the room's opening view (a full 360 picture only, and not with reduced motion)
+  // (it plays after this returns, so the walk-in film can fade away first and the planet is seen)
+  const settle = () => { entered = true; idleAt = performance.now(); setTimeout(() => body.classList.add('has-looked'), 14000); setTimeout(peekSpot, 1400); };
+  if (!reduced && !lens(current)[0]) (async () => {
+    body.classList.add('is-intro');
+    const y0 = cam.yaw, p0 = cam.pitch, t0 = cam.tan, base = t0, planetTan = H > W ? 1.5 : 2.2;
+    await new Promise((r) => setTimeout(r, 700));   // the film's fade
+    await tween(1500, (k) => {
+      cam.d = easeIO(k);
+      cam.pitch = lerp(p0, -PI / 2, easeIO(k));
+      cam.yaw = y0 + 1.1 * easeIO(k);
+      cam.tan = Math.exp(lerp(Math.log(t0), Math.log(planetTan), easeIO(k)));
+    }, (t) => t);
+    const y1 = cam.yaw, t1 = cam.tan, yawEnd = y0 + 2 * PI;   // on round the same way, a full turn, back to the start view
+    await tween(3000, (k) => {
+      cam.d = 1 - easeIO(clamp(k * 1.1, 0, 1));
+      cam.pitch = lerp(-PI / 2, p0, easeIO(k));
+      cam.yaw = lerp(y1, yawEnd, easeOut(k));
+      cam.tan = Math.exp(lerp(Math.log(t1), Math.log(base), easeIO(k)));
+    }, (t) => t);
+    cam.d = 0; cam.tYaw = cam.yaw; cam.tPitch = cam.pitch; cam.tTan = cam.tan;
+    body.classList.remove('is-intro');
+    settle();
+  })();
+  else settle();
 }
 /** Back to the room's opening view (where the approach film ends), for walking in again after walking out. */
 function resetView() {
