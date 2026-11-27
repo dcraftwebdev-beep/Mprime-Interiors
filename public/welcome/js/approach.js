@@ -17,8 +17,13 @@ const cx = cv.getContext('2d');
 const body = document.body;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const FRAMES = Number(root.dataset.frames || 0);
-const SRC = (i) => `pano/approach/f-${String(i).padStart(3, '0')}.webp?v=2`;   // ?v: the film's version (2: the walk from the day picture)
+// phones, tablets and data-saver: a lighter film (every second frame, 960 px wide: about 2 MB instead of 11 MB)
+const LIGHTWEIGHT = matchMedia('(max-width: 1024px), (pointer: coarse)').matches || !!(navigator.connection && navigator.connection.saveData);
+const ALL = Number(root.dataset.frames || 0);
+const FRAMES = LIGHTWEIGHT ? Math.floor((ALL - 1) / 2) + 1 : ALL;
+const SRC = (i) => LIGHTWEIGHT
+  ? `pano/approach/m/f-${String(Math.min(ALL - 1, i * 2)).padStart(3, '0')}.webp?v=1`
+  : `pano/approach/f-${String(i).padStart(3, '0')}.webp?v=2`;  // ?v: the film's version (2: the walk from the day picture)
 const LIGHT = 0.12;          // the first part of the scroll: the house at night fades into the film's first frame (the same house by day), then the walk begins
 const STEPS = 4400;          // wheel units for the whole walk (a calm, long scroll: about 40 notches of a mouse wheel)
 const END = 0.985;           // where the walk hands over to the room

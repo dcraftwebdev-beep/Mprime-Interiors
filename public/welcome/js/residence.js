@@ -714,8 +714,12 @@ async function start() {
   if (EDIT) { toast('Edit mode: click the room to copy a point', 4000); stepInside(); }
   else if (wantEnter) stepInside(hashProduct);
 
-  // the other rooms load quietly behind
-  for (const sc of scenes) if (sc !== current) sceneTexture(sc).then(() => thumbRoom(sc)).catch(() => {});
+  // the other rooms load quietly behind; on phones and tablets one at a time and a little later, so the first room stays quick
+  const others = scenes.filter((sc) => sc !== current);
+  if (matchMedia('(max-width: 1024px), (pointer: coarse)').matches) {
+    const next = () => { const sc = others.shift(); if (sc) sceneTexture(sc).then(() => thumbRoom(sc)).catch(() => {}).then(() => setTimeout(next, 600)); };
+    setTimeout(next, 2500);
+  } else for (const sc of others) sceneTexture(sc).then(() => thumbRoom(sc)).catch(() => {});
 }
 
 /** the welcome's window: kept exactly on the frame, the room centred and framed in it; open (0..1) grows it to the screen */
@@ -855,7 +859,9 @@ const syncSound = () => { soundBtn.setAttribute('aria-pressed', music.on); sound
 syncSound();
 soundBtn.addEventListener('click', () => { music.toggle(); syncSound(); });
 document.addEventListener('visibilitychange', () => music.fade(document.hidden ? 0 : 1));
-music.prefetch();
+// the music is fetched ahead on computers; on phones and tablets only once the visitor first touches the page
+if (matchMedia('(max-width: 1024px), (pointer: coarse)').matches) ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, () => music.prefetch(), { once: true, passive: true }));
+else music.prefetch();
 
 requestAnimationFrame(frame);
 start().catch((e) => { console.error(e); const c = $('#introCount'); c.textContent = 'Could not open the residence'; });
