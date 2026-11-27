@@ -9,7 +9,7 @@
  * Frames are kept as compressed files and decoded only around the playhead, so memory stays small.
  * Remove this script (and #approach in index.html) to go back to the cream welcome.
  */
-import { hoverSound } from './site-button.js?v=4';   // the site's hover sound, for the footer's buttons
+import { hoverSound } from './site-button.js?v=5';   // the site's hover sound, for the footer's buttons
 const $ = (s) => document.querySelector(s);
 const root = $('#approach');
 const cv = $('#approachFilm');

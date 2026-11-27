@@ -256,14 +256,19 @@ body.is-edit .spot__label small { display: block; font-size: 10px; color: var(--
 
 /* ---------------------------------------------------------------- phones */
 @media (max-width: 760px) {
-  .logo { width: 132px; }
+  .logo { width: min(132px, 30vw); height: auto; }
   .top__right .pill { height: 36px; padding: 0 14px; font-size: 13px; }
   .top__right .mbtn__inner { padding: 8px 16px; }
   .top__right .pill.icon-only { width: 36px; padding: 0; }
   .room { bottom: calc(var(--edge) + 60px); max-width: none; right: var(--edge); }
   .room__name { font-size: 42px; margin-bottom: 8px; }
-  .rooms { left: var(--edge); right: var(--edge); justify-content: space-between; }
-  .room-tab { flex: 1; padding: 0 8px; font-size: 13px; }
+  /* the room tabs scroll sideways when they do not fit (large phone text sizes), never running off the screen */
+  .rooms { left: var(--edge); right: var(--edge); justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .rooms::-webkit-scrollbar { display: none; }
+  .room-tab { flex: 1 0 auto; padding: 0 12px; font-size: 13px; }
+  .top { gap: 8px; }
+  .top__right { gap: 6px; flex: none; }
+  .top__brand { min-width: 0; flex: 1 1 auto; }
   .card, .board { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 78vh; transform: translateY(24px); }
   .card__media { flex: none; height: 30vh; }
   .card__body { max-height: none; }

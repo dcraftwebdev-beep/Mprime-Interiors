@@ -65,10 +65,12 @@ export function makeButton(a) {
   if (a.dataset.built) return;
   a.addEventListener('mouseenter', hoverSound);
   a.dataset.built = '1';
-  const label = a.textContent.trim();
+  const full = a.textContent.trim();
+  // a shorter label on narrow phones (data-short), so the header never runs off the screen
+  const label = a.dataset.short && matchMedia('(max-width: 480px)').matches ? a.dataset.short : full;
   const hasIcon = a.dataset.icon !== 'none';
   a.textContent = '';
-  a.setAttribute('aria-label', a.getAttribute('aria-label') || label);
+  a.setAttribute('aria-label', a.getAttribute('aria-label') || full);
   const inner = document.createElement('span'); inner.className = 'mbtn__inner';
   const content = (cls) => `<span class="mbtn__content ${cls}" aria-hidden="true"><span class="mbtn__text">${label}</span>${hasIcon ? ARROW : ''}</span>`;
   inner.innerHTML = content('') + content('mbtn__content--cloned');

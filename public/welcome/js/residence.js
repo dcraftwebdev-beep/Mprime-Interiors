@@ -9,7 +9,7 @@
  * Directions: u 0..1 across the picture (0.5 is the centre, larger is to the right), v 0..1 from the top.
  * World: forward (yaw 0) is -Z, right is +X, up is +Y. Angles are radians inside, degrees in scenes.json.
  */
-import { makeButtons } from './site-button.js?v=4';
+import { makeButtons } from './site-button.js?v=5';
 import { music } from './music.js?v=3';
 const $ = (s) => document.querySelector(s);
 const body = document.body;
@@ -335,6 +335,9 @@ function buildRooms() {
 function markRoom() {
   const i = scenes.indexOf(current);
   for (const b of roomsEl.children) b.setAttribute('aria-current', b.dataset.id === current.id ? 'true' : 'false');
+  // on phones the tabs can scroll: keep the current room's tab in view
+  const on = roomsEl.querySelector('[aria-current="true"]');
+  if (on && roomsEl.scrollWidth > roomsEl.clientWidth) roomsEl.scrollTo({ left: on.offsetLeft - (roomsEl.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
   $('#roomName').textContent = current.name;
   $('#roomIndex').textContent = `Room ${i + 1} of ${scenes.length}`;
 }
@@ -490,26 +493,19 @@ async function goTo(id, viaSpot = true) {
       cam.tan = cam.tTan = lerp(t0, tEye, k);
     });
   }
-  // and walk forward: the room rushes in, with motion blur and the slight rise and fall of a step
-  {
-    const t0 = cam.tan, p0 = cam.pitch;
-    await tween(800, (k) => {
-      cam.tan = cam.tTan = Math.exp(lerp(Math.log(t0), Math.log(Math.tan(15 * DEG)), k));
-      cam.pitch = cam.tPitch = p0 + 0.035 * Math.sin(k * PI);
-      GL.blur = 0.75 * k;
-    }, (t) => t * t);
-  }
+  // the next room's picture is ready before anything moves, so the walk never stops half way (zoomed in) to wait for it
   const tex = await texP;
-  // 2. step through: the old room keeps zooming in and fades, the new one arrives from wide to normal
+  // 2. one continuous step through: the old room drifts gently forward and fades while the new one settles in from a
+  //    little wider, with a soft blur and the slight rise and fall of a step
   const s = next.start || {};
   GL.texB = tex; GL.phB = lens(next); GL.offB = (s.yaw || 0) * DEG - cam.yaw;
   const pS = cam.pitch, tS = cam.tan, base = baseTan(next);
   await tween(1500, (k) => {
-    GL.mix = easeIO(clamp(k * 1.4 - 0.05, 0, 1));
-    cam.tan = cam.tTan = lerp(tS, tS * 0.45, k);
-    GL.tanB = Math.exp(lerp(Math.log(base * (GL.phB[0] ? 1.25 : 1.7)), Math.log(base), easeOut(k)));
+    GL.mix = easeIO(clamp(k * 1.25 - 0.1, 0, 1));
+    cam.tan = cam.tTan = Math.exp(lerp(Math.log(tS), Math.log(tS * 0.7), easeIO(k)));
+    GL.tanB = Math.exp(lerp(Math.log(base * (GL.phB[0] ? 1.15 : 1.35)), Math.log(base), easeOut(k)));
     cam.pitch = cam.tPitch = lerp(pS, (s.pitch || 0) * DEG, easeOut(k)) + 0.02 * Math.sin(k * PI);
-    GL.blur = 0.75 * (1 - easeOut(k));
+    GL.blur = 0.45 * Math.sin(k * PI);
   }, (t) => t);
   // 3. the new room becomes the room
   cam.yaw = cam.tYaw = cam.yaw + GL.offB; cam.tan = cam.tTan = base;

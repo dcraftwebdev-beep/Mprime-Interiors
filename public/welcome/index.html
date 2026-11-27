@@ -21,7 +21,7 @@
   <link rel="preload" href="/assets/fonts/mprime/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="scenes.json" as="fetch" crossorigin>
   <link rel="preload" href="pano/approach/exterior-night.webp" as="image">
-  <link rel="stylesheet" href="css/residence.css?v=45">
+  <link rel="stylesheet" href="css/residence.css?v=46">
   <script>
     /* this is the site's welcome page: mark the tab as welcomed so home opens directly afterwards
        (public/assets/scripts/curtain.js sends a tab's first visit to / here) */
@@ -43,7 +43,7 @@
     <canvas class="approach__film" id="approachFilm" aria-hidden="true"></canvas>
     <header class="approach__top">
       <a class="approach__mark" href="/" aria-label="M Prime Interiors, the website"><svg class="logo" viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors"><text x="2" y="128" font-family="MP Unicase, Cormorant Garamond, Georgia, serif" font-size="150" letter-spacing="14" textLength="756" lengthAdjust="spacing">M PRIME</text><rect x="800" y="34" width="3" height="96"></rect><text x="840" y="101" font-family="Hanken Grotesk, Helvetica, Arial, sans-serif" font-size="74" letter-spacing="14" textLength="476" lengthAdjust="spacing">INTERIORS</text></svg></a>
-      <a class="mbtn" href="/projects/">View our projects</a>
+      <a class="mbtn" href="/projects/" data-short="Projects">View our projects</a>
     </header>
     <div class="approach__copy">
       <h1 class="approach__title" aria-label="Made for how you live."><span class="approach__w" style="--d:0.25s">Made</span> <span class="approach__w" style="--d:0.36s">for</span><br><span class="approach__w" style="--d:0.47s">how</span> <span class="approach__w" style="--d:0.58s">you</span> <span class="approach__w" style="--d:0.69s">live.</span></h1>
@@ -54,7 +54,7 @@
     <div class="approach__copy approach__copy--walk" aria-hidden="true">
       <h2 class="approach__title"><span class="approach__w" style="--d:0s">Every</span> <span class="approach__w" style="--d:0.08s">room,</span><br><span class="approach__w" style="--d:0.16s">a feeling.</span></h2>
       <p class="approach__line">Light through the glass, stone underfoot, and pieces made for the life inside. Keep scrolling to walk in.</p>
-      <a class="mbtn mbtn--line" href="/projects/" tabindex="-1">View our projects</a>
+      <a class="mbtn mbtn--line" href="/projects/" tabindex="-1" data-short="Projects">View our projects</a>
     </div>
     <!-- the site's footer, as on its other pages: sound bottom left, M Prime World in the middle, the year on the right -->
     <footer class="approach__foot">
@@ -99,7 +99,7 @@
         <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       </button>
       <!-- the contact page's button -->
-      <a class="mbtn" href="/projects/" id="siteLink">View our projects</a>
+      <a class="mbtn" href="/projects/" id="siteLink" data-short="Projects">View our projects</a>
     </div>
   </header>
 
@@ -152,10 +152,10 @@
   <div class="toast" id="toast" role="status"></div>
   <div class="nogl" id="nogl"><p>This view needs WebGL 2. <a href="/">Enter the website</a></p></div>
 
-  <script type="module" src="js/residence.js?v=19"></script>
-  <script type="module" src="js/approach.js?v=19"></script>
+  <script type="module" src="js/residence.js?v=21"></script>
+  <script type="module" src="js/approach.js?v=20"></script>
   <script type="module" src="js/handoff.js?v=2"></script>
-  <script type="module" src="js/outdoors.js?v=4"></script>
+  <script type="module" src="js/outdoors.js?v=5"></script>
 <script src="/assets/scripts/concierge.js?v=12" defer></script>
 </body>
 </html>

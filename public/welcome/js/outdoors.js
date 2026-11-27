@@ -33,11 +33,22 @@ if (root) {
   .od-hint__text{font:500 10px/1 Geist,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:.85;text-shadow:0 1px 8px rgba(0,0,0,.45)}
   @keyframes od-wheel{0%{transform:translateY(0);opacity:1}60%{transform:translateY(9px);opacity:0}61%{transform:translateY(0);opacity:0}100%{opacity:1}}
   @keyframes od-hand{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
-  @media (prefers-reduced-motion:reduce){.od-hint__wheel,.od-hint__hand{animation:none}}`;
+  .od-hint__swipe{position:absolute;inset:0}
+  .od-hint__trail{position:absolute;left:50%;top:4px;width:2px;height:30px;margin-left:-1px;border-radius:2px;background:linear-gradient(to top,rgba(251,248,238,0),rgba(251,248,238,.85));transform-origin:50% 100%;animation:od-trail 1.8s cubic-bezier(.65,0,.35,1) infinite}
+  .od-hint__finger{position:absolute;left:11px;top:14px;width:24px;height:28px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));animation:od-swipe 1.8s cubic-bezier(.65,0,.35,1) infinite}
+  @keyframes od-swipe{0%{transform:translateY(10px);opacity:0}15%{opacity:1}60%{transform:translateY(-10px);opacity:1}80%,100%{transform:translateY(-10px);opacity:0}}
+  @keyframes od-trail{0%,15%{transform:scaleY(0);opacity:0}60%{transform:scaleY(1);opacity:1}85%,100%{transform:scaleY(1);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.od-hint__wheel,.od-hint__hand,.od-hint__finger,.od-hint__trail{animation:none}}`;
   document.head.appendChild(css);
   const hint = document.createElement('div');
   hint.className = 'od-hint'; hint.setAttribute('aria-hidden', 'true');
-  hint.innerHTML =
+  // touch screens: a finger swiping up; with a mouse: the hand on a mouse whose wheel rolls
+  const touch = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer: fine)').matches);
+  const HAND = '<path fill="#fbf8ee" stroke="rgba(20,14,10,.55)" stroke-width="1" stroke-linejoin="round" d="M8.2 1.8c1.1 0 1.9.9 1.9 1.9v8.1l.9-.1V9.9c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v1.8h.6v-.9c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v1.5h.4c1 0 1.8.8 1.8 1.8v5.2c0 4.4-3.5 7.9-7.9 7.9h-1.3c-2.4 0-4.6-1.2-6-3.1L1.9 17.4c-.6-.8-.4-1.9.4-2.5.8-.6 1.9-.5 2.5.3l1.5 1.9V3.7c0-1 .8-1.9 1.9-1.9z"/>';
+  if (touch) hint.innerHTML =
+    '<div class="od-hint__icon"><span class="od-hint__swipe"><span class="od-hint__trail"></span><svg class="od-hint__finger" viewBox="0 0 24 28">' + HAND + '</svg></span></div>' +
+    '<span class="od-hint__text">Swipe up</span>';
+  else hint.innerHTML =
     '<div class="od-hint__icon"><span class="od-hint__mouse"><span class="od-hint__wheel"></span></span>' +
     '<svg class="od-hint__hand" viewBox="0 0 24 28"><path fill="#fbf8ee" stroke="rgba(20,14,10,.55)" stroke-width="1" stroke-linejoin="round" d="M8.2 1.8c1.1 0 1.9.9 1.9 1.9v8.1l.9-.1V9.9c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v1.8h.6v-.9c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v1.5h.4c1 0 1.8.8 1.8 1.8v5.2c0 4.4-3.5 7.9-7.9 7.9h-1.3c-2.4 0-4.6-1.2-6-3.1L1.9 17.4c-.6-.8-.4-1.9.4-2.5.8-.6 1.9-.5 2.5.3l1.5 1.9V3.7c0-1 .8-1.9 1.9-1.9z"/></svg></div>' +
     '<span class="od-hint__text">Scroll</span>';
