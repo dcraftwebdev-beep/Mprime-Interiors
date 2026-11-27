@@ -43,6 +43,48 @@ function prepareProjects() {
   if (r && r.ready) { const go = () => setTimeout(prepareProjects, 1500); ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 4000 }) : go(); return; }
   if (tries < 200) setTimeout(() => waitForRoom(tries + 1), 150); else prepareProjects();
 })();
+// Warm the cache for the website's 3D engine while the visitor is in the Residence. Phones often skip the prerender
+// above (memory, data saver), so without this every file of the projects page downloads after the tap and the loader
+// waits. These are the files the projects page asks for (their exact addresses, query included, so the cache matches;
+// keep theme.js's ?v in step with components/LegacyScripts.tsx). Fetched one at a time, at low priority, after the
+// first room is ready; skipped on data saver and slow connections.
+const ENGINE_FILES = [
+  '/assets/scripts/manifest.js', '/assets/scripts/vendor.js', '/assets/scripts/theme.js?v=20261127c', '/assets/scripts/home-decor.js?v=2',
+  '/assets/css/style.css', '/assets/css/projects-tone.css', '/assets/css/responsive.css?v=1',
+  '/assets/basis/basis_transcoder.js', '/assets/basis/basis_transcoder.wasm', '/assets/draco/draco_wasm_wrapper.js', '/assets/draco/draco_decoder.wasm',
+  '/assets/images/matcap-white.png?v=1792679771793', '/assets/images/project-menu/arch.ktx2?v=1792679771793',
+  '/assets/models/home/chair.glb', '/assets/images/home/chair.ktx2?v=1792679771793', '/assets/models/home/pillows.glb', '/assets/images/home/pillows.ktx2?v=1792679771793',
+  '/assets/images/home/ao.ktx2?v=1792679771793', '/assets/images/home/rocks.ktx2?v=1792679771793', '/assets/images/home/table.ktx2?v=1792679771793',
+  '/assets/images/home/pearl-matcap.ktx2?v=1792679771793', '/assets/images/home/particles.ktx2?v=1792679771793', '/assets/images/home/skymap-tile.ktx2?v=1792679771793',
+  '/assets/models/home/room-1.glb', '/assets/models/home/room-2.glb', '/assets/models/home/table-3.glb', '/assets/models/home/rocks.glb', '/assets/models/home/land-group.glb', '/assets/models/home/grass-simple.glb', '/assets/models/home/objectsData.glb',
+  '/assets/images/project-menu/butterfly-atlas-diffuse-1.png?v=1792679771793', '/assets/images/project-menu/butterfly-atlas-normal-1.png?v=1792679771793',
+  '/assets/images/project-model-matcap.png?v=1792679771793', '/assets/images/project-model-matcap-dark.png?v=1792679771793', '/assets/images/iri-32.png?v=1792679771793',
+  '/assets/models/project-menu/floor-dc.glb?v=1792679771793', '/assets/models/project-menu/butterfly.glb?v=1792679771793', '/assets/images/project-menu/sand-rotate.jpg?v=1792679771793',
+  '/dummy/card-1.jpg', '/dummy/card-2.jpg', '/dummy/card-3.jpg', '/dummy/card-4.jpg', '/dummy/card-5.jpg', '/dummy/card-6.jpg', '/dummy/card-7.jpg', '/dummy/card-8.jpg',
+  '/assets/audio/audio.webm?v=1792679771793',
+];
+let warmed = false;
+function warmEngine() {
+  if (warmed) return;
+  warmed = true;
+  const c = navigator.connection;
+  if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+  const list = ENGINE_FILES.slice();
+  const next = () => {
+    const u = list.shift();
+    if (!u) return;
+    fetch(u, { priority: 'low', credentials: 'same-origin' }).then((r) => r.blob()).catch(() => {}).then(() => setTimeout(next, 30));
+  };
+  next(); next();   // two at a time
+}
+(function waitToWarm(tries = 0) {
+  const r = window.__residence;
+  if (r && r.ready) { setTimeout(warmEngine, 2500); return; }
+  if (tries < 200) setTimeout(() => waitToWarm(tries + 1), 200); else warmEngine();
+})();
+// a finger on a link into the website: start at once
+document.addEventListener('touchstart', (e) => { const a = e.target.closest && e.target.closest('a[href^="/"]'); if (a) { prepareProjects(); warmEngine(); } }, { passive: true });
+
 // and at once if a pointer heads for a projects link before that
 document.addEventListener('pointerover', (e) => { const a = e.target.closest && e.target.closest('a[href="/projects/"]'); if (a) prepareProjects(); }, { passive: true });
 

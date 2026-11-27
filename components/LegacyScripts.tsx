@@ -6,7 +6,7 @@ const SCRIPTS = [
   '/assets/scripts/vendor.js',
   '/assets/scripts/theme.js?v=20261127c',
   // the home room's tiled floor (instead of the water) and its flower pots
-  '/assets/scripts/home-decor.js',
+  '/assets/scripts/home-decor.js?v=2',
 ];
 
 declare global {

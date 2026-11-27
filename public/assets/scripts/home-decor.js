@@ -566,7 +566,8 @@
         ART.shown = img.src;
       };
       void L;
-      load(ART.src, use, function () { load(ART.fallback, use, function () {}); });
+      // only where the home room is seen (Contact; the engine home at /): elsewhere the 645 KB picture is not fetched
+      if (location.pathname.indexOf('/contact') === 0 || location.pathname === '/') load(ART.src, use, function () { load(ART.fallback, use, function () {}); });
     })();
     function placeArt() {
       var narrow = (H.camera.aspect || window.innerWidth / window.innerHeight) < 0.9;
