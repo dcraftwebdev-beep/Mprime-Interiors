@@ -21,7 +21,7 @@
   <link rel="preload" href="/assets/fonts/mprime/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="scenes.json" as="fetch" crossorigin>
   <link rel="preload" href="pano/approach/exterior-night.webp" as="image">
-  <link rel="stylesheet" href="css/residence.css?v=42">
+  <link rel="stylesheet" href="css/residence.css?v=43">
   <script>
     /* this is the site's welcome page: mark the tab as welcomed so home opens directly afterwards
        (public/assets/scripts/curtain.js sends a tab's first visit to / here) */
@@ -29,6 +29,16 @@
   </script>
 </head>
 <body class="is-loading">
+  <!-- first paint: a loader over everything until the house picture is drawn (js/approach.js adds is-ready), so the page
+       never shows an empty ground with only the birds while the pictures arrive -->
+  <div class="first-load" id="firstLoad" aria-hidden="true">
+    <div class="first-load__mark"><span class="first-load__m">M Prime</span><span class="first-load__i">Interiors</span></div>
+    <div class="first-load__bar"><i></i></div>
+  </div>
+  <script>
+    // never wait forever: lift the loader after 12 s whatever happens
+    setTimeout(function () { var l = document.getElementById('firstLoad'); if (l) l.classList.add('is-gone'); }, 12000);
+  </script>
   <!-- the approach (js/approach.js): the Residence from its garden; scrolling walks through the glass into the Living Hall -->
   <section class="approach" id="approach" data-frames="121" aria-label="The Residence by M Prime">
     <canvas class="approach__film" id="approachFilm" aria-hidden="true"></canvas>
@@ -144,7 +154,7 @@
   <div class="nogl" id="nogl"><p>This view needs WebGL 2. <a href="/">Enter the website</a></p></div>
 
   <script type="module" src="js/residence.js?v=19"></script>
-  <script type="module" src="js/approach.js?v=18"></script>
+  <script type="module" src="js/approach.js?v=19"></script>
   <script type="module" src="js/handoff.js?v=2"></script>
   <script type="module" src="js/outdoors.js?v=4"></script>
 <script src="/assets/scripts/concierge.js?v=12" defer></script>

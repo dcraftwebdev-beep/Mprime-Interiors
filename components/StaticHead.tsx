@@ -10,7 +10,7 @@ export default function StaticHead({ engine = true }: { engine?: boolean }) {
         <>
           <link rel="preload" as="script" href="/assets/scripts/manifest.js" />
           <link rel="preload" as="script" href="/assets/scripts/vendor.js" />
-          <link rel="preload" as="script" href="/assets/scripts/theme.js?v=20261126b" />
+          <link rel="preload" as="script" href="/assets/scripts/theme.js?v=20261127c" />
         </>
       ) : null}
       <link rel="preload" as="font" crossOrigin="" href="/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2" />

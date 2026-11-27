@@ -51,8 +51,12 @@ async function loadNight() {
 }
 async function loadAll() {
   await Promise.all([loadNight(), fetchFrame(0)]);
-  await want(0); draw(true);
+  // the first frame decoded before anything is shown, so the page never opens on an empty ground
+  if (blobs[0] && !bitmaps.has(0)) { try { bitmaps.set(0, await createImageBitmap(blobs[0])); } catch (e) {} }
+  draw(true);
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   root.classList.add('is-ready');
+  const fl = document.getElementById('firstLoad'); if (fl) fl.classList.add('is-gone');   // the first-load cover lifts once the house is drawn   // the first-load cover lifts once the house is drawn
   for (let i = 1; i < FRAMES; i += 6) await Promise.all([0, 1, 2, 3, 4, 5].map((k) => i + k < FRAMES ? fetchFrame(i + k) : null));
 }
 async function want(i) {   // a decoded frame for i, and a few around it

@@ -567,3 +567,21 @@ body.has-approach .intro { visibility: hidden; }
 @media (max-width: 760px) {
   .approach__welcome .aw-box { left: 20px; right: 20px; top: auto; bottom: 120px; transform: none; }
 }
+
+/* ---------- first load: covers the page until the house picture is drawn ---------- */
+.first-load {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  background: #0c1220;
+  color: #f4ede4;
+  transition: opacity .8s ease, visibility 0s linear .8s;
+}
+.first-load.is-gone, .approach.is-ready ~ .first-load, body:has(.approach.is-ready) .first-load { opacity: 0; visibility: hidden; pointer-events: none; }
+.first-load__mark { display: flex; flex-direction: column; align-items: center; gap: 8px; animation: fl-in 1s ease both; }
+.first-load__m { font: 400 clamp(30px, 7vw, 46px)/1 'MP Unicase', Georgia, serif; letter-spacing: .32em; text-transform: uppercase; margin-right: -.32em; }
+.first-load__i { font: 400 10px/1 'Hanken Grotesk', system-ui, sans-serif; letter-spacing: .5em; text-transform: uppercase; opacity: .6; margin-right: -.5em; }
+.first-load__bar { position: relative; width: 120px; height: 1px; overflow: hidden; background: rgba(244, 237, 228, .18); }
+.first-load__bar i { position: absolute; inset: 0; width: 40%; background: #f4ede4; animation: fl-bar 1.3s cubic-bezier(.65, 0, .35, 1) infinite; }
+@keyframes fl-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@keyframes fl-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .first-load__bar i, .first-load__mark { animation: none; } }

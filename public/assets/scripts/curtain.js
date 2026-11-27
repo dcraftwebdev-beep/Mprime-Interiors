@@ -21,13 +21,14 @@
   // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
   function isEnginePath(path) {
     if (path === '/' || path.indexOf('/welcome') === 0) return false; // the home page is the Residence, a page of its own
+    if (path.indexOf('/contact') === 0) return false; // Contact opens with a full load: only it fetches the 3D room textures (theme.js)
     return !/^\/(symphony-of-spaces|studio|signature|gravity|clients|design-your-space)\//.test(path);
   }
   function colorFor(path) {
     if (path.indexOf('/symphony-of-spaces') === 0) return BG.symphony;
     if (path.indexOf('/signature') === 0) return '#12100e'; // its own dark LOADING screen
     if (path.indexOf('/clients') === 0 || path.indexOf('/design-your-space') === 0) return '#efded9'; // the clients and design pages: the project pages' blush
-    if (isEnginePath(path)) return BG.engine;
+    if (isEnginePath(path) || path.indexOf('/contact') === 0) return BG.engine;
     return BG.site;
   }
 
