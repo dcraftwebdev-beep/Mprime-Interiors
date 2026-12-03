@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import NavBar from '../standalone/NavBar';
 import { ProjectGround, RiseText, usePeel, PROJECT_INK } from '../standalone/ProjectLook';
-import { PROJECTS, pic, SIZE } from '../../content/projects.mjs';
+import Link from 'next/link';
+import Router from 'next/router';
+import { PROJECTS, pic, SIZE, clientLink } from '../../content/projects.mjs';
 import type { ClientGallery as Gallery, GalleryGroup, GalleryItem, TipKind } from './ClientGallery';
+import SketchToSpace from './SketchToSpace';
 
 /**
  * Our Clients: the layout and walk of shutabug.com's Index (its gallery and list views), dressed in the project pages'
@@ -31,14 +34,14 @@ const GROUPS: GalleryGroup[] = ORDER.map((name) => {
     items: list.map((p, i): GalleryItem => {
       const shape = SHAPES[i % SHAPES.length];
       const [w, h] = SIZE[shape];
-      return { image: pic(p, shape), ratio: w / h, client: String(p.client), title: String(p.title), group: name, city: String(p.city), link: String(p.link), about: String(p.overview) };
+      return { image: pic(p, shape), ratio: w / h, client: String(p.client), title: String(p.title), group: name, city: String(p.city), link: clientLink(p), about: String(p.overview) };
     }),
   };
 }).filter((g) => g.items.length);
 
 type View = 'gallery' | 'list';
 
-const TIPS: Record<Exclude<TipKind, null>, string> = { look: 'Look closer', open: 'View project', 'open-group': 'Open the list' };
+const TIPS: Record<Exclude<TipKind, null>, string> = { look: 'Look closer', open: 'View client', 'open-group': 'Open the list' };
 
 /** the arrow of the site's buttons and project cards (it points down and right; turn it for other ways) */
 const Arrow = ({ turn = 0 }: { turn?: number }) => (
@@ -47,30 +50,6 @@ const Arrow = ({ turn = 0 }: { turn?: number }) => (
   </svg>
 );
 
-/** open a project with a real link click, so the site's page curtain (curtain.js) covers the load */
-function openLink(link: string) {
-  const a = document.createElement('a');
-  a.href = link;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
-/**
- * Start building a project page in the background (Chrome and Edge), so the click that opens it swaps straight in
- * instead of loading the 3D site from scratch. Used when a picture is brought close: the click to open it comes next.
- */
-const prerendered = new Set<string>();
-function prerender(link: string) {
-  if (prerendered.has(link) || typeof HTMLScriptElement === 'undefined') return;
-  const s = HTMLScriptElement as unknown as { supports?: (t: string) => boolean };
-  if (!s.supports?.('speculationrules')) return;
-  prerendered.add(link);
-  const el = document.createElement('script');
-  el.type = 'speculationrules';
-  el.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [link], eagerness: 'immediate' }] });
-  document.head.appendChild(el);
-}
 
 const idOf = (name: string) => 'cgx-' + name.toLowerCase();
 
@@ -111,8 +90,8 @@ export default function GalleryClientsPage() {
         onGroup: setGroup,
         onFace: setFacing,
         onTip: setTip,
-        onOpen: (it) => openLink(it.link),
-        onLook: (it) => prerender(it.link),
+        onOpen: (it) => { Router.push(it.link); },
+        onLook: (it) => { Router.prefetch(it.link); },
         onOpenGroup: (i) => enterGroup(GROUPS[i].name),
       });
       gallery.current = g;
@@ -263,6 +242,8 @@ export default function GalleryClientsPage() {
           .cgx-list { padding-top: calc(var(--bar-h) + 7.5rem); }
         }
         .cgx.is-list .cgx-list { display: block; }
+        .cgx-compare { position: relative; z-index: 1; }
+        .cgx-compare > section { padding-top: clamp(24px, 3vw, 48px); }
         .cgx-sec + .cgx-sec { margin-top: clamp(72px, 8vw, 130px); }
         .cgx-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin-bottom: clamp(20px, 2.4vw, 36px); }
         .cgx-head h2 { margin: 0; font-size: clamp(44px, 6vw, 110px); }
@@ -378,7 +359,7 @@ export default function GalleryClientsPage() {
             <ul className="cgx-rows">
               {g.items.map((it, i) => (
                 <li key={it.link} data-reveal="" style={{ ['--reveal-delay' as string]: `${Math.min(i, 4) * 0.06}s` }}>
-                  <a className="cgx-row" href={it.link}>
+                  <Link className="cgx-row" href={it.link} data-spa="" scroll>
                     <span className="cgx-thumb" data-peel="" data-liquid="">
                       <img src={it.image} alt={it.title} loading="lazy" decoding="async" />
                     </span>
@@ -390,17 +371,20 @@ export default function GalleryClientsPage() {
                       </span>
                       <span className="cgx-foot">
                         <span className="cgx-cat">{it.group} Interior</span>
-                        <span className="cgx-go">View project <Arrow /></span>
+                        <span className="cgx-go">View client <Arrow /></span>
                       </span>
                       <span className="cgx-rule" aria-hidden="true" />
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </section>
         ))}
       </div>
+
+      {/* the earlier Our Clients page's "Before & after / From sketch to space", at the foot of the list */}
+      {view === 'list' && <div className="cgx-compare"><SketchToSpace /></div>}
     </main>
   );
 }

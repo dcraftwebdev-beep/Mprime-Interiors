@@ -1,8 +1,8 @@
 import Head from 'next/head';
-import { abs } from '../content/site.mjs';
+import { abs } from '../../content/site.mjs';
 // the walk-round gallery and list (the scroll story stays in components/clients/HelixClientsPage.tsx, the earlier floor in ClientsPage.tsx)
-import GalleryClientsPage from '../components/clients/GalleryClientsPage';
-import GlobalStyles from '../components/standalone/GlobalStyles';
+import GalleryClientsPage from '../../components/clients/GalleryClientsPage';
+import GlobalStyles from '../../components/standalone/GlobalStyles';
 
 export const getStaticProps = () => ({ props: { bodyClass: 'clients-page' } });
 

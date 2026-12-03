@@ -145,3 +145,8 @@ export function projectsScript() {
   }));
   return `\nprojects = ${JSON.stringify(items)}\n`;
 }
+
+// Each client has a page of its own on Our Clients: /clients/<client name>/, e.g. /clients/the-kaveri-family/
+export const clientSlug = (p) => String(p.client).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+export const clientLink = (p) => `/clients/${clientSlug(p)}/`;
+export const byClient = (slug) => PROJECTS.find((p) => clientSlug(p) === slug);

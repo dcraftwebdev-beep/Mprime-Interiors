@@ -11,7 +11,7 @@ import { RiseText, usePeel } from '../standalone/ProjectLook';
  * The sketches are drawn from the finished photographs (public/assets/clients/compare/, made with sharp), so the two
  * line up exactly; the Residence pair is the same view by day and by night.
  */
-const CARDS = [
+export const CARDS: { name: string; meta: string; labels: [string, string]; before: string; after: string; alt: string[]; href: string; project?: string; ratio: string }[] = [
   {
     name: 'The Residence',
     meta: 'Day and night',
@@ -29,7 +29,8 @@ const CARDS = [
     before: '/assets/clients/compare/kitchen-sketch.jpg',
     after: '/assets/clients/compare/kitchen-finished.jpg',
     alt: ['Concept sketch of a kitchen with a travertine island', 'The finished kitchen in travertine and walnut'],
-    href: '/projects/kaveri-residence/',
+    href: '/clients/the-kaveri-family/',
+    project: 'kaveri-residence',
     ratio: '3 / 2',
   },
   {
@@ -39,7 +40,8 @@ const CARDS = [
     before: '/assets/clients/compare/living-sketch.jpg',
     after: '/assets/clients/compare/living-finished.jpg',
     alt: ['Concept sketch of a living room with a low sofa', 'The finished living room with a low cream sofa and a stone table'],
-    href: '/projects/anand-villa/',
+    href: '/clients/anand-and-priya/',
+    project: 'anand-villa',
     ratio: '3 / 2',
   },
   {
@@ -49,7 +51,8 @@ const CARDS = [
     before: '/assets/clients/compare/bedroom-sketch.jpg',
     after: '/assets/clients/compare/bedroom-finished.jpg',
     alt: ['Concept sketch of a bedroom facing a garden', 'The finished bedroom in linen and warm wood'],
-    href: '/projects/mehta-penthouse/',
+    href: '/clients/rohan-mehta/',
+    project: 'mehta-penthouse',
     ratio: '3 / 2',
   },
 ];
@@ -92,7 +95,7 @@ export default function SketchToSpace() {
               defaultPosition={i === 0 ? 50 : 55}
             />
             </div>
-            <a className={styles.info} href={c.href}>
+            <CardLink className={styles.info} href={c.href}>
               <span className={styles.text}>
                 <span className={styles.name}>{c.name}</span>
                 <span className={styles.meta}>{c.meta}</span>
@@ -101,10 +104,16 @@ export default function SketchToSpace() {
                 <path d="M.4 2.6l13.8 13.8H1.5v3.2h18.1V1.5h-3.2v12.7L2.6.4.4 2.6z" />
               </svg>
               <span className={styles.rule} aria-hidden="true" />
-            </a>
+            </CardLink>
           </article>
         ))}
       </div>
     </section>
   );
+}
+
+/** the client pages open through the Next router (no page load); the Residence (home) is a page of its own */
+function CardLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  if (href.startsWith('/clients/')) return <Link className={className} href={href} data-spa="">{children}</Link>;
+  return <a className={className} href={href}>{children}</a>;
 }
