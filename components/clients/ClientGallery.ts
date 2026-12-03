@@ -18,7 +18,7 @@ import * as THREE from 'three';
  * The page (GalleryClientsPage.tsx) owns the words and buttons and listens through the callbacks.
  */
 
-export type GalleryItem = { image: string; ratio: number; client: string; title: string; group: string; city: string; link: string };
+export type GalleryItem = { image: string; ratio: number; client: string; title: string; group: string; city: string; link: string; about?: string };
 export type GalleryGroup = { name: string; title: string; count: number; items: GalleryItem[] };
 export type TipKind = 'look' | 'open' | 'open-group' | null;
 
@@ -34,6 +34,7 @@ type Callbacks = {
   /** what the pointer tip should say */
   onTip?: (kind: TipKind) => void;
   onOpen?: (item: GalleryItem) => void;
+  onLook?: (item: GalleryItem) => void;
   onOpenGroup?: (index: number) => void;
 };
 
@@ -714,6 +715,9 @@ export class ClientGallery {
     if (this.focus !== hit) {
       this.focus = hit;
       this.focusAt = performance.now();
+      const fp = this.placeOf(hit);
+      const item = hit.userData.side === 'inner' ? fp.inner : fp.outer.kind === 'print' ? fp.outer.print : null;
+      if (item) this.cb.onLook?.(item); // a likely next click: the page can start loading this project now
       return;
     }
     const p = this.placeOf(hit);

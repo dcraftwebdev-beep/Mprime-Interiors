@@ -31,7 +31,7 @@ const GROUPS: GalleryGroup[] = ORDER.map((name) => {
     items: list.map((p, i): GalleryItem => {
       const shape = SHAPES[i % SHAPES.length];
       const [w, h] = SIZE[shape];
-      return { image: pic(p, shape), ratio: w / h, client: String(p.client), title: String(p.title), group: name, city: String(p.city), link: String(p.link) };
+      return { image: pic(p, shape), ratio: w / h, client: String(p.client), title: String(p.title), group: name, city: String(p.city), link: String(p.link), about: String(p.overview) };
     }),
   };
 }).filter((g) => g.items.length);
@@ -54,6 +54,22 @@ function openLink(link: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+/**
+ * Start building a project page in the background (Chrome and Edge), so the click that opens it swaps straight in
+ * instead of loading the 3D site from scratch. Used when a picture is brought close: the click to open it comes next.
+ */
+const prerendered = new Set<string>();
+function prerender(link: string) {
+  if (prerendered.has(link) || typeof HTMLScriptElement === 'undefined') return;
+  const s = HTMLScriptElement as unknown as { supports?: (t: string) => boolean };
+  if (!s.supports?.('speculationrules')) return;
+  prerendered.add(link);
+  const el = document.createElement('script');
+  el.type = 'speculationrules';
+  el.textContent = JSON.stringify({ prerender: [{ source: 'list', urls: [link], eagerness: 'immediate' }] });
+  document.head.appendChild(el);
 }
 
 const idOf = (name: string) => 'cgx-' + name.toLowerCase();
@@ -96,6 +112,7 @@ export default function GalleryClientsPage() {
         onFace: setFacing,
         onTip: setTip,
         onOpen: (it) => openLink(it.link),
+        onLook: (it) => prerender(it.link),
         onOpenGroup: (i) => enterGroup(GROUPS[i].name),
       });
       gallery.current = g;
@@ -240,7 +257,9 @@ export default function GalleryClientsPage() {
         /* the list */
         .cgx-list { position: relative; z-index: 1; display: none; width: var(--wrap); margin: 0 auto; padding: calc(var(--bar-h) + clamp(84px, 8vw, 130px)) 0 clamp(80px, 9vw, 140px); }
         @media (max-width: 52rem) {
-          .cgx-filters { top: calc(var(--bar-h) + 3.7rem); }
+          /* on a phone the switch and tabs sit at the top of the page and scroll away with it, so rows never pass under them */
+          .cgx-filters { position: absolute; top: calc(var(--bar-h) + 3.7rem); }
+          .cgx-switch { position: absolute; }
           .cgx-list { padding-top: calc(var(--bar-h) + 7.5rem); }
         }
         .cgx.is-list .cgx-list { display: block; }
@@ -251,41 +270,43 @@ export default function GalleryClientsPage() {
         .cgx-side { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
         .cgx-side .cgx-label { color: var(--soft); }
         .cgx-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-        .cgx-row { position: relative; display: grid; grid-template-columns: minmax(0, 23rem) minmax(0, 1fr) auto; align-items: end; gap: clamp(20px, 3vw, 48px); padding: clamp(20px, 2vw, 28px) 0; color: inherit; text-decoration: none; }
-        .cgx-thumb { position: relative; display: block; max-height: 30rem; overflow: hidden; border-radius: 2px; background: #e3cfc9; }
+        /* each row: a small even picture, and beside it the words from the top (name, project, a short paragraph)
+           with the category and link on the Projects cards' fine rule at the foot, so no empty space above the text */
+        .cgx-row { position: relative; display: grid; grid-template-columns: clamp(9rem, 22vw, 17rem) minmax(0, 1fr); align-items: stretch; gap: clamp(18px, 2.6vw, 40px); padding: clamp(18px, 1.8vw, 26px) 0; color: inherit; text-decoration: none; }
+        .cgx-thumb { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 2px; background: #e3cfc9; }
         .cgx-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-        .cgx-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-bottom: 14px; }
+        .cgx-body { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; min-width: 0; padding: 2px 0 14px; }
+        .cgx-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
         .cgx-name { font-size: clamp(17px, 1.35vw, 21px); font-weight: 500; line-height: 1.15; letter-spacing: -0.01em; }
         .cgx-meta { font-size: clamp(14px, 1.05vw, 16px); line-height: 1.3; color: var(--soft); }
-        .cgx-go { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 14px; font-size: 13px; letter-spacing: 0.04em; opacity: 0.72; transition: opacity 0.3s; }
+        .cgx-about { max-width: 40rem; margin-top: 8px; font-size: clamp(13.5px, 0.98vw, 15px); line-height: 1.55; color: rgba(0, 0, 0, 0.7); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+        .cgx-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .cgx-cat { font: 500 11px/1.4 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); }
+        .cgx-go { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.04em; opacity: 0.72; transition: opacity 0.3s; }
         .cgx-row:hover .cgx-go { opacity: 1; }
         .cgx-row:hover .cgx-go .cgx-arrow { transform: translate(2px, 2px); }
         /* the Projects cards' fine rule under the caption, filling from the left on hover */
-        .cgx-rule { position: absolute; left: calc(min(23rem, 40%) + clamp(20px, 3vw, 48px)); right: 0; bottom: clamp(20px, 2vw, 28px); height: 1px; overflow: hidden; background: var(--rule); }
+        .cgx-rule { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; overflow: hidden; background: var(--rule); }
         .cgx-rule::after { content: ''; position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left center; transition: transform 0.7s var(--ease); }
         .cgx-row:hover .cgx-rule::after { transform: scaleX(1); }
-        @media (max-width: 60rem) {
-          .cgx-row { grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr) auto; }
-          .cgx-thumb { max-height: 23rem; }
-          .cgx-rule { left: calc(min(17.5rem, 40%) + clamp(20px, 3vw, 48px)); }
-        }
         @media (max-width: 40rem) {
-          .cgx-row { grid-template-columns: 42% minmax(0, 1fr); }
-          .cgx-go { display: none; }
-          .cgx-rule { left: calc(42% + 20px); }
+          .cgx-row { grid-template-columns: 36% minmax(0, 1fr); align-items: start; }
+          .cgx-about { -webkit-line-clamp: 2; margin-top: 4px; }
+          .cgx-cat { display: none; }
+          .cgx-foot { justify-content: flex-start; }
           .cgx-side { align-items: flex-start; }
         }
 
         /* the words rise in as each row comes into view (the pictures peel in on their own) */
-        .cgx-rows li[data-reveal] .cgx-text, .cgx-rows li[data-reveal] .cgx-go { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease var(--reveal-delay), transform 0.9s var(--ease) var(--reveal-delay); }
-        .cgx-rows li[data-shown] .cgx-text, .cgx-rows li[data-shown] .cgx-go { opacity: 1; transform: none; }
+        .cgx-rows li[data-reveal] .cgx-text, .cgx-rows li[data-reveal] .cgx-foot { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease var(--reveal-delay), transform 0.9s var(--ease) var(--reveal-delay); }
+        .cgx-rows li[data-shown] .cgx-text, .cgx-rows li[data-shown] .cgx-foot { opacity: 1; transform: none; }
         .cgx-side[data-reveal] { opacity: 0; transition: opacity 0.8s ease 0.3s; }
         .cgx-side[data-shown] { opacity: 1; }
 
         .cgx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
         @keyframes cgx-walk-in { 0% { opacity: 0; } }
         @media (prefers-reduced-motion: reduce) {
-          .cgx-rows li[data-reveal] .cgx-text, .cgx-rows li[data-reveal] .cgx-go, .cgx-side[data-reveal] { opacity: 1; transition: none; transform: none; }
+          .cgx-rows li[data-reveal] .cgx-text, .cgx-rows li[data-reveal] .cgx-foot, .cgx-side[data-reveal] { opacity: 1; transition: none; transform: none; }
         }
       `}</style>
       <ProjectGround />
@@ -358,15 +379,21 @@ export default function GalleryClientsPage() {
               {g.items.map((it, i) => (
                 <li key={it.link} data-reveal="" style={{ ['--reveal-delay' as string]: `${Math.min(i, 4) * 0.06}s` }}>
                   <a className="cgx-row" href={it.link}>
-                    <span className="cgx-thumb" data-peel="" data-liquid="" style={{ aspectRatio: `${it.ratio} / 1` }}>
+                    <span className="cgx-thumb" data-peel="" data-liquid="">
                       <img src={it.image} alt={it.title} loading="lazy" decoding="async" />
                     </span>
-                    <span className="cgx-text">
-                      <span className="cgx-name">{it.client}</span>
-                      <span className="cgx-meta">{it.title}, {it.city}</span>
+                    <span className="cgx-body">
+                      <span className="cgx-text">
+                        <span className="cgx-name">{it.client}</span>
+                        <span className="cgx-meta">{it.title}, {it.city}</span>
+                        {it.about && <span className="cgx-about">{it.about}</span>}
+                      </span>
+                      <span className="cgx-foot">
+                        <span className="cgx-cat">{it.group} Interior</span>
+                        <span className="cgx-go">View project <Arrow /></span>
+                      </span>
+                      <span className="cgx-rule" aria-hidden="true" />
                     </span>
-                    <span className="cgx-go">View project <Arrow /></span>
-                    <span className="cgx-rule" aria-hidden="true" />
                   </a>
                 </li>
               ))}
