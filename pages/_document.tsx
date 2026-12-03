@@ -17,6 +17,8 @@ export default class MyDocument extends Document<Props> {
           {/* page curtain: hides full page loads, see public/assets/scripts/curtain.js */}
           <script src="/assets/scripts/curtain.js" />
           <script src="/assets/scripts/site-lists.js" />
+          {/* faster page changes: pages fetched or prerendered before the click (public/assets/scripts/route-speed.js) */}
+          <script src="/assets/scripts/route-speed.js?v=1" defer />
           <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page'].includes(bodyClass)} />
           {/* once entered in this tab, the loader is only the rotating letter cube: no robot, text or Enter buttons, and it closes by itself when loaded */}
           <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('mp-entered'))document.documentElement.classList.add('mp-entered')}catch(e){}" }} />

@@ -123,7 +123,8 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
             </div>
             <div className="absolute center-x top w-2/3 w-5/12@sm pointer-events-none">
               <div className="aspect aspect--1/1">
-                <div className="js-current-model aspect__child" dom2webgl="c:ProjectModel" data-src={p.model} data-scale="1" />
+                {/* the 3D table is gone (it was the heaviest part of the page): the slot stays empty because the engine moves it in the next-project transition */}
+                <div className="js-current-model aspect__child" dom2webgl="c:ProjectModel" data-src="" data-scale="1" />
               </div>
             </div>
           </div>
@@ -375,7 +376,7 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
           <div className="container d-flex justify-center items-center absolute">
             <div className="w-2/3 w-5/12@sm pointer-events-none">
               <div className="aspect aspect--1/1">
-                <div className="aspect__child js-next-model" dom2webgl="c:ProjectModel" data-src={next.model} data-scale="1.2" data-transition="" data-light-mode={next.light ? 'true' : 'false'} data-next-bgcolor={next.bg} />
+                <div className="aspect__child js-next-model" dom2webgl="c:ProjectModel" data-src="" data-scale="1.2" data-transition="" data-light-mode={next.light ? 'true' : 'false'} data-next-bgcolor={next.bg} />
               </div>
             </div>
           </div>

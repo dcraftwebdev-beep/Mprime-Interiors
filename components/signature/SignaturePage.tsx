@@ -642,8 +642,8 @@ export default function SignaturePage() {
           </nav>
         </div>
         <div className={styles.footBottom}>
-          <a href="mailto:hello@mprimeinteriors.example" className={styles.small}>
-            hello@mprimeinteriors.example
+          <a href="mailto:mprimearchitects@gmail.com" className={styles.small}>
+            mprimearchitects@gmail.com
           </a>
           <p className={styles.small}>&copy; 2026 M Prime Interiors, Trichy</p>
         </div>

@@ -5,8 +5,8 @@
   <base href="/welcome/">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>M Prime Interiors | Interior Design Studio in Tamil Nadu and Bengaluru</title>
-  <meta name="description" content="M Prime Interiors designs calm, considered homes, workplaces and hotels across Tamil Nadu and Bengaluru. Step inside The Residence and look around every room in 360 degrees.">
+  <title>M Prime Interiors | Architects, Builders and Interior Designers in Madurai</title>
+  <meta name="description" content="M Prime Interiors, Madurai: architecture, construction and interior design under one roof. Walk through a finished M Prime home in 360 degrees.">
   <link rel="canonical" href="https://www.mprimeinteriors.example/">
   <meta property="og:url" content="https://www.mprimeinteriors.example/">
   <!-- on this computer the canonical follows the address being browsed (as in /assets/scripts/curtain.js) -->
@@ -21,7 +21,7 @@
   <link rel="preload" href="/assets/fonts/mprime/geist-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="scenes.json" as="fetch" crossorigin>
   <link rel="preload" href="pano/approach/exterior-night.webp" as="image">
-  <link rel="stylesheet" href="css/residence.css?v=46">
+  <link rel="stylesheet" href="css/residence.css?v=68">
   <script>
     /* this is the site's welcome page: mark the tab as welcomed so home opens directly afterwards
        (public/assets/scripts/curtain.js sends a tab's first visit to / here) */
@@ -29,15 +29,62 @@
   </script>
 </head>
 <body class="is-loading">
-  <!-- first paint: the site's cube loader (as on the inner pages, curtain.js) over everything until the house picture is drawn (js/approach.js adds is-ready), so the page
-       never shows an empty ground with only the birds while the pictures arrive -->
-  <div class="first-load" id="firstLoad" aria-hidden="true">
-    <div class="fl-cube-w"><div class="fl-cube"><div>M</div><div>P</div><div>R</div><div>I</div><div>M</div><div>E</div></div></div>
+  <!-- first paint: the logo intro (js/intro.js). The house mark draws itself in copper lines, fills with brushed copper, a light sweeps
+       across, "M PRIME" closes in, then the mark flies to its place in the header and the hero comes up. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- the house mark: the roof, its chimney, the M, the P (bowl, stem and the bar between) and the P's lower block -->
+      <g id="mp-mark-paths" fill-rule="evenodd">
+        <path d="M57 433 L707 35 L1357 433 L1357 550 L707 157 L57 548 L57 433Z"/>
+        <path d="M230 150 L352 150 L352 234 L230 308 L230 150Z"/>
+        <path d="M230 462 L358 385 L497 665 L628 400 L765 400 L765 658 L650 658 L650 590 L497 875 L348 590 L348 1062 L230 1062 L230 462Z"/>
+        <path d="M780 400 L1030 400 C1120 400 1182 480 1182 593 C1182 706 1118 787 1030 787 L765 787 L765 1062 L645 1062 L645 675 L1000 675 C1036 675 1060 640 1060 593 C1060 546 1036 512 1000 512 L893 512 L893 658 L780 658 L780 400Z"/>
+        <path d="M780 805 L893 805 L893 1062 L780 1062 L780 805Z"/>
+      </g>
+      <linearGradient id="mp-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9b892"/><stop offset=".4" stop-color="#c98a5e"/><stop offset=".62" stop-color="#f0c9a6"/><stop offset=".82" stop-color="#b77a4f"/><stop offset="1" stop-color="#d9a079"/></linearGradient>
+      <linearGradient id="mp-metal-line" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4e3cc"/><stop offset=".5" stop-color="#dcb995"/><stop offset="1" stop-color="#efd6b6"/></linearGradient>
+      <linearGradient id="mp-shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <clipPath id="mp-markclip"><use href="#mp-mark-paths"/></clipPath>
+    </defs>
+  </svg>
+  <div id="mpIntro" class="mpi" aria-hidden="true">
+    <div class="mpi__stage">
+      <svg class="mpi__mark" viewBox="57 35 1300 1027"><use href="#mp-mark-paths" class="mpi__fill"/><g clip-path="url(#mp-markclip)"><rect class="mpi__shine" x="-500" y="0" width="560" height="1100"/></g><g class="mpi__draw"></g></svg>
+      <div class="mpi__word" aria-label="M PRIME"><span style="--k:-3">M</span><span style="--k:-2">&nbsp;</span><span style="--k:-1">P</span><span style="--k:0">R</span><span style="--k:1">I</span><span style="--k:2">M</span><span style="--k:3">E</span></div>
+      <div class="mpi__sub">INTERIORS</div>
+    </div>
   </div>
-  <script>
-    // never wait forever: lift the loader after 12 s whatever happens
-    setTimeout(function () { var l = document.getElementById('firstLoad'); if (l) l.classList.add('is-gone'); }, 12000);
-  </script>
+  <script>document.body.classList.add('mp-introing');</script>
+  <script src="js/intro.js?v=2" defer></script>
+  <script src="js/warm.js?v=1" defer></script>
+  <script src="/assets/scripts/route-speed.js?v=1" defer></script>
+  <!-- the build (js/build.js): the bare plot behind the house; one press and the garden builds itself, then "Step inside"
+       hands over to the approach below. The stills are the film's first and last frames. -->
+  <section class="bh" id="buildHero" aria-label="From bare ground to home">
+    <div class="bh__stage" aria-hidden="true">
+      <picture class="bh__still bh__before"><source media="(max-width: 820px)" srcset="build/before-m.webp?v=1"><img src="build/before-d.webp?v=1" alt="" fetchpriority="high"></picture>
+      <picture class="bh__still bh__after"><source media="(max-width: 820px)" srcset="build/after-m.webp?v=1"><img src="build/after-d.webp?v=1" alt="" loading="lazy"></picture>
+      <canvas class="bh__film"></canvas>
+      <div class="bh__shade"></div>
+    </div>
+    <header class="approach__top bh__top">
+      <a class="approach__mark bh__brand" href="/" aria-label="M Prime Interiors"><svg class="bh__mk" id="hdrMark" viewBox="57 35 1300 1027" aria-hidden="true"><use href="#mp-mark-paths"/></svg><svg class="logo" viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors"><text x="2" y="128" font-family="MP Unicase, Cormorant Garamond, Georgia, serif" font-size="150" letter-spacing="14" textLength="756" lengthAdjust="spacing">M PRIME</text><rect x="800" y="34" width="3" height="96"></rect><text x="840" y="101" font-family="Hanken Grotesk, Helvetica, Arial, sans-serif" font-size="74" letter-spacing="14" textLength="476" lengthAdjust="spacing">INTERIORS</text></svg></a>
+      <a class="mbtn" href="/projects/" data-short="Projects">View our projects</a>
+    </header>
+    <div class="bh__copy">
+      <p class="bh__kicker"><span class="bh__a">Architecture, construction and interiors · Madurai</span><span class="bh__b" aria-hidden="true">The same plot, weeks later</span></p>
+      <h1 class="bh__title"><span class="bh__a">From bare ground to home.</span><span class="bh__b" aria-hidden="true">Built. Finished. Yours.</span></h1>
+      <p class="bh__sub"><span class="bh__a">This plot was dirt and gravel. Press play and watch it become a pool, a deck and a garden you will live in, all designed and built by M Prime.</span><span class="bh__b">Pool, deck, pergola, planting and lights. One plan, one team, handed over ready to live in.</span></p>
+      <div class="bh__row bh__row--a" style="--l:0">
+        <button class="mbtn mbtn--lg mbtn--line bh__play" type="button">See it built</button>
+        <span class="bh__note">Weeks of work in eight seconds<i class="bh__load" aria-hidden="true"></i></span>
+      </div>
+    </div>
+    <div class="bh__center">
+      <button class="mbtn mbtn--lg mbtn--line bh__view" type="button">Explore our 360 view</button>
+    </div>
+  </section>
+  <script src="js/build.js?v=4" defer></script>
   <!-- the approach (js/approach.js): the Residence from its garden; scrolling walks through the glass into the Living Hall -->
   <section class="approach" id="approach" data-frames="121" aria-label="The Residence by M Prime">
     <canvas class="approach__film" id="approachFilm" aria-hidden="true"></canvas>
@@ -46,14 +93,14 @@
       <a class="mbtn" href="/projects/" data-short="Projects">View our projects</a>
     </header>
     <div class="approach__copy">
-      <h1 class="approach__title" aria-label="Made for how you live."><span class="approach__w" style="--d:0.25s">Made</span> <span class="approach__w" style="--d:0.36s">for</span><br><span class="approach__w" style="--d:0.47s">how</span> <span class="approach__w" style="--d:0.58s">you</span> <span class="approach__w" style="--d:0.69s">live.</span></h1>
-      <p class="approach__line">Considered interiors in light, stone and wood, for homes, workplaces and hotels. Scroll to step inside.</p>
+      <h1 class="approach__title" aria-label="Built for how you live."><span class="approach__w" style="--d:0.25s">Built</span> <span class="approach__w" style="--d:0.36s">for</span><br><span class="approach__w" style="--d:0.47s">how</span> <span class="approach__w" style="--d:0.58s">you</span> <span class="approach__w" style="--d:0.69s">live.</span></h1>
+      <p class="approach__line">Architects, builders and interior designers under one roof. Your imagination, our craftsmanship. Scroll to step inside.</p>
       <a class="mbtn mbtn--line" href="/contact/">Book a consultation</a>
     </div>
     <!-- the second words, while the film walks in (js/approach.js shows them: .is-walk) -->
     <div class="approach__copy approach__copy--walk" aria-hidden="true">
       <h2 class="approach__title"><span class="approach__w" style="--d:0s">Every</span> <span class="approach__w" style="--d:0.08s">room,</span><br><span class="approach__w" style="--d:0.16s">a feeling.</span></h2>
-      <p class="approach__line">Light through the glass, stone underfoot, and pieces made for the life inside. Keep scrolling to walk in.</p>
+      <p class="approach__line">Light through the glass. Stone underfoot. Pieces made for the life inside. Keep scrolling to walk in.</p>
       <a class="mbtn mbtn--line" href="/projects/" tabindex="-1" data-short="Projects">View our projects</a>
     </div>
     <!-- the site's footer, as on its other pages: sound bottom left, M Prime World in the middle, the year on the right -->
@@ -62,6 +109,15 @@
       <a class="apf-world" href="/world/" aria-label="M Prime World"><span class="apf-world__l">M Prime</span><span class="apf-world__c"><svg aria-hidden="true"><use href="/assets/images/svgsprite.svg#globe"></use></svg></span><span class="apf-world__r">World</span></a>
       <span class="apf-cr">&copy;2026</span>
     </footer>
+  </section>
+
+  <!-- M Prime's own 360 tour (Zippano), shown where the walk-in ends (js/approach.js); the frame is filled only once the walk starts -->
+  <section class="rt" id="realTour" aria-label="M Prime 360 tour" data-src="https://www.zippano.com/preview/17gk328597075498-1738657649">
+    <div class="rt__frame"></div>
+    <header class="rt__top">
+      <a class="approach__mark" href="/" aria-label="M Prime Interiors"><svg class="logo" viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors"><text x="2" y="128" font-family="MP Unicase, Cormorant Garamond, Georgia, serif" font-size="150" letter-spacing="14" textLength="756" lengthAdjust="spacing">M PRIME</text><rect x="800" y="34" width="3" height="96"></rect><text x="840" y="101" font-family="Hanken Grotesk, Helvetica, Arial, sans-serif" font-size="74" letter-spacing="14" textLength="476" lengthAdjust="spacing">INTERIORS</text></svg></a>
+      <div class="rt__acts"><button class="mbtn mbtn--line rt__back" type="button">Back</button><a class="mbtn" href="/projects/" data-short="Projects">View our projects</a></div>
+    </header>
   </section>
 
   <canvas id="gl" class="gl" aria-label="360 degree view of the residence. Drag to look around."></canvas>
@@ -153,7 +209,7 @@
   <div class="nogl" id="nogl"><p>This view needs WebGL 2. <a href="/">Enter the website</a></p></div>
 
   <script type="module" src="js/residence.js?v=23"></script>
-  <script type="module" src="js/approach.js?v=20"></script>
+  <script type="module" src="js/approach.js?v=24"></script>
   <script type="module" src="js/handoff.js?v=3"></script>
   <script type="module" src="js/outdoors.js?v=5"></script>
 <script src="/assets/scripts/concierge.js?v=12" defer></script>

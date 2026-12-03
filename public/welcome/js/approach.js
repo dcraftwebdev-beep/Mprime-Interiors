@@ -168,18 +168,30 @@ function frame() {
   root.style.setProperty('--day', '0'); root.style.setProperty('--scene', '0');
   root.classList.toggle('is-moving', shown > 0.01);
   root.classList.toggle('is-walk', shown > 0.09);
+  if (shown > 0.09) primeTour();
   root.classList.toggle('is-walk-out', shown > 0.34);   // …and the walk's words leave a little way into the walk, before the glass   // the words change once, in the same place, as the night turns into the film
   draw(false);
   if (shown >= END) return handOver();
   requestAnimationFrame(frame);
 }
 
+/* ---------- the real tour (#realTour): its frame starts loading once the walk begins, so it is ready at the glass ---------- */
+const tour = document.getElementById('realTour');
+function primeTour() {
+  if (!tour || tour.dataset.primed) return;
+  tour.dataset.primed = '1';
+  const f = document.createElement('iframe');
+  f.src = tour.dataset.src; f.title = 'M Prime 360 tour'; f.allow = 'fullscreen; gyroscope; accelerometer; xr-spatial-tracking'; f.allowFullscreen = true;
+  tour.querySelector('.rt__frame').appendChild(f);
+}
+if (tour) tour.querySelector('.rt__back').addEventListener('click', () => walkOut());
+
 /* ---------- the hand-over: the last frame fades into the live room, and the tour begins ---------- */
 let entries = 0;
 async function handOver() {
   done = true;
-  const r = window.__residence;
-  if (r) { if (entries++ === 0) await r.enterDirect(); else r.resetView(); }   // the second time in, the room is already there
+  if (tour) { primeTour(); tour.classList.add('is-on'); }   // M Prime's real 360 tour takes the place of the rendered room
+  else { const r = window.__residence; if (r) { if (entries++ === 0) await r.enterDirect(); else r.resetView(); } }   // the second time in, the room is already there
   root.classList.add('is-leaving');
   root.setAttribute('aria-hidden', 'true');
   inside = true; sound();   // inside the house: the music begins
@@ -188,7 +200,8 @@ async function handOver() {
 /* ---------- walking back out: scrolling up from the room's opening view plays the walk backwards ---------- */
 function walkOut() {
   const r = window.__residence;
-  if (r) r.resetView();
+  if (tour) tour.classList.remove('is-on');
+  else if (r) r.resetView();
   shown = END - 0.002; target = END - 0.06;   // just short of the hand-over, already heading back
   drawnAt = -1; draw(true);
   root.removeAttribute('aria-hidden');
@@ -210,8 +223,9 @@ addEventListener('keydown', (e) => {
 /* ---------- start ---------- */
 body.classList.add('has-approach');
 size();
-loadAll().then(() => {
+loadAll().then(async () => {
   requestAnimationFrame(frame);
+  if (window.__mpBuild) await window.__mpBuild;   // the build opening (js/build.js) first, then the welcome and the walk
   welcome().then(() => {
     requestAnimationFrame(() => root.classList.add('is-revealed'));
     setTimeout(() => { started = true; }, reduced ? 0 : 900);
@@ -228,16 +242,16 @@ function welcome() {
   const el = document.createElement('div');
   el.className = 'approach__welcome';
   el.setAttribute('role', 'status');
-  const name = 'M Prime Interiors';
-  // M Prime on the first line, Interiors on the second, like the page's own two-line title
+  const name = 'Step into the light.';
+  // a two-line title, like the page's own: "Step into" on the first line, "the light." on the second
   let i = 0;
   const word = (w) => '<span class="w">' + [...w].map((c) => '<span class="ch" style="--i:' + (i++) + '">' + c + '</span>').join('') + '</span>';
   el.innerHTML =
     '<div class="aw-box">' +
-    '<p class="aw-kicker">Welcome to</p>' +
-    '<p class="aw-name" aria-label="' + name + '">' + word('M') + ' ' + word('Prime') + '<br>' + word('Interiors') + '</p>' +
+    '<p class="aw-kicker">Welcome to M Prime. Glad you&rsquo;re here.</p>' +
+    '<p class="aw-name" aria-label="' + name + '">' + word('Step') + ' ' + word('into') + '<br>' + word('the') + ' ' + word('light.') + '</p>' +
     '<span class="aw-rule" aria-hidden="true"></span>' +
-    '<p class="aw-line">Interiors with a soul, for homes, workplaces and hotels across Tamil Nadu and Bengaluru.</p>' +
+    '<p class="aw-line">Architects, builders and interior designers in Madurai. We turn your imagination into a home, with fine craftsmanship and care that brings you back again and again.</p>' +
     '</div>' +
     '<span class="aw-skip" aria-hidden="true">Click or scroll to enter</span>';
   root.appendChild(el);

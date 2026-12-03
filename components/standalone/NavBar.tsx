@@ -54,8 +54,8 @@ export default function NavBar({ tone, current, estate }: { tone: 'light' | 'dar
             </SiteLink>
           ))}
         </nav>
-        <a className={styles.menuMail} href="mailto:hello@mprimeinteriors.example" tabIndex={open ? 0 : -1}>
-          hello@mprimeinteriors.example
+        <a className={styles.menuMail} href="mailto:mprimearchitects@gmail.com" tabIndex={open ? 0 : -1}>
+          mprimearchitects@gmail.com
         </a>
       </aside>
     </>

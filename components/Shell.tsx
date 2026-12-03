@@ -409,25 +409,25 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
           </div>
           <div className="menu__footer absolute d-flex justify-between items-end">
             <div>
-              <a className="d-block arrow-link js-menu-link" data-audio-enter="audio.ratchet" href="mailto:projects@mprimeinteriors.example" data-cursor="hide">
+              <a className="d-block arrow-link js-menu-link" data-audio-enter="audio.ratchet" href="mailto:mprimearchitects@gmail.com" data-cursor="hide">
                 <span>
                   <span>
                     <span>
                       {"⮡ "}
                     </span>
                   </span>
-                  projects@mprimeinteriors.example
+                  mprimearchitects@gmail.com
                 </span>
               </a>
               {" "}
-              <a className="d-block arrow-link js-menu-link" data-audio-enter="audio.ratchet" href="tel:(+00) 000 000 0000" data-cursor="hide">
+              <a className="d-block arrow-link js-menu-link" data-audio-enter="audio.ratchet" href="tel:+919655353454" data-cursor="hide">
                 <span>
                   <span>
                     <span>
                       {"⮡ "}
                     </span>
                   </span>
-                  (+00) 000 000 0000
+                  +91 96553 53454
                 </span>
               </a>
             </div>
@@ -745,14 +745,14 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
               <div className="t-center t-left@sm relative js-content-toggle | js-reveal-anim">
                 <div data-content="general" className="js-content-toggle-section">
                   <div className="t-normal mb-1 t-center overflow-hidden t-left@sm">
-                    <a href="mailto:hello@mprimeinteriors.example" className="t-lh-1 t-2 t-no-underline t-300 d-block arrow-link arrow-link--large" data-cursor="hide">
+                    <a href="mailto:mprimearchitects@gmail.com" className="t-lh-1 t-2 t-no-underline t-300 d-block arrow-link arrow-link--large" data-cursor="hide">
                       <span>
                         <span>
                           <span>
                             {"⮡  "}
                           </span>
                         </span>
-                        hello@mprimeinteriors.example
+                        mprimearchitects@gmail.com
                       </span>
                     </a>
                   </div>
@@ -762,19 +762,19 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                         Studio
                       </span>
                       <p className="t-1.2 t-lh-1.3 t-center overflow-hidden t-left@sm">
-                        {"\nStudio address line"}
+                        {"Madurai, Tamil Nadu"}
                         <br />
-                        {"\nCity, Postcode\n"}
+                        <a href="tel:+919655353454">{"+91 96553 53454"}</a>
                       </p>
                     </div>
                     <div>
                       <span className="d-block t-uppercase t-base t-small@sm mb-0.25 t-center overflow-hidden t-left@sm">
-                        Showroom
+                        Open daily
                       </span>
                       <p className="t-1.2 t-lh-1.3 t-center overflow-hidden t-left@sm">
-                        {"\nShowroom address line"}
+                        {"8 am to 7 pm"}
                         <br />
-                        {"\nCity, Postcode\n"}
+                        <a href="https://www.instagram.com/mprimedesigns/" target="_blank" rel="noopener">{"Instagram @mprimedesigns"}</a>
                       </p>
                     </div>
                   </div>
@@ -782,14 +782,14 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                 <div className="w-1/1 absolute top js-content-toggle-section" data-content="new-business">
                   <div>
                     <div className="t-normal overflow-hidden mb-0.25">
-                      <a href="mailto:projects@mprimeinteriors.example" className="t-lh-1.1 t-2 t-no-underline t-300 d-block arrow-link arrow-link--large" data-cursor="hide">
+                      <a href="mailto:mprimearchitects@gmail.com" className="t-lh-1.1 t-2 t-no-underline t-300 d-block arrow-link arrow-link--large" data-cursor="hide">
                         <span>
                           <span>
                             <span>
                               {"⮡  "}
                             </span>
                           </span>
-                          projects@mprimeinteriors.example
+                          mprimearchitects@gmail.com
                         </span>
                       </a>
                     </div>

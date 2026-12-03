@@ -2,6 +2,8 @@ import HelixRibbonHero, { type HelixProject } from '../ui/helix-ribbon-hero';
 import NavBar from '../standalone/NavBar';
 import { CLIENTS } from './clientData';
 import SketchToSpace from './SketchToSpace';
+import ClientsGrid from './ClientsGrid';
+import { PROJECTS, pic } from '../../content/projects.mjs';
 import { PROJECT_BG, PROJECT_INK, ProjectGround } from '../standalone/ProjectLook';
 
 /**
@@ -9,7 +11,8 @@ import { PROJECT_BG, PROJECT_INK, ProjectGround } from '../standalone/ProjectLoo
  * lines apart while a ribbon of the clients' rooms spins up through the screen, then six of them settle into a
  * captioned grid. The site's own header sits on top.
  *
- * The pictures are the studio's own interiors, cropped to 3:2 (public/assets/clients/ribbon-01..12.webp).
+ * The pictures are each client's project as the Projects page shows it (the same card picture, content/projects.mjs),
+ * and under the ribbon every client follows, three to a row (ClientsGrid).
  * The earlier Our Clients floor is kept in components/clients/ClientsPage.tsx.
  */
 const PAPER = PROJECT_BG;
@@ -17,7 +20,7 @@ const INK = PROJECT_INK;
 const BRONZE = PROJECT_INK;
 
 const projects: HelixProject[] = CLIENTS.slice(0, 12).map((c, i) => ({
-  src: '/assets/clients/ribbon-' + String(i + 1).padStart(2, '0') + '.webp',
+  src: pic(PROJECTS.find((p) => p.slug === c.slug) ?? PROJECTS[i], 'card'),
   title: c.client,
   meta: c.category + ', ' + c.city,
 }));
@@ -39,20 +42,21 @@ export default function HelixClientsPage() {
       <HelixRibbonHero
         greeting="Interiors made"
         name="for our clients"
-        portrait="/assets/clients/ribbon-02.webp"
-        portraitAlt="A kitchen designed by M Prime Interiors"
+        portrait={pic(PROJECTS[2], 'card')}
+        portraitAlt={String(PROJECTS[2].title) + ', by M Prime Interiors'}
         portraitWidth={2.6}
         projects={projects}
         nav={false}
         topInset={96}
         count={'( ' + CLIENTS.length + ' clients )'}
-        bio="Families, founders and hosts across Tamil Nadu and Bengaluru who trusted us with the rooms they live, work and welcome guests in."
+        bio="Families, founders and hosts who trusted M Prime with the rooms they live, work and welcome guests in."
         scrollHint="Scroll to see their spaces"
         background="transparent"
         foreground={INK}
         accent={BRONZE}
       />
       {/* under the ribbon: each room as its concept sketch and as it was finished, with a divider to drag */}
+      <ClientsGrid />
       <SketchToSpace />
     </main>
   );

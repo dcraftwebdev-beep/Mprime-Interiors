@@ -36,12 +36,12 @@ export default function Page() {
             <p>
               Looking for a creative partner for your project?
             </p>
-            <a href="mailto:projects@mprimeinteriors.example" target="_blank" title="projects@mprimeinteriors.example" className="btn btn--regular btn--fill btn--dark  js-btn" data-btn="fill" data-cursor="hide">
+            <a href="mailto:mprimearchitects@gmail.com" target="_blank" title="mprimearchitects@gmail.com" className="btn btn--regular btn--fill btn--dark  js-btn" data-btn="fill" data-cursor="hide">
               <span className="btn__inner js-btn-inner">
                 <span className="btn__content js-btn-content">
                   <span className="d-flex flex-row items-end">
                     <span className="btn__text">
-                      {"\nprojects@mprimeinteriors.example\n"}
+                      {"\nmprimearchitects@gmail.com\n"}
                     </span>
                     {" "}
                     <svg className="btn__icon d-inline-block js-btn-icon">

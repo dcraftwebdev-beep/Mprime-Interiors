@@ -380,6 +380,16 @@ export default function HelixRibbonHero({
       L.gridH = rows * (L.th + capRow) + (rows - 1) * gy
       L.top = navH + (mobile ? 12 : g * 0.6)
       L.slot = tiles.map((_, i) => ({ x: g + (i % cols) * (L.tw + gx), y: Math.floor(i / cols) * (L.th + capRow + gy) }))
+      // where the closing grid ends, as room left under it in the stage: a list that carries on under the ribbon
+      // (the Our Clients page, components/clients/ClientsGrid.tsx) uses it to sit one row gap below the last card
+      {
+        const avail0 = H - L.top - g
+        const end0 = L.gridH <= avail0 ? L.top + (avail0 - L.gridH) / 2 : H - g - L.gridH
+        document.documentElement.style.setProperty("--hrh-tail", px(Math.max(0, H - end0 - L.gridH)))
+        document.documentElement.style.setProperty("--hrh-gy", px(gy))
+        document.documentElement.style.setProperty("--hrh-g", px(g))
+        document.documentElement.style.setProperty("--hrh-gx", px(gx))
+      }
       cards.forEach((c) => {
         const img = c.firstElementChild as HTMLElement
         img.style.width = px(L.tw)

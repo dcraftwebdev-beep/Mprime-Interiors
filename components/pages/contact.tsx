@@ -12,19 +12,19 @@ export default function Page() {
     <>
       <Head>
         <title key="h0">
-          {"Contact Us | M Prime Interiors | Tamil Nadu & Bengaluru"}
+          {"Contact Us | M Prime Interiors | Madurai"}
         </title>
         <meta key="h1" name="description" content={"Let's connect! We promise refreshingly unexpected ideas that help bold brands cut through the noise, shape culture & connect people."} />
         <link key="h2" rel="canonical" href={abs("/contact/")} />
         <meta key="h3" property="og:type" content="article" />
-        <meta key="h4" property="og:title" content={"Contact Us | M Prime Interiors | Tamil Nadu & Bengaluru"} />
+        <meta key="h4" property="og:title" content={"Contact Us | M Prime Interiors | Madurai"} />
         <meta key="h5" property="og:description" content={"Let's connect! We promise refreshingly unexpected ideas that help bold brands cut through the noise, shape culture & connect people."} />
         <meta key="h6" property="og:url" content={abs("/contact/")} />
         <meta key="h7" property="article:modified_time" content="2022-11-24T11:37:06+00:00" />
         <meta key="h8" property="og:image" content="/uploads/2022/11/social-meta.jpg" />
         <meta key="h9" property="og:image:width" content="1200" />
         <meta key="h10" property="og:image:height" content="630" />
-        <script key="h11" type="application/ld+json" className="mprime-schema" dangerouslySetInnerHTML={{ __html: "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"/contact/\",\"url\":\"/contact/\",\"name\":\"Contact Us | M Prime Interiors | Tamil Nadu & Bengaluru\",\"isPartOf\":{\"@id\":\"/#website\"},\"datePublished\":\"2021-03-17T10:36:48+00:00\",\"dateModified\":\"2022-11-24T11:37:06+00:00\",\"description\":\"Let's connect! We promise refreshingly unexpected ideas that help bold brands cut through the noise, shape culture & connect people.\",\"breadcrumb\":{\"@id\":\"/contact/#breadcrumb\"},\"inLanguage\":\"en-GB\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"/contact/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"/contact/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Contact\"}]},{\"@type\":\"WebSite\",\"@id\":\"/#website\",\"url\":\"/\",\"name\":\"M Prime Interiors\",\"description\":\"An interior design studio creating thoughtful spaces\",\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"en-GB\"}]}" }} />
+        <script key="h11" type="application/ld+json" className="mprime-schema" dangerouslySetInnerHTML={{ __html: "{\"@context\":\"https://schema.org\",\"@graph\":[{\"@type\":\"WebPage\",\"@id\":\"/contact/\",\"url\":\"/contact/\",\"name\":\"Contact Us | M Prime Interiors | Madurai\",\"isPartOf\":{\"@id\":\"/#website\"},\"datePublished\":\"2021-03-17T10:36:48+00:00\",\"dateModified\":\"2022-11-24T11:37:06+00:00\",\"description\":\"Let's connect! We promise refreshingly unexpected ideas that help bold brands cut through the noise, shape culture & connect people.\",\"breadcrumb\":{\"@id\":\"/contact/#breadcrumb\"},\"inLanguage\":\"en-GB\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"/contact/\"]}]},{\"@type\":\"BreadcrumbList\",\"@id\":\"/contact/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Contact\"}]},{\"@type\":\"WebSite\",\"@id\":\"/#website\",\"url\":\"/\",\"name\":\"M Prime Interiors\",\"description\":\"An interior design studio creating thoughtful spaces\",\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"/?s={search_term_string}\"},\"query-input\":\"required name=search_term_string\"}],\"inLanguage\":\"en-GB\"}]}" }} />
       </Head>
       <Shell data={DATA}>
       <div asscroll-container="" data-router-wrapper="">

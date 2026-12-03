@@ -318,7 +318,7 @@ export default function StudioPage() {
               </a>
             </Reveal>
             <div className={styles.footBar}>
-              <a href="mailto:hello@mprimeinteriors.example">hello@mprimeinteriors.example</a>
+              <a href="mailto:mprimearchitects@gmail.com">mprimearchitects@gmail.com</a>
               <nav aria-label="Footer">
                 {FOOTER_LINKS.map(([label, href]) => (
                   <a key={href} href={href}>
