@@ -1,7 +1,7 @@
 import Head from 'next/head';
 import { abs } from '../content/site.mjs';
-// the scroll story (the earlier Our Clients floor stays in components/clients/ClientsPage.tsx)
-import HelixClientsPage from '../components/clients/HelixClientsPage';
+// the walk-round gallery and list (the scroll story stays in components/clients/HelixClientsPage.tsx, the earlier floor in ClientsPage.tsx)
+import GalleryClientsPage from '../components/clients/GalleryClientsPage';
 import GlobalStyles from '../components/standalone/GlobalStyles';
 
 export const getStaticProps = () => ({ props: { bodyClass: 'clients-page' } });
@@ -19,7 +19,7 @@ export default function Clients() {
         <meta key="og:description" property="og:description" content={description} />
       </Head>
       <GlobalStyles bg="#efded9" />
-      <HelixClientsPage />
+      <GalleryClientsPage />
     </>
   );
 }

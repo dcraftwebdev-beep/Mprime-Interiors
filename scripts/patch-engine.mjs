@@ -19,6 +19,8 @@ const PATCHES = [
     'updateScrollPos(){this.allowControl&&(this.tweenParams.smoothScrollPos+=.05*(this.scrollPos-this.tweenParams.smoothScrollPos))}',
     'updateScrollPos(){if(this.allowControl){const n=performance.now(),d=this._scrollTs?Math.min((n-this._scrollTs)/16.667,6):1;this._scrollTs=n;this.tweenParams.smoothScrollPos+=(1-Math.pow(.92,d))*(this.scrollPos-this.tweenParams.smoothScrollPos)}else this._scrollTs=0}',
   ],
+  // a video removed mid-play (leaving a page) rejects play() with AbortError; that is expected, so do not log it
+  ['t[e].play().catch((e=>{console.error(e)', 't[e].play().catch((e=>{"AbortError"!==e.name&&console.error(e)'],
   // render resolution: cap at 1.5x (was up to 2x), a large fill-rate saving on hi-dpi screens
   ['this.renderer.setPixelRatio(o.window.dpr<=2?o.window.dpr:2)', 'this.renderer.setPixelRatio(Math.min(o.window.dpr,1.5))'],
   // Highway parses URLs with a regex, so a RELATIVE url gets origin:null and redirect() falls back to a hard

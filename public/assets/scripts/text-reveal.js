@@ -44,5 +44,10 @@
     scan();
     new MutationObserver(function () { scan(); }).observe(document.body, { childList: true, subtree: true });
   }
-  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  // Wait until React has hydrated the server HTML: marking elements before then makes React report a mismatch.
+  function later() {
+    var go = function () { setTimeout(start, 250); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else go();
+  }
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 })();
