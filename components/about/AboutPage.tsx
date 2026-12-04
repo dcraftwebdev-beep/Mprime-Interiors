@@ -29,7 +29,7 @@ const CLIENTS = PROJECTS.filter((p) => p.key !== 'experiment');
 const REEL = '/dummy/video-1.mp4';
 const YEAR = '2026';
 // the film behind the hero (placeholder footage)
-const HERO_FILM = '/dummy/video-4.mp4';
+const HERO_FILM = '/assets/about/mprime-about.mp4';
 const TITLE = ['M PRIME', 'STUDIO'];
 const INTRO = 'M PRIME is an architecture, construction and interior design studio. We draw every space in 3D first, then build and furnish it ourselves, so the home, workplace or stay you approved on screen is the one you walk into.';
 const DOES = ['Architecture', 'Construction', 'Interior Design', 'Custom Furniture', '3D Visualisation', 'Turnkey Handover'];
