@@ -52,9 +52,8 @@
     'html::after{content:"";position:fixed;left:0;top:0;right:0;bottom:0;background:var(--mp-curtain,' + BG.site + ');' +
     'background-image:var(--mp-curtain-img,none);background-size:cover;background-position:center;' +
     'opacity:0;pointer-events:none;z-index:2147483000;transition:opacity .5s cubic-bezier(.76,0,.24,1)}' +
-    // full page loads within the site cross-fade (where the browser supports cross-document view transitions)
-    '@view-transition{navigation:auto}' +
-    '::view-transition-old(root),::view-transition-new(root){animation-duration:.7s;animation-timing-function:cubic-bezier(.22,1,.36,1)}' +
+    // no browser cross-fade between pages: the title curtain already covers every page change, and Chrome's fade
+    // dimmed the curtain's name and held a dark screen while the next page got ready
     'html.mp-curtain::after{opacity:1;transition:none}' +
     'html.mp-leaving::after{opacity:1;pointer-events:auto;transition:opacity .35s cubic-bezier(.76,0,.24,1)}' +
     // a quiet wordmark on the cover, so a full page load reads as a designed pause, not a black screen
@@ -466,8 +465,16 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whenReady);
     else whenReady();
   }
+  // Back or Forward restores this page from the browser's memory exactly as it was left: under the leaving title
+  // curtain. Take the whole curtain away so the page can be used again.
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) { root.classList.remove('mp-curtain', 'mp-leaving'); }
+    if (!e.persisted) return;
+    root.classList.remove('mp-curtain', 'mp-leaving', 'mp-tc-on', 'mp-quiet');
+    var tcs = document.querySelectorAll('#mp-tc');
+    for (var i = 0; i < tcs.length; i++) tcs[i].remove();
+    if (tcShown) { clearInterval(tcShown.wave); tcShown = null; }
+    leaving = false;
+    try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(TC_KEY); } catch (err) {}
   });
 
   // ---- leaving ----
