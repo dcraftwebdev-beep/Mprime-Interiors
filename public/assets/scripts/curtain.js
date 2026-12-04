@@ -548,15 +548,28 @@
 /* M Prime Concierge, the demo design assistant (concierge.js), on every page */
 (function () {
   if (document.querySelector('script[src*="concierge.js"]')) return;
-  var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=12'; s.defer = true;
-  (document.head || document.documentElement).appendChild(s);
+  // after the page has loaded and the browser is idle, so it never competes with the first screen
+  var add = function () {
+    if (document.querySelector('script[src*="concierge.js"]')) return;
+    var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=12'; s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  };
+  var later = function () { if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 2500 }); else setTimeout(add, 1200); };
+  if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 })();
 
-/* liquid hover on pictures (liquid-hover.js), on every page */
+/* liquid hover on pictures (liquid-hover.js), on every page. The home page's strip has its own hover, so there it
+   loads only when the visitor moves on to another page (a page change without a full load keeps this script) */
 (function () {
   if (document.querySelector('script[src*="liquid-hover.js"]')) return;
-  var s = document.createElement('script'); s.src = '/assets/scripts/liquid-hover.js?v=3'; s.defer = true;
-  (document.head || document.documentElement).appendChild(s);
+  var add = function () {
+    if (document.querySelector('script[src*="liquid-hover.js"]')) return;
+    var s = document.createElement('script'); s.src = '/assets/scripts/liquid-hover.js?v=3'; s.defer = true;
+    (document.head || document.documentElement).appendChild(s);
+  };
+  if (location.pathname !== '/') { add(); return; }
+  var push = history.pushState;
+  history.pushState = function () { var r = push.apply(this, arguments); if (location.pathname !== '/') add(); return r; };
 })();
 
 /* the project pages' paragraph reveal, on the text itself (text-reveal.js) */

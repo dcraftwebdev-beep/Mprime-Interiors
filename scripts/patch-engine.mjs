@@ -12,7 +12,6 @@ const PATCHES = [
   ['text:"A BRAND, DIGITAL & MOTION STUDIO"', 'text:"AN INTERIOR DESIGN STUDIO"'],
   ['text:"Creating the"', 'text:"Crafting calm"'],
   ['text:"unexpected"', 'text:"interiors"'],
-  ['text:"UNSEEN"', 'text:"M PRIME"'],
   // smooth scroll: the glide used a fixed 5% per frame, so it crawled whenever frames dropped.
   // Time-based version covers the same distance per second at any frame rate.
   [

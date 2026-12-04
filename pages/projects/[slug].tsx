@@ -5,7 +5,7 @@ import ProjectMain from '../../components/ProjectMain';
 import { PROJECTS, bySlug, projectsScript, pic } from '../../content/projects.mjs';
 import { abs } from '../../content/site.mjs';
 
-const BODY_CLASS = 'wp-singular project-template-default single single-project wp-embed-responsive wp-theme-mprime';
+const BODY_CLASS = 'mp-project-page';
 const BRAND = 'M Prime Interiors';
 
 type Props = { slug: string; bodyClass: string };

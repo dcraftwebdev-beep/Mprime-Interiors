@@ -6,7 +6,7 @@ import { STEPS, bySlug, nextOf, pic } from '../../content/process.mjs';
 import { PROCESS_OFFSET } from '../../content/all.mjs';
 import { abs } from '../../content/site.mjs';
 
-const BODY_CLASS = 'wp-singular project-template-default single single-project wp-embed-responsive wp-theme-mprime';
+const BODY_CLASS = 'mp-project-page';
 const BRAND = 'M Prime Interiors';
 
 type Props = { slug: string; bodyClass: string };

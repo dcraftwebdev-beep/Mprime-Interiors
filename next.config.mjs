@@ -33,6 +33,16 @@ const nextConfig = {
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
       },
       {
+        // fonts never change under the same name
+        source: '/assets/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        // photos and pictures: a month (a replaced photo gets a new name)
+        source: '/assets/:p(.*\.(?:webp|jpg|jpeg|png|avif))',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=604800' }],
+      },
+      {
         // the site's own scripts and styles keep their names when edited: browsers check them on each visit
         // (a quick "not modified" from the CDN) so a new deploy shows straight away. Later rules win.
         source: '/assets/:p(.*\\.(?:js|css|json|svg|wasm))',

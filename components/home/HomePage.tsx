@@ -664,9 +664,9 @@ export default function HomePage() {
 
       <main className="hm-page">
         <h2 className="hm-sr">Selected projects</h2>
-        <div className="hm-strip" role="list">
+        <div className="hm-strip">
           {ITEMS.map((p, i) => (
-            <a key={p.link} href={p.link} className="hm-card" role="listitem" aria-label={`${p.title}, ${p.category}`} draggable={false}>
+            <a key={p.link} href={p.link} className="hm-card" aria-label={`${p.title}, ${p.category}`} draggable={false}>
               <span className="hm-card-frame">
                 <span className="hm-card-media">
                   <img src={p.src} alt={p.alt} draggable={false} decoding="async" loading={i < 8 ? 'eager' : 'lazy'} />
@@ -855,7 +855,11 @@ export default function HomePage() {
         @media (max-height: 760px) and (min-width: 768px) { .hm { --strip: 55%; } }
         @media (max-width: 767px) {
           .hm { --strip: 50%; }
-          .hm-bottom { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding-top: 16px; padding-bottom: calc(var(--gut) + 36px + var(--gut) + 14px); }
+          /* the text below takes the height it needs and the strip gets the rest (never under a third of the screen),
+             so on short phones the words never run up into the photos */
+          .hm-strip { height: auto; flex: 1 1 0; min-height: 32%; max-height: var(--strip); }
+          .hm-tag { display: none; }
+          .hm-bottom { flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding-top: 16px; padding-bottom: calc(var(--gut) + 36px + var(--gut) + 14px); }
           .hm-mark { order: 2; width: 100%; }
           .hm-copy { order: 1; }
           .hm-desc { font-size: 1rem; }

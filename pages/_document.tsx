@@ -1,5 +1,13 @@
 import Document, { Html, Head, Main, NextScript, type DocumentContext, type DocumentInitialProps } from 'next/document';
+import fs from 'fs';
+import path from 'path';
 import StaticHead from '../components/StaticHead';
+
+// the page curtain and the list hooks must run before the first paint: written into the page itself rather than
+// fetched as files, so the browser does not wait on two requests before drawing anything
+const inline = (file: string) => {
+  try { return fs.readFileSync(path.join(process.cwd(), 'public/assets/scripts', file), 'utf8'); } catch { return null; }
+};
 
 type Props = DocumentInitialProps & { bodyClass: string };
 
@@ -15,11 +23,11 @@ export default class MyDocument extends Document<Props> {
       <Html lang="en-GB" className="asscroll-disabled">
         <Head>
           {/* page curtain: hides full page loads, see public/assets/scripts/curtain.js */}
-          <script src="/assets/scripts/curtain.js" />
-          <script src="/assets/scripts/site-lists.js" />
+          {(() => { const c = inline('curtain.js'); return c ? <script dangerouslySetInnerHTML={{ __html: c }} /> : <script src="/assets/scripts/curtain.js" />; })()}
+          {(() => { const c = inline('site-lists.js'); return c ? <script dangerouslySetInnerHTML={{ __html: c }} /> : <script src="/assets/scripts/site-lists.js" />; })()}
           {/* faster page changes: pages fetched or prerendered before the click (public/assets/scripts/route-speed.js) */}
           <script src="/assets/scripts/route-speed.js?v=1" defer />
-          <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page', 'mp-home-page', 'mp-tour-page'].includes(bodyClass)} />
+          <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page', 'mp-home-page', 'mp-tour-page'].includes(bodyClass)} late={bodyClass === 'mp-home-page'} />
           {/* once entered in this tab, the loader is only the rotating letter cube: no robot, text or Enter buttons, and it closes by itself when loaded */}
           <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('mp-entered'))document.documentElement.classList.add('mp-entered')}catch(e){}" }} />
           <style

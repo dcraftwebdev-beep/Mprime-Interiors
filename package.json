@@ -6,7 +6,6 @@
     "dev": "next dev -p 5050",
     "build": "node scripts/sitemap.mjs && next build",
     "start": "next start -p 5050",
-    "convert": "node scripts/convert.mjs",
     "sitemap": "node scripts/sitemap.mjs"
   },
   "dependencies": {

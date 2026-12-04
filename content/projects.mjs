@@ -1,5 +1,5 @@
 // Single source of truth for the M Prime Interiors project list.
-// Used by scripts/convert.mjs (Node) and by the Next pages (TypeScript, allowJs).
+// Used by the Next pages (TypeScript, allowJs) and the build scripts.
 // Project imagery: free Pexels photos and videos (see brand/asset-credits.md), all copy is placeholder.
 
 export const KEY_LABEL = { branding: 'Residential', digital: 'Commercial', motion: 'Hospitality', experiment: 'Styling' };
