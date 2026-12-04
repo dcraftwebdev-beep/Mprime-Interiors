@@ -14,7 +14,8 @@ type Inlined = Record<string, string | null>;
 let inlined: Promise<Inlined> | null = null;
 const INLINE = ['curtain.js', 'site-lists.js'];
 function loadInlined(): Promise<Inlined> {
-  if (inlined) return inlined;
+  // (kept once per build in production; read fresh on every request in development, so edits show without a restart)
+  if (inlined && process.env.NODE_ENV === 'production') return inlined;
   inlined = (async () => {
     const out: Inlined = {};
     for (const f of INLINE) {

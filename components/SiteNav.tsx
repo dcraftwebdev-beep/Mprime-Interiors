@@ -43,7 +43,15 @@ const BURGER_CSS =
   '@media (min-width:768px){.menu__nav .mp-menu-main{display:none!important}}';
 
 // pages that are not the engine's own: the engine's router must leave them to the browser
-const ENGINE_PAGES = ['/projects/', '/process/', '/contact/', '/world/'];
+const ENGINE_PAGES = ['/projects/', '/process/', '/contact/', '/world/', '/step-inside/'];
+
+// the 3D room's entrance (pages/entrance.tsx): a menu item on the 3D pages, shown only while on Contact, where it glides
+// the camera back out of the room to its door. (The 3D pages keep this menu across their page changes, so a class on
+// <html> follows the address.)
+const ENTRANCE = { href: '/step-inside/', label: 'Step Inside' };
+// (with it, the 3D pages' header row: the last item ran under the 60px menu box, so the row keeps clear of it)
+const ENTRANCE_CSS = '@media (min-width:640px){.js-navigation .js-nav-inner{margin-right:40px}}' +
+  '.mp-menu-entrance{display:none!important}html.mp-at-contact .menu__nav .mp-menu-entrance{display:flex!important}html.mp-at-contact .nav-item.mp-menu-entrance{display:block!important}';
 
 type Cta = { href: string };
 
@@ -282,6 +290,86 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
     };
   }, [engine]);
 
+  // the Entrance item shows only on Contact: html.mp-at-contact follows the address, including the 3D engine's own page
+  // changes (it moves with history.pushState, no reload)
+  useEffect(() => {
+    if (!engine) return;
+    // in the room (Step Inside) the footer button offers the 3D walkthrough; everywhere else the usual consultation
+    const ctaLabel = () => {
+      const label = location.pathname.indexOf(ENTRANCE.href) === 0 ? 'Book a 3D walkthrough' : 'Book a consultation';
+      document.querySelectorAll<HTMLAnchorElement>('.js-rebrand-btn[href="/contact/"]').forEach((a) => {
+        if (a.title === label) return;
+        a.title = label;
+        a.querySelectorAll('.btn__text').forEach((t) => { t.textContent = label; });
+        const svg = a.querySelector('svg');
+        if (svg) requestAnimationFrame(() => {
+          svg.setAttribute('width', String(a.offsetWidth));
+          svg.setAttribute('height', String(a.offsetHeight));
+        });
+      });
+    };
+    const set = () => {
+      document.documentElement.classList.toggle('mp-at-contact', /^\/contact\/?$/.test(location.pathname));
+      ctaLabel();
+    };
+    set();
+    const h = window.history;
+    const push = h.pushState, swap = h.replaceState;
+    h.pushState = function (...a: Parameters<History['pushState']>) { push.apply(h, a); set(); };
+    h.replaceState = function (...a: Parameters<History['replaceState']>) { swap.apply(h, a); set(); };
+    window.addEventListener('popstate', set);
+
+    // scrolling moves between the room and Contact (the same room): down in the room glides in to Contact, up on
+    // Contact glides back out. It follows the menu links, so the engine makes the same camera move as a click.
+    const inRoom = () => location.pathname.indexOf(ENTRANCE.href) === 0;
+    const atContact = () => /^\/contact\/?$/.test(location.pathname);
+    let lockUntil = 0, acc = 0, accAt = 0, touchY: number | null = null;
+    const busy = () => {
+      if (performance.now() < lockUntil) return true;
+      if (document.querySelector('.has-open-mobile-menu')) return true;
+      const loader = document.querySelector<HTMLElement>('.js-loader');
+      return !!loader && loader.offsetParent !== null && getComputedStyle(loader).visibility !== 'hidden' && getComputedStyle(loader).opacity !== '0';
+    };
+    const go = (down: boolean) => {
+      if (busy()) return;
+      const sel = down && inRoom() ? 'a[href="/contact/"]' : !down && atContact() ? `a[href="${ENTRANCE.href}"]` : '';
+      if (!sel) return;
+      // only when the page itself has nowhere left to scroll that way
+      const se = document.scrollingElement || document.documentElement;
+      if (down ? se.scrollTop + innerHeight < se.scrollHeight - 2 : se.scrollTop > 2) return;
+      const a = document.querySelector<HTMLAnchorElement>(`.js-navigation ${sel}`) || document.querySelector<HTMLAnchorElement>(sel);
+      if (!a) return;
+      lockUntil = performance.now() + 2600;
+      acc = 0;
+      a.click();
+    };
+    const onWheel = (e: WheelEvent) => {
+      const now = performance.now();
+      if (now - accAt > 250) acc = 0;
+      accAt = now;
+      acc += e.deltaY;
+      if (Math.abs(acc) > 60) go(acc > 0);
+    };
+    const onTouchStart = (e: TouchEvent) => { touchY = e.touches[0]?.clientY ?? null; };
+    const onTouchEnd = (e: TouchEvent) => {
+      const y = e.changedTouches[0]?.clientY;
+      if (touchY != null && y != null && Math.abs(touchY - y) > 60) go(touchY > y);
+      touchY = null;
+    };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
+      h.pushState = push;
+      h.replaceState = swap;
+      window.removeEventListener('popstate', set);
+      document.documentElement.classList.remove('mp-at-contact');
+    };
+  }, [engine]);
+
   const navText = (label: string) =>
     split ? <Chars text={label} cls="js-nav-item-chars" /> : label;
 
@@ -306,13 +394,13 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
         <div className="d-flex justify-end items-center w-1/1 w-auto@sm js-navigation">
           <nav className="overflow-hidden d-block js-nav-inner" data-cursor="navWrapper">
             <div className="d-none d-flex@sm align-center justify-end">
-              {HEADER.map((l) => (
+              {(engine ? [...HEADER, ENTRANCE] : HEADER).map((l) => (
                 <NavA
                   key={l.href}
                   href={hrefOf(l.href)}
                   engine={engine}
                   label={l.label}
-                  className={`nav-item js-nav-item${l.href === '/' ? ' js-nav-home' : ''}${l.href === '/contact/' ? ' js-nav-contact' : ''}`}
+                  className={`nav-item js-nav-item${l.href === '/' ? ' js-nav-home' : ''}${l.href === '/contact/' ? ' js-nav-contact' : ''}${l === ENTRANCE ? ' mp-menu-entrance' : ''}`}
                   extra={{ 'data-cursor': 'navItem', 'data-audio-enter': 'audio.ratchet' }}
                 >
                   <div className="relative">
@@ -352,7 +440,7 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
             <img className="mp-menu-art__d" src="/assets/menu/menu-4.jpg" alt="" width={360} height={450} loading="lazy" decoding="async" />
           </div>
           <div className="menu__nav d-flex items-start w-auto w-1/1@lg">
-            {SITE_MENU.map((l) => {
+            {(engine ? SITE_MENU.flatMap((l) => (l.href === '/contact/' ? [l, ENTRANCE] : [l])) : SITE_MENU).map((l) => {
               const world = l.href === '/world/';
               return (
                 <NavA
@@ -360,7 +448,7 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
                   href={l.href}
                   engine={engine}
                   label={l.label}
-                  className={`menu__nav-item relative d-flex items-start js-menu-item${MAIN.includes(l.href) ? ' mp-menu-main' : ''}${l.href === '/' ? ' js-nav-home' : ''}${l.href === '/contact/' ? ' js-nav-contact' : ''}`}
+                  className={`menu__nav-item relative d-flex items-start js-menu-item${MAIN.includes(l.href) ? ' mp-menu-main' : ''}${l.href === '/' ? ' js-nav-home' : ''}${l.href === '/contact/' ? ' js-nav-contact' : ''}${l === ENTRANCE ? ' mp-menu-entrance' : ''}`}
                   extra={{ 'data-cursor': 'hide' }}
                 >
                   <span className="menu__nav-number js-menu-number" />{' '}
@@ -417,7 +505,7 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
         </div>
       </div>
       <div className="fixed fill z-40 js-menu-wrapper" style={{ display: 'none' }} />
-      <style dangerouslySetInnerHTML={{ __html: BURGER_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: BURGER_CSS + (engine ? ENTRANCE_CSS : '') }} />
     </div>
   );
 }

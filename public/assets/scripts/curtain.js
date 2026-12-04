@@ -21,7 +21,9 @@
   // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
   function isEnginePath(path) {
     if (path === '/' || path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) return false; // home and the 360 view (the Residence) are pages of their own
-    if (path.indexOf('/contact') === 0) return false; // Contact opens with a full load: only it fetches the 3D room textures (theme.js)
+    // Contact opens with a full load (only it fetches the 3D room textures, theme.js), except from the room's own
+    // entrance (/step-inside/), which is the same room: there the camera glides in
+    if (path.indexOf('/contact') === 0) return location.pathname.indexOf('/step-inside/') === 0;
     return !/^\/(symphony-of-spaces|studio|signature|gravity|clients|design-your-space)\//.test(path);
   }
   function colorFor(path) {
@@ -106,7 +108,7 @@
   var TC_KEY = 'mp-tc';
   var EXPO_IO = 'cubic-bezier(0.87,0,0.13,1)', EXPO_OUT = 'cubic-bezier(0.16,1,0.3,1)';
   var TC_TITLES = { '/': 'Home', '/about/': 'About', '/projects/': 'Projects', '/contact/': 'Contact', '/process/': 'Process',
-    '/clients/': 'Our Clients', '/design-your-space/': 'Design Your Space', '/symphony-of-spaces/': 'Symphony of Spaces', '/world/': 'World', '/360/': '360 View' };
+    '/clients/': 'Our Clients', '/design-your-space/': 'Design Your Space', '/symphony-of-spaces/': 'Symphony of Spaces', '/world/': 'World', '/360/': '360 View', '/step-inside/': 'Step Inside' };
   var tcCss = document.createElement('style');
   tcCss.textContent =
     '#mp-tc{position:fixed;inset:0;z-index:2147483003;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}' +

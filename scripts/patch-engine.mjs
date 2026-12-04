@@ -9,9 +9,9 @@ let s = fs.readFileSync(file, 'utf8');
 
 const PATCHES = [
   // hero copy drawn in WebGL
-  ['text:"A BRAND, DIGITAL & MOTION STUDIO"', 'text:"AN INTERIOR DESIGN STUDIO"'],
-  ['text:"Creating the"', 'text:"Crafting calm"'],
-  ['text:"unexpected"', 'text:"interiors"'],
+  ['text:"A BRAND, DIGITAL & MOTION STUDIO"', 'text:"DESIGNED IN 3D FIRST"'],
+  ['text:"Creating the"', 'text:"Walk through it"'],
+  ['text:"unexpected"', 'text:"before we build it"'],
   // smooth scroll: the glide used a fixed 5% per frame, so it crawled whenever frames dropped.
   // Time-based version covers the same distance per second at any frame rate.
   [
@@ -173,7 +173,42 @@ const E2 = [
 ].join('');
 PATCHES.push(['this.cached=!1,this.on("NAVIGATE_IN"', E2 + 'this.cached=!1,this.on("NAVIGATE_IN"']);
 
-for (const [from, to] of PATCHES) {
+// Step Inside: the 3D room's entrance (the engine's home view) lives at /step-inside/ (pages/step-inside.tsx); the
+// site's home page (/) is its own Next page now (components/home/HomePage.tsx). Every route to or from the engine's
+// home, and its "is this the home view" checks, use /step-inside/ instead of /, so Contact and Step Inside glide
+// between each other in the same room.
+const HOME = '/step-inside/';
+const atHome = (x) => x
+  .split('addContextualRoute("/",').join('addContextualRoute("' + HOME + '",')
+  .split(',"/","toHome")').join(',"' + HOME + '","toHome")');
+// (applied before the other patches, so the routes they add or look for are already in their /step-inside/ form)
+s = atHome(s)
+  .split('"/"===o.Highway.location.pathname').join('"' + HOME + '"===o.Highway.location.pathname')
+  .split('pathname.match(/^\\/$/)').join('pathname.match(/^' + HOME.replace(/\//g, '\\/') + '$/)')
+  // the words the room shows: the studio's promise, that every space is walked through in 3D before it is built
+  .split('"AN INTERIOR DESIGN STUDIO"').join('"DESIGNED IN 3D FIRST"')
+  .split('"Crafting calm"').join('"Walk through it"')
+  .split('?"Interiors":"interiors"').join('?"Interiors":"before we build it"')
+  // the rooms' painted colour textures load only on the pages that show the room (other 3D pages get a light stand-in);
+  // that was Contact alone, so opening the room at its own address showed the stand-in: blue walls, a black painting
+  .split('const __mpRooms=location.pathname.indexOf("/contact")===0;').join('const __mpRooms=location.pathname.indexOf("/contact")===0||location.pathname.indexOf("' + HOME + '")===0;')
+  // the serif line: Cormorant Unicase mixes capital and small letter shapes ("Walk tHROUGH It"), so the room's line
+  // uses the plain Cormorant Garamond (Light), with a little less tightening. ("WORLD" keeps the unicase.)
+  // set like the reference's hero (layout only, our own fonts): a slanted serif line sitting tight over a large, closely
+  // spaced sans line, the two nearly touching
+  .split('"Walk through it",font:o.Gl.webglFonts["Cormorant Garamond"].url').join('"Walk through it",font:o.assetsUrl+"fonts/mprime/cormorant-garamond-light-italic.woff"')
+  .split('fontSize:.009,letterSpacing:-.04').join('fontSize:.009,letterSpacing:-.035')
+  .split('this.line1.position.y=this.line1.fontSize/2-4e-4').join('this.line1.position.y=this.line1.fontSize*.37')
+  .split('this.line2.position.y=-this.line2.fontSize/2+4e-4').join('this.line2.position.y=-this.line2.fontSize*.43')
+  // the small label over them was a blur on phones: larger there, and closer to the lines below it
+  .split('fontSize:.0014,letterSpacing:-.01').join('fontSize:innerWidth<600?.002:.0012,letterSpacing:-.01')
+  .split('this.introText.position.y=this.introText.fontSize/2+.0082').join('this.introText.position.y=this.introText.fontSize/2+(innerWidth<600?.0047:.0066)')
+  // the two big lines are longer than the old words: on phones they ran past both edges, so smaller there
+  .split('fontSize:.009,letterSpacing:-.035').join('fontSize:innerWidth<600?.0048:.0072,letterSpacing:-.035')
+  .split('fontSize:.009,letterSpacing:-.02').join('fontSize:innerWidth<600?.0048:.0072,letterSpacing:-.045');
+
+for (const [from, raw] of PATCHES) {
+  const to = atHome(raw);
   if (s.includes(to)) continue;
   if (s.includes(from)) { s = s.split(from).join(to); console.log('patched:', from.slice(0, 50)); }
   else if (!s.includes(to)) console.warn('NOT FOUND:', from.slice(0, 50));

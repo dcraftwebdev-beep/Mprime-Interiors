@@ -18,7 +18,7 @@ export default function StaticHead({ engine = true, late = false }: { engine?: b
         <>
           <link rel="preload" as="script" href="/assets/scripts/manifest.js" />
           <link rel="preload" as="script" href="/assets/scripts/vendor.js" />
-          <link rel="preload" as="script" href="/assets/scripts/theme.js?v=20261204" />
+          <link rel="preload" as="script" href="/assets/scripts/theme.js?v=20261205h" />
         </>
       ) : null}
       {/* the home page shows this serif only as one fixed-size line (INTERIORS), so it can arrive late there */}

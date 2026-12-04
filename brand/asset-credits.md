@@ -22,6 +22,10 @@ Downloaded 19 Nov 2026 into `blender/assets/polyhaven/` (2K JPG maps: colour, no
 | Work | Used for | Source |
 | --- | --- | --- |
 | Claude Monet, *Water Lilies*, 1906, Art Institute of Chicago 1933.1157 (`public/assets/art/monet-water-lilies.jpg`, 1400px) | the framed painting on the home page wall | Public domain. File from Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1933.1157_-_Art_Institute_of_Chicago.jpg (museum page https://www.artic.edu/artworks/16568) |
+| Utagawa Hiroshige, *Plum Park in Kameido*, 1857, Chester Beatty, Dublin, CBL J 2693 (`public/assets/art/hiroshige-plum-garden.jpg`, 1400px) | rotating painting in the Step Inside room | Public domain. Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Plum_garden_at_Kameido_(Kameido_umeyashiki)_(CBL_J_2693).jpg |
+| Gustav Klimt, *Rosebushes under the Trees*, c. 1905, Musée d'Orsay (`public/assets/art/klimt-rosebushes.jpg`, 1400px) | rotating painting in the Step Inside room | Public domain. Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Gustav_Klimt_-_Rosebushes_under_the_Trees_-_Google_Art_Project.jpg |
+| Berthe Morisot, *Summer's Day*, 1879, The National Gallery, London (`public/assets/art/morisot-summers-day.jpg`, 1400px) | rotating painting in the Step Inside room | Public domain. Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Berthe_Morisot_-_Jour_d%27%C3%A9t%C3%A9,_1879.jpg |
+| Claude Monet, *The Water-Lily Pond*, 1899, The National Gallery, London (`public/assets/art/monet-water-lily-pond.jpg`, 1400px) | rotating painting in the Step Inside room | Public domain. Wikimedia Commons, https://commons.wikimedia.org/wiki/File:Claude_Monet,_The_Water-Lily_Pond_(National_Gallery,_London).jpg |
 
 ## Made in house (owned by M Prime)
 

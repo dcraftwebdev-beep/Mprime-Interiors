@@ -284,6 +284,9 @@
 
     // ---- a lounge on the tiles: a curved bouclé sofa, a travertine table on a round rug, an arched brass lamp ----
     var SOFT = softBox(0.42, 9), PILLOW = softBox(0.7, 8), BLOCK = softBox(0.18, 6);
+    // the sofa itself: tailored, crisp-edged cushions in a dusty-rose velvet (a fine nap and a soft sheen, no loops)
+    var TAILOR = softBox(0.24, 10);
+    var VELVET = 0xc98f86, VELVET_DEEP = 0xb97c74, VELVET_LIGHT = 0xd6a097;
     var ROD = lathe([[0, 0], [1, 0], [1, 1], [0, 1]], 40);
     function tube(pts, r, seg) {
       var v = [], idx = [], n = pts.length;
@@ -321,8 +324,9 @@
       for (var i = 0; i < N; i++) {
         var a = from + (to - from) * (i / (N - 1)), seg = (R * (to - from)) / (N - 1) * 1.35;
         var sx = Math.sin(a), sz = -Math.cos(a), yaw = -a;
-        shell.push(SOFT[0], SOFT[1], xf(seg, 0.62, 0.2, -0.06, 0, yaw, sx * (R + 0.6), 0.52, sz * (R + 0.6)));
-        base.push(BLOCK[0], BLOCK[1], xf(seg * 0.96, 0.2, 0.9, 0, 0, yaw, sx * (R + 0.08), 0.12, sz * (R + 0.08)));
+        shell.push(TAILOR[0], TAILOR[1], xf(seg, 0.62, 0.18, -0.05, 0, yaw, sx * (R + 0.6), 0.5, sz * (R + 0.6)));
+        // a slim walnut plinth set back under the seat, so the seat sits on a dark, slightly recessed base
+        base.push(BLOCK[0], BLOCK[1], xf(seg * 0.9, 0.13, 0.7, 0, 0, yaw, sx * (R + 0.16), 0.1, sz * (R + 0.16)));
       }
       // four seat cushions and four back cushions, each its own piece with a little gap, piped along the front
       var CU = 4, gap = 0.018;
@@ -330,37 +334,38 @@
         var a0 = from + (to - from) * (c / CU) + gap, a1 = from + (to - from) * ((c + 1) / CU) - gap, am = (a0 + a1) / 2, half = (a1 - a0) / 2;
         var cs = Math.sin(am), cc = -Math.cos(am), tx = Math.cos(am), tz = Math.sin(am);
         var lenS = 2 * R * Math.sin(half) + 0.08, lenB = 2 * (R + 0.4) * Math.sin(half) + 0.06;
-        seat.push(SOFT[0], SOFT[1], xf(lenS, 0.22, 0.84, 0, 0, -am, cs * R, 0.37, cc * R));
-        back.push(SOFT[0], SOFT[1], xf(lenB, 0.5, 0.26, -0.14, 0, -am, cs * (R + 0.4), 0.69, cc * (R + 0.4)));
-        var fr = R - 0.41, px = cs * fr + tx * lenS * 0.46, pz = cc * fr + tz * lenS * 0.46;
-        pipe.push(ROD[0], ROD[1], xf(0.012, lenS * 0.92, 0.012, 0, Math.PI / 2, -am, px, 0.475, pz));
+        seat.push(TAILOR[0], TAILOR[1], xf(lenS, 0.2, 0.84, 0, 0, -am, cs * R, 0.32, cc * R));
+        back.push(TAILOR[0], TAILOR[1], xf(lenB, 0.44, 0.24, -0.16, 0, -am, cs * (R + 0.4), 0.64, cc * (R + 0.4)));
+        // a thin brass line along the foot of each seat
+        var fr = R - 0.18, px = cs * fr + tx * lenS * 0.46, pz = cc * fr + tz * lenS * 0.46;
+        pipe.push(ROD[0], ROD[1], xf(0.01, lenS * 0.92, 0.01, 0, Math.PI / 2, -am, px, 0.16, pz));
       }
-      g.add(shell.mesh(0xe9dfd3, 0.12, 1));
-      g.add(seat.mesh(0xf2ebe2, 0.15, 1));
-      g.add(back.mesh(0xefe6dc, 0.15, 1));
-      g.add(pipe.mesh(0xe0d3c3, 0.2, 0.6));
-      g.add(base.mesh(0xd9c7b4, 0.25));
+      g.add(shell.mesh(VELVET_DEEP, 0.38, 0.22));
+      g.add(seat.mesh(VELVET_LIGHT, 0.42, 0.22));
+      g.add(back.mesh(VELVET, 0.4, 0.22));
+      g.add(pipe.mesh(0xc9a25a, 0.85));
+      g.add(base.mesh(0x9a7560, 0.45));
       // round bolsters at each end, lying across the seat
       var bol = new Builder();
       [from + 0.12, to - 0.12].forEach(function (a) {
         var len = 0.56, tx2 = Math.sin(a), tz2 = -Math.cos(a), cx = Math.sin(a) * (R + 0.1), cz = -Math.cos(a) * (R + 0.1);
         bol.push(ROD[0], ROD[1], xf(0.11, len, 0.11, 0, Math.PI / 2, -(a - Math.PI / 2), cx + tx2 * len * 0.5, 0.6, cz + tz2 * len * 0.5));
       });
-      g.add(bol.mesh(0xe6d4c2, 0.15, 1));
+      g.add(bol.mesh(VELVET_DEEP, 0.4, 0.22));
       // a linen throw, folded over the back at the left end and spilling onto the seat
       var th = new Builder(), ta = from + 0.62;
       th.push(SOFT[0], SOFT[1], xf(0.62, 0.03, 0.62, 0.06, 0.05, -ta, Math.sin(ta) * (R - 0.05), 0.5, -Math.cos(ta) * (R - 0.05)));
       th.push(SOFT[0], SOFT[1], xf(0.6, 0.62, 0.03, -0.32, 0.03, -ta, Math.sin(ta) * (R + 0.33), 0.78, -Math.cos(ta) * (R + 0.33)));
       th.push(SOFT[0], SOFT[1], xf(0.58, 0.03, 0.34, -1.2, 0.02, -ta, Math.sin(ta) * (R + 0.55), 0.98, -Math.cos(ta) * (R + 0.55)));
-      g.add(th.mesh(0xc7866e, 0.1, 1));
-      // cushions in the room's blush and lilac, leaning on the back
-      [[-0.62, 0xf0b8a4], [-0.18, 0xd9c4e6], [0.3, 0xf3c9b6], [0.74, 0xcdb7e0]].forEach(function (c, k) {
+      g.add(th.mesh(0xf1e6d6, 0.1, 0.8));
+      // cushions against the rose velvet: cream linen, sage, terracotta and a soft lilac, leaning on the back
+      [[-0.62, 0xf3ebe0], [-0.18, 0xa9b896], [0.3, 0xc26f55], [0.74, 0xd9c4e6]].forEach(function (c, k) {
         var a = c[0], sx = Math.sin(a), sz = -Math.cos(a);
-        g.add(new Builder().push(PILLOW[0], PILLOW[1], xf(0.44, 0.4, 0.15, -0.32, (k % 2 ? 0.1 : -0.1), -a, sx * (R + 0.18), 0.68, sz * (R + 0.18))).mesh(c[1], 0.15, 1));
+        g.add(new Builder().push(PILLOW[0], PILLOW[1], xf(0.44, 0.4, 0.15, -0.32, (k % 2 ? 0.1 : -0.1), -a, sx * (R + 0.18), 0.64, sz * (R + 0.18))).mesh(c[1], 0.2, 0.3));
       });
-      g.add(new Builder().push(PILLOW[0], PILLOW[1], xf(0.62, 0.24, 0.13, -0.25, 0, 0.0, 0, 0.6, -(R + 0.08))).mesh(0xe8cdb8, 0.15, 1));
-      // a round bouclé pouf in front, the nearest layer to the eye
-      g.add(new Builder().push(SOFT[0], SOFT[1], at3(0.62, 0.38, 0.62, 1.0, 0.2, 0.92)).mesh(0xefe5d8, 0.12, 1));
+      g.add(new Builder().push(PILLOW[0], PILLOW[1], xf(0.62, 0.24, 0.13, -0.25, 0, 0.0, 0, 0.56, -(R + 0.08))).mesh(0xf3ebe0, 0.15, 0.6));
+      // a round velvet pouf in front, the nearest layer to the eye
+      g.add(new Builder().push(SOFT[0], SOFT[1], at3(0.62, 0.34, 0.62, 1.0, 0.18, 0.92)).mesh(VELVET, 0.4, 0.22));
       blob(g, 1.2, 1.04, 0.96, 0.3);
       // a travertine side table at the left end, with books and a small ceramic bowl
       var sa = from - 0.32, stx = Math.sin(sa) * (R + 0.2), stz = -Math.cos(sa) * (R + 0.2);
@@ -439,24 +444,45 @@
     layout();
     window.addEventListener('resize', function () { setTimeout(layout, 50); });
 
-    // ---- a painting on the wall: Monet, Water Lilies (1906), framed and lit. Click it for its story ----
-    var ART = {
-      src: '/assets/art/monet-water-lilies.jpg',
-      fallback: '/assets/world/media/world-03.jpg',
-      title: 'Water Lilies',
-      meta: 'Claude Monet, 1906. Oil on canvas.',
-      story: 'For the last thirty years of his life Monet painted the water garden he built at Giverny. In this canvas the pond has no edge and no horizon: sky, water and blossom dissolve into one calm surface of lilac, rose and green.',
-      why: [
-        ['A place for the eye to rest', 'Every room needs one quiet focal point. A single painting gives the space a centre and slows the pace of everything around it.'],
-        ['A colour story', 'We carry the palette of a piece into the room. Here Monet\'s lilacs and soft greens return in the cushions, the blossom and the stone.'],
-        ['Your story', 'Art and photographs are how a home remembers. We help you choose, frame and light the pieces that mean something to you.'],
-      ],
-      credit: 'Public domain. The original hangs at the Art Institute of Chicago.',
-    };
+    // ---- paintings on the wall: a small rotating collection, framed and lit. Click one for its story ----
+    // (all public domain; sources in brand/asset-credits.md)
+    var ARTS = [
+      {
+        src: '/assets/art/monet-water-lilies.jpg', artist: 'Claude Monet', title: 'Water Lilies', year: '1906', medium: 'Oil on canvas',
+        story: 'For the last thirty years of his life Monet painted the water garden he built at Giverny. Here the pond has no edge and no horizon: sky, water and blossom dissolve into one calm surface of lilac, rose and green.',
+        room: 'Its lilacs and soft greens return in the cushions, the blossom and the stone.',
+        credit: 'Art Institute of Chicago',
+      },
+      {
+        src: '/assets/art/hiroshige-plum-garden.jpg', artist: 'Utagawa Hiroshige', title: 'Plum Park in Kameido', year: '1857', medium: 'Woodblock print',
+        story: 'From One Hundred Famous Views of Edo. A single old plum branch fills the front of the picture, and through it a garden in blossom under a rose sky. Van Gogh loved it enough to copy it in oil.',
+        room: 'The rose sky and the white blossom are the room\'s own colours, and the branch echoes the tall vase by the stairs.',
+        credit: 'Chester Beatty, Dublin',
+      },
+      {
+        src: '/assets/art/klimt-rosebushes.jpg', artist: 'Gustav Klimt', title: 'Rosebushes under the Trees', year: 'c. 1905', medium: 'Oil on canvas',
+        story: 'Painted on summer holidays by the Attersee. A wall of leaves fills the square canvas edge to edge, laid on in small touches like a mosaic, with roses scattered at its foot.',
+        room: 'A quiet field of green against the blush walls: the sage cushion and the plants in the room pick it up.',
+        credit: 'Musée d\'Orsay, Paris',
+      },
+      {
+        src: '/assets/art/morisot-summers-day.jpg', artist: 'Berthe Morisot', title: 'Summer\'s Day', year: '1879', medium: 'Oil on canvas',
+        story: 'Two women in a boat on the lake in the Bois de Boulogne, painted in quick, feathered strokes. Morisot catches the light on water and muslin rather than every detail.',
+        room: 'Its pale blues and creams sit with the linen throw and the light from the tall window.',
+        credit: 'The National Gallery, London',
+      },
+      {
+        src: '/assets/art/monet-water-lily-pond.jpg', artist: 'Claude Monet', title: 'The Water-Lily Pond', year: '1899', medium: 'Oil on canvas',
+        story: 'The Japanese footbridge Monet built over his pond at Giverny, which he painted again and again. Willows and lilies in deep greens, touched with rose where the flowers open.',
+        room: 'The bridge\'s arc answers the arches on the left of the room.',
+        credit: 'The National Gallery, London',
+      },
+    ];
+    var ART = { at: 0, tex: [], ratio: [], shown: [] };
     var WALL_Z = -0.1372;
     var artSpot = { wide: [-0.042, 0.0575, 1], narrow: [-0.0935, 0.0585, 0.85] };
     var art = new Group();
-    var artU = { uTex: { value: null }, uHover: { value: 0 }, uAspect: { value: 1 } };
+    var artU = { uTex: { value: null }, uTex2: { value: null }, uMix: { value: 0 }, uHover: { value: 0 }, uAspect: { value: 1 }, uAspect2: { value: 1 } };
     (function painting() {
       var W_ = 1.25, H_ = 1.2, FR = 0.085, MAT = 0.09; // metres: canvas, frame and mount
       // the canvas: the picture, a little canvas weave, lit warmly from the lamp above
@@ -464,12 +490,19 @@
         uniforms: artU,
         vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: [
-          'uniform sampler2D uTex; uniform float uHover; uniform float uAspect; varying vec2 vUv;',
-          'void main(){',
-          // cover the canvas whatever the picture's shape
+          'uniform sampler2D uTex; uniform sampler2D uTex2; uniform float uMix; uniform float uHover; uniform float uAspect; uniform float uAspect2; varying vec2 vUv;',
+          // the whole picture, never cropped: a tall or wide one gets a deeper cream mat round it, as a framer mounts it
+          'vec3 pic(sampler2D t, float asp){',
           '  vec2 uv = vUv - 0.5; float ca = ' + (W_ / H_).toFixed(4) + ';',
-          '  if (uAspect > ca) uv.x *= ca / uAspect; else uv.y *= uAspect / ca;',
-          '  vec3 c = texture2D(uTex, uv + 0.5).rgb;',
+          '  if (asp > ca) uv.y *= asp / ca; else uv.x *= ca / asp;',
+          '  vec2 m = (abs(uv) - 0.5) * vec2(' + W_.toFixed(3) + ', ' + H_.toFixed(3) + ');',
+          '  float edge = max(m.x, m.y);',
+          '  if (edge > 0.0) return vec3(0.957, 0.925, 0.886) * (1.0 - 0.08 * exp(-edge * 160.0));', // the mat, a faint shade at the cut
+          '  return texture2D(t, uv + 0.5).rgb;',
+          '}',
+          'void main(){',
+          '  vec3 c = pic(uTex, uAspect);',
+          '  if (uMix > 0.0) c = mix(c, pic(uTex2, uAspect2), uMix);',
           '  float weave = (sin(vUv.x * 900.0) * sin(vUv.y * 900.0)) * 0.012;',
           '  float light = mix(0.86, 1.08, smoothstep(0.0, 1.0, vUv.y)) * (1.0 - 0.18 * pow(abs(vUv.x - 0.5) * 2.0, 2.0));',
           '  c = c * light + weave + uHover * 0.05;',
@@ -554,21 +587,48 @@
       art.add(wash);
       H.container.add(art);
 
-      // the picture: Monet if it is here, otherwise a stand-in
-      var L = S.AssetLoader;
-      var load = function (url, ok, bad) { var img = new Image(); img.onload = function () { ok(img); }; img.onerror = bad; img.src = url; };
-      var use = function (img) {
+      // only where the room is seen (Contact and the room's own page, /step-inside/): elsewhere no picture is fetched
+      if (location.pathname.indexOf('/contact') === 0 || location.pathname.indexOf('/step-inside/') === 0) {
+        artLoad(0, function () { artU.uTex.value = ART.tex[0]; artU.uAspect.value = ART.ratio[0]; artRotate(); });
+      }
+    })();
+
+    // each painting is fetched once, when it is next to be shown
+    function artLoad(i, done) {
+      if (ART.tex[i]) return void done();
+      var img = new Image();
+      img.onload = function () {
         var tex = new (H.textRT.texture.constructor)(img);
         tex.needsUpdate = true;
         if ('colorSpace' in tex) tex.colorSpace = '';
-        artU.uTex.value = tex;
-        artU.uAspect.value = img.naturalWidth / img.naturalHeight;
-        ART.shown = img.src;
+        ART.tex[i] = tex;
+        ART.ratio[i] = img.naturalWidth / img.naturalHeight;
+        done();
       };
-      void L;
-      // only where the home room is seen (Contact; the engine home at /): elsewhere the 645 KB picture is not fetched
-      if (location.pathname.indexOf('/contact') === 0 || location.pathname === '/') load(ART.src, use, function () { load(ART.fallback, use, function () {}); });
-    })();
+      img.src = ARTS[i].src;
+    }
+    // change the wall to painting i with a slow crossfade
+    var artFading = false;
+    function artShow(i, now) {
+      if (i === ART.at) return;
+      if (artFading) return void setTimeout(function () { artShow(i, now); }, 400);
+      artLoad(i, function () {
+        ART.at = i;
+        if (now) { artU.uTex.value = ART.tex[i]; artU.uAspect.value = ART.ratio[i]; artU.uMix.value = 0; return; }
+        artFading = true;
+        artU.uTex2.value = ART.tex[i]; artU.uAspect2.value = ART.ratio[i];
+        var end = function () { artU.uTex.value = ART.tex[i]; artU.uAspect.value = ART.ratio[i]; artU.uMix.value = 0; artFading = false; };
+        if (window.gsap) window.gsap.fromTo(artU.uMix, { value: 0 }, { value: 1, duration: 1.8, ease: 'power2.inOut', onComplete: end });
+        else end();
+      });
+    }
+    // every few seconds the next painting, only while the room is on screen and no one is looking closely
+    function artRotate() {
+      setInterval(function () {
+        if (ART.pinned || location.pathname.indexOf('/step-inside/') !== 0 || document.hidden || overArt || (panel && panel.classList.contains('on'))) return;
+        artShow((ART.at + 1) % ARTS.length);
+      }, 9000);
+    }
     function placeArt() {
       var narrow = (H.camera.aspect || window.innerWidth / window.innerHeight) < 0.9;
       var s = artSpot[narrow ? 'narrow' : 'wide'];
@@ -578,105 +638,174 @@
     placeArt();
     window.addEventListener('resize', function () { setTimeout(placeArt, 60); });
 
-    // ---- clicking the painting: its story, and why we hang art in every room ----
-    var panel = null;
+    // ---- clicking the painting: a popup over the room to choose the painting for the wall. A large preview with its
+    // story, the collection below as thumbnails, and Hang it on the wall to put the chosen one up behind the popup ----
+    var panel = null, panelAt = 0;
+    var ARW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M.4 2.6l13.8 13.8H1.5v3.2h18.1V1.5h-3.2v12.7L2.6.4.4 2.6z"></path></svg>';
+    var thumbOf = function (a) { return a.src.replace('/assets/art/', '/assets/art/thumbs/'); };
+    function fillArt(i, first) {
+      var a = ARTS[i], w = a.title.split(' ');
+      var set = function () {
+        var img = panel.querySelector('.mp-art__img');
+        img.src = a.src; img.alt = a.title + ', ' + a.artist;
+        panel.querySelector('.mp-art__title').innerHTML = '<em>' + w[0] + '</em>' + (w.length > 1 ? ' ' + w.slice(1).join(' ') : '');
+        panel.querySelector('.mp-art__meta').innerHTML = a.artist + '<i>/</i>' + a.year + '<i>/</i>' + a.medium;
+        panel.querySelector('.mp-art__story').textContent = a.story;
+        panel.querySelector('.mp-art__room span').textContent = a.room;
+        panel.querySelector('.mp-art__credit').textContent = 'Public domain. ' + a.credit + '.';
+        panel.classList.remove('is-swap');
+      };
+      panelAt = i;
+      panel.querySelectorAll('.mp-art__pick').forEach(function (b, k) { b.classList.toggle('is-on', k === i); b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+      var hang = panel.querySelector('.mp-art__hang');
+      var hung = i === ART.at;
+      hang.classList.toggle('is-hung', hung);
+      hang.querySelector('.mp-art__hang-t').textContent = hung ? 'On your wall now' : 'Hang it on the wall';
+      if (first) return set();
+      panel.classList.add('is-swap');
+      setTimeout(set, 260);
+    }
     function openArt() {
       if (!panel) {
         var st = document.createElement('style');
-        // a full page in the room's cream: the painting on its own wall on one side, its story set like a museum
-        // label on the other. The page rises from the foot of the screen; the lines follow one after another.
         st.textContent =
-          '.mp-art{position:fixed;inset:0;z-index:2147470000;pointer-events:none;visibility:hidden;transition:visibility 0s 1.1s}' +
+          '.mp-art{position:fixed;inset:0;z-index:2147470000;display:flex;align-items:center;justify-content:center;padding:clamp(.8rem,3vw,2.5rem);pointer-events:none;visibility:hidden;transition:visibility 0s .7s;color:#212121;font-family:"Hanken Grotesk",Helvetica,Arial,sans-serif}' +
           '.mp-art.on{pointer-events:auto;visibility:visible;transition:none}' +
-          '.mp-art__sheet{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:#efe7dc;color:#2a211b;font-family:"Hanken Grotesk",Helvetica,Arial,sans-serif;' +
-          'clip-path:inset(100% 0 0 0);transition:clip-path 1.1s cubic-bezier(.77,0,.18,1)}' +
-          '.mp-art.on .mp-art__sheet{clip-path:inset(0 0 0 0)}.mp-art__sheet:focus{outline:none}' +
-          '.mp-art__grid{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}' +
-          '.mp-art__wall{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4rem;padding:6rem 4vw;background:#e6dbcc;overflow:hidden}' +
-          '.mp-art__mount{padding:clamp(.7rem,1.2vw,1.1rem);background:#f6f0e7;border:1px solid rgba(154,106,62,.55);overflow:hidden}' +
-          '.mp-art__img{display:block;max-width:min(38vw,640px);max-height:70vh;width:auto;height:auto;transform:scale(1.08);transition:transform 1.8s cubic-bezier(.16,1,.3,1)}' +
-          '.mp-art.on .mp-art__img{transform:none}' +
-          '.mp-art__cap{margin:0;font-size:.62rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:#7a5a3c}' +
-          '.mp-art__text{display:flex;flex-direction:column;justify-content:center;padding:7rem clamp(1.6rem,5vw,6rem) 4rem;max-width:44rem}' +
-          '.mp-art__kick{margin:0 0 1.6rem;display:flex;align-items:center;gap:.9rem;font-size:.62rem;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#9a6a3e}' +
-          '.mp-art__kick::before{content:"";width:2.2rem;height:1px;background:currentColor}' +
-          '.mp-art h2{margin:0;font:300 clamp(3.2rem,6.4vw,6.4rem)/.9 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em}' +
-          '.mp-art h2 em{font-style:italic;color:#9a6a3e}' +
-          '.mp-art__meta{margin:1.2rem 0 2.2rem;font-size:.78rem;letter-spacing:.08em;color:#6b5a4b}' +
-          '.mp-art__story{margin:0;max-width:31rem;font:400 clamp(1.15rem,1.4vw,1.35rem)/1.55 "Cormorant Garamond",Georgia,serif}' +
-          '.mp-art__story::first-letter{float:left;margin:.08em .12em 0 0;font-size:3.6em;line-height:.8;color:#9a6a3e}' +
-          '.mp-art__label{margin:3.2rem 0 .6rem;font-size:.62rem;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:#9a6a3e}' +
-          '.mp-art ol{list-style:none;margin:0;padding:0}' +
-          '.mp-art li{display:grid;grid-template-columns:2.4rem 1fr;gap:0 .6rem;padding:1.1rem 0;border-top:1px solid rgba(42,33,27,.14)}' +
-          '.mp-art li:last-child{border-bottom:1px solid rgba(42,33,27,.14)}' +
-          '.mp-art li i{grid-row:span 2;font:italic 300 1.5rem/1 "Cormorant Garamond",Georgia,serif;color:#9a6a3e}' +
-          '.mp-art li b{font:400 1.35rem/1.15 "Cormorant Garamond",Georgia,serif}' +
-          '.mp-art li span{margin-top:.35rem;font-size:.86rem;line-height:1.65;color:#5a4a3d}' +
-          '.mp-art__foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.2rem 2rem;margin-top:2.6rem}' +
-          '.mp-art__credit{margin:0;max-width:16rem;font-size:.7rem;line-height:1.55;color:#8a7a69}' +
-          '.mp-art__cta{position:relative;color:#2a211b;text-decoration:none;font:400 1.45rem/1 "Cormorant Garamond",Georgia,serif;padding-bottom:.45rem}' +
-          '.mp-art__cta::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#9a6a3e;transform-origin:left;transition:transform .6s cubic-bezier(.16,1,.3,1)}' +
-          '.mp-art__cta:hover::after{transform:scaleX(.35)}.mp-art__cta:hover{color:#9a6a3e}' +
-          '.mp-art__close{position:absolute;top:1.8rem;right:clamp(1.4rem,3vw,2.6rem);z-index:2;display:flex;align-items:center;gap:.8rem;appearance:none;border:0;background:none;padding:.4rem 0;cursor:pointer;' +
-          'font:600 .62rem/1 "Hanken Grotesk",Helvetica,Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#2a211b}' +
-          '.mp-art__close::before{content:"";width:1.8rem;height:1px;background:currentColor;transition:width .5s cubic-bezier(.16,1,.3,1)}' +
-          '.mp-art__close:hover{color:#9a6a3e}.mp-art__close:hover::before{width:2.8rem}' +
-          '.mp-art__close:focus{outline:none}.mp-art__close:focus-visible{outline:1px solid #9a6a3e;outline-offset:.5rem}' +
-          '.mp-art [data-r]{opacity:0;transform:translateY(1.2rem);transition:opacity .5s ease,transform .5s ease}' +
-          '.mp-art.on [data-r]{opacity:1;transform:none;transition:opacity 1s ease calc(.5s + var(--d,0s)),transform 1.2s cubic-bezier(.16,1,.3,1) calc(.5s + var(--d,0s))}' +
+          // behind the popup: the room, softly blurred under its own blush
+          '.mp-art__veil{position:absolute;inset:0;background:rgba(214,186,178,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .7s cubic-bezier(.16,1,.3,1)}' +
+          '.mp-art.on .mp-art__veil{opacity:1}' +
+          // the popup: the room's cream, a hairline edge, no shadow
+          '.mp-art__box{position:relative;width:min(1040px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:#f4ece2;border:1px solid rgba(33,33,33,.14);border-radius:4px;opacity:0;transform:translateY(1.6rem) scale(.98);transition:opacity .5s ease,transform .8s cubic-bezier(.16,1,.3,1)}' +
+          '.mp-art__box::-webkit-scrollbar{display:none}.mp-art__box:focus{outline:none}' +
+          '.mp-art.on .mp-art__box{opacity:1;transform:none;transition-delay:.08s}' +
+          '.mp-art__head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;padding:clamp(1.4rem,2.6vw,2.2rem) clamp(1.4rem,3vw,2.6rem) clamp(1.1rem,2vw,1.5rem);border-bottom:1px solid rgba(33,33,33,.12)}' +
+          '.mp-art__kick{margin:0 0 .55rem;font-size:11.52px;font-weight:500;line-height:1.5;letter-spacing:.12em;text-transform:uppercase;opacity:.7}' +
+          '.mp-art__h{margin:0;font:400 clamp(1.7rem,2.6vw,2.4rem)/1.05 "Hanken Grotesk",Helvetica,Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase}' +
+          '.mp-art__h em,.mp-art__title em{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic}' +
+          '.mp-art__lede{margin:0;max-width:21rem;font-size:14.4px;line-height:1.4;opacity:.75}' +
+          '.mp-art__body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(1.4rem,3vw,2.8rem);padding:clamp(1.4rem,2.6vw,2.2rem) clamp(1.4rem,3vw,2.6rem)}' +
+          // the preview, framed as on the wall: walnut, a brass line, a cream mat
+          '.mp-art__fig{margin:0;display:flex;align-items:center;justify-content:center;padding:clamp(1rem,2vw,1.6rem);background:#e9ddd0}' +
+          '.mp-art__frame{padding:clamp(.4rem,.7vw,.6rem);background:linear-gradient(135deg,#7a5139,#5c3c29 60%,#6f4a33)}' +
+          '.mp-art__mat{padding:clamp(.7rem,1.5vw,1.2rem);background:#f7f1e8;border:1px solid #c9a25a}' +
+          '.mp-art__img{display:block;max-width:100%;max-height:min(44vh,400px);width:auto;height:auto;transition:opacity .26s ease}' +
+          '.mp-art__info{display:flex;flex-direction:column;transition:opacity .26s ease}' +
+          '.mp-art.is-swap .mp-art__img,.mp-art.is-swap .mp-art__info{opacity:0}' +
+          '.mp-art__title{margin:0;font:400 clamp(1.7rem,2.4vw,2.3rem)/1 "Hanken Grotesk",Helvetica,Arial,sans-serif;letter-spacing:-.02em;text-transform:uppercase}' +
+          '.mp-art__meta{margin:.8rem 0 1.1rem;font-size:14.4px;font-weight:500;line-height:1.1;letter-spacing:-.05em;text-transform:uppercase}' +
+          '.mp-art__meta i{font-style:normal;margin:0 .45rem;opacity:.4}' +
+          '.mp-art__story{margin:0;font-size:17.28px;line-height:1.3}' +
+          '.mp-art__room{margin:1.2rem 0 0;padding-top:1rem;border-top:1px solid rgba(33,33,33,.14);font-size:14.4px;line-height:1.4}' +
+          '.mp-art__room b{display:block;margin-bottom:.35rem;font-size:11.52px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;opacity:.7}' +
+          '.mp-art__credit{margin:auto 0 0;padding-top:.9rem;font-size:11.52px;line-height:1.5;opacity:.55}' +
+          // the collection: square thumbnails, the chosen one ringed in ink
+          '.mp-art__pick-label{margin:1.4rem 0 .6rem;font-size:11.52px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;opacity:.7}' +
+          '.mp-art__picks{display:grid;grid-template-columns:repeat(' + ARTS.length + ',minmax(0,1fr));gap:.6rem}' +
+          '.mp-art__pick{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:inherit}' +
+          '.mp-art__pick img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;outline:1px solid transparent;outline-offset:3px;transition:outline-color .35s,opacity .35s,transform .6s cubic-bezier(.16,1,.3,1)}' +
+          '.mp-art__pick:hover img{transform:scale(.97)}' +
+          '.mp-art__pick:not(.is-on) img{opacity:.72}' +
+          '.mp-art__pick.is-on img{outline-color:#212121}' +
+          '.mp-art__pick span{display:none;margin-top:.55rem;font-size:11.52px;font-weight:500;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}' +
+          '.mp-art__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.9rem 1.2rem;padding:clamp(1.1rem,2vw,1.4rem) clamp(1.4rem,3vw,2.6rem);border-top:1px solid rgba(33,33,33,.12)}' +
+          '.mp-art__note{margin:0;font-size:14.4px;line-height:1.4;opacity:.75}' +
+          '.mp-art__btns{display:flex;flex-wrap:wrap;gap:.6rem}' +
+          // the site's pill buttons with the corner arrow
+          '.mp-art__btn{display:inline-flex;align-items:center;gap:.55rem;padding:9.5px 21.6px;border:1px solid #212121;border-radius:21.6px;background:transparent;color:#212121;text-decoration:none;cursor:pointer;font:400 14.4px/1.5 "Hanken Grotesk",Helvetica,Arial,sans-serif;white-space:nowrap;transition:background-color .45s cubic-bezier(.16,1,.3,1),color .45s}' +
+          '.mp-art__btn svg{width:9px;height:9px;fill:currentColor}' +
+          '.mp-art__btn:hover,.mp-art__hang{background:#212121;color:#f4ece2}' +
+          '.mp-art__hang:hover{background:transparent;color:#212121}' +
+          '.mp-art__hang.is-hung{background:transparent;color:#212121;cursor:default;opacity:.6}' +
+          '.mp-art__x{position:absolute;top:clamp(.9rem,1.6vw,1.3rem);right:clamp(.9rem,1.6vw,1.3rem);width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(33,33,33,.25);border-radius:50%;background:transparent;cursor:pointer;color:#212121;transition:background-color .4s,color .4s}' +
+          '.mp-art__x:hover{background:#212121;color:#f4ece2}' +
+          '.mp-art__x::before,.mp-art__x::after{content:"";position:absolute;width:14px;height:1px;background:currentColor;transform:rotate(45deg)}.mp-art__x::after{transform:rotate(-45deg)}' +
+          '.mp-art button:focus{outline:none}.mp-art button:focus-visible,.mp-art a:focus-visible{outline:1px solid #212121;outline-offset:3px}' +
+          '.mp-art__head{padding-right:clamp(4.4rem,7vw,5.4rem)}' +
           '@media (max-width:820px){' +
-          '.mp-art__grid{grid-template-columns:1fr}' +
-          '.mp-art__wall{padding:5rem 1.4rem 2.2rem}' +
-          '.mp-art__img{max-width:82vw;max-height:48vh}' +
-          '.mp-art__text{padding:2.4rem 1.4rem 3.4rem}' +
-          '.mp-art__close{position:fixed;top:1rem;right:1rem;padding:.7rem .8rem;background:#efe7dc}}' +
-          '@media (prefers-reduced-motion:reduce){.mp-art__sheet,.mp-art__img,.mp-art [data-r]{transition:none!important}}' +
+          '.mp-art__head{flex-direction:column;align-items:flex-start;gap:.7rem}' +
+          '.mp-art__body{grid-template-columns:1fr}' +
+          '.mp-art__img{max-height:30vh}' +
+          // phones: the collection right under the preview, before the story
+          '.mp-art__pick-label{order:-2;margin-top:0}.mp-art__picks{order:-1;margin-bottom:1.4rem}' +
+          '.mp-art__picks{grid-template-columns:repeat(' + ARTS.length + ',minmax(0,1fr))}' +
+          '.mp-art__picks::-webkit-scrollbar{display:none}' +
+          '.mp-art__foot{flex-direction:column;align-items:flex-start}}' +
+          '@media (prefers-reduced-motion:reduce){.mp-art *,.mp-art__veil{transition:none!important}}' +
           // the hover hint: a line and a word beside the cursor, no badge
-          '.mp-art-tag{position:fixed;left:0;top:0;z-index:2147469000;pointer-events:none;display:flex;align-items:center;gap:.7rem;font:600 .6rem/1 "Hanken Grotesk",Helvetica,Arial,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#2a211b;opacity:0;transition:opacity .25s ease}' +
-          '.mp-art-tag::before{content:"";width:1.6rem;height:1px;background:#9a6a3e}';
+          '.mp-art-tag{position:fixed;left:0;top:0;z-index:2147469000;pointer-events:none;display:flex;align-items:center;gap:.7rem;font:500 11.52px/1 "Hanken Grotesk",Helvetica,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#212121;opacity:0;transition:opacity .25s ease}' +
+          '.mp-art-tag::before{content:"";width:1.6rem;height:1px;background:#212121}';
         document.head.appendChild(st);
         panel = document.createElement('div');
         panel.className = 'mp-art';
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-modal', 'true');
-        panel.setAttribute('aria-label', ART.title + ' by Claude Monet');
-        var words = ART.title.split(' ');
-        var d = function (s) { return ' data-r style="--d:' + s + 's"'; };
+        panel.setAttribute('aria-label', 'Choose the painting for your room');
         panel.innerHTML =
-          '<div class="mp-art__sheet" tabindex="-1">' +
-          '<button type="button" class="mp-art__close">Close</button>' +
-          '<div class="mp-art__grid">' +
-          '<div class="mp-art__wall">' +
-          '<div class="mp-art__mount"><img class="mp-art__img" alt="' + ART.title + ', Claude Monet" src="' + (ART.shown || ART.src) + '"></div>' +
-          '<p class="mp-art__cap"' + d(0.5) + '>' + ART.meta.split('.')[0] + '</p>' +
+          '<div class="mp-art__veil"></div>' +
+          '<div class="mp-art__box" tabindex="-1">' +
+          '<button type="button" class="mp-art__x" aria-label="Close"></button>' +
+          '<div class="mp-art__head">' +
+          '<div><p class="mp-art__kick">The art wall</p><h2 class="mp-art__h"><em>Choose</em> the painting for your room</h2></div>' +
+          '<p class="mp-art__lede">Pick a piece from the collection and we hang it on the wall behind you. In your home, we help you choose, frame and light it.</p>' +
           '</div>' +
-          '<div class="mp-art__text">' +
-          '<p class="mp-art__kick"' + d(0.1) + '>The painting in this room</p>' +
-          '<h2' + d(0.18) + '>' + words[0] + (words.length > 1 ? ' <em>' + words.slice(1).join(' ') + '</em>' : '') + '</h2>' +
-          '<p class="mp-art__meta"' + d(0.26) + '>' + ART.meta + '</p>' +
-          '<p class="mp-art__story"' + d(0.34) + '>' + ART.story + '</p>' +
-          '<p class="mp-art__label"' + d(0.44) + '>Why art is part of our interiors</p>' +
-          '<ol>' + ART.why.map(function (w, i) { return '<li' + d(0.5 + i * 0.08) + '><i>' + ['i.', 'ii.', 'iii.'][i] + '</i><b>' + w[0] + '</b><span>' + w[1] + '</span></li>'; }).join('') + '</ol>' +
-          '<div class="mp-art__foot"' + d(0.78) + '>' +
-          '<p class="mp-art__credit">' + ART.credit + '</p>' +
-          '<a class="mp-art__cta" href="/contact/">Curate art for your home</a>' +
+          '<div class="mp-art__body">' +
+          '<figure class="mp-art__fig"><div class="mp-art__frame"><div class="mp-art__mat"><img class="mp-art__img" alt=""></div></div></figure>' +
+          '<div class="mp-art__info">' +
+          '<h3 class="mp-art__title"></h3>' +
+          '<p class="mp-art__meta"></p>' +
+          '<p class="mp-art__story"></p>' +
+          '<p class="mp-art__room"><b>In this room</b><span></span></p>' +
+          '<p class="mp-art__pick-label">The collection</p>' +
+          '<div class="mp-art__picks" role="group" aria-label="The collection">' +
+          ARTS.map(function (a, k) { return '<button type="button" class="mp-art__pick" data-i="' + k + '" aria-pressed="false"><img src="' + thumbOf(a) + '" alt="" loading="lazy"><span>' + a.title + '</span></button>'; }).join('') +
           '</div>' +
-          '</div></div></div>';
+          '<p class="mp-art__credit"></p>' +
+          '</div></div>' +
+          '<div class="mp-art__foot">' +
+          '<p class="mp-art__note">Prefer your own art or family photographs? We plan the wall around them.</p>' +
+          '<div class="mp-art__btns">' +
+          '<button type="button" class="mp-art__btn mp-art__hang"><span class="mp-art__hang-t">Hang it on the wall</span>' + ARW + '</button>' +
+          '<a class="mp-art__btn mp-art__cta" href="/contact/">Curate art for your home' + ARW + '</a>' +
+          '</div></div>' +
+          '</div>';
         document.body.appendChild(panel);
-        panel.querySelector('.mp-art__close').addEventListener('click', closeArt);
-        window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeArt(); });
+        panel.querySelector('.mp-art__x').addEventListener('click', closeArt);
+        panel.querySelector('.mp-art__veil').addEventListener('click', closeArt);
+        panel.querySelectorAll('.mp-art__pick').forEach(function (b) { b.addEventListener('click', function () { var i = Number(b.getAttribute('data-i')); if (i !== panelAt) fillArt(i); }); });
+        // hang the chosen painting: the wall changes behind the popup, which then closes; the wall keeps it (no more turning)
+        panel.querySelector('.mp-art__hang').addEventListener('click', function () {
+          if (panelAt === ART.at) return;
+          ART.pinned = true;
+          artShow(panelAt);
+          fillArt(panelAt, true);
+          panel.querySelector('.mp-art__hang-t').textContent = 'On your wall now';
+          panel.querySelector('.mp-art__hang').classList.add('is-hung');
+          setTimeout(closeArt, 900);
+        });
+        // the room's own scroll and drag stay put while the popup is open
+        ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'pointermove'].forEach(function (t) { panel.addEventListener(t, function (e) { e.stopPropagation(); }, { passive: true }); });
+        window.addEventListener('keydown', function (e) {
+          if (!panel.classList.contains('on')) return;
+          if (e.key === 'Escape') closeArt();
+          else if (e.key === 'ArrowRight') fillArt((panelAt + 1) % ARTS.length);
+          else if (e.key === 'ArrowLeft') fillArt((panelAt - 1 + ARTS.length) % ARTS.length);
+        });
+        // the CTA leaves the popup first, so the room can glide to Contact behind it
+        panel.querySelector('.mp-art__cta').addEventListener('click', function (e) { var nav = document.querySelector('.js-navigation a[href="/contact/"]'); closeArt(); if (nav) { e.preventDefault(); setTimeout(function () { nav.click(); }, 250); } });
       }
-      var img = panel.querySelector('.mp-art__img');
-      if (ART.shown && img.src.indexOf(ART.shown) < 0) img.src = ART.shown;
+      fillArt(ART.at, true);
       panel.classList.add('on');
-      setTimeout(function () { var c = panel.querySelector('.mp-art__sheet'); c && c.focus({ preventScroll: true }); }, 300);
+      setTimeout(function () { var c = panel.querySelector('.mp-art__box'); c && c.focus({ preventScroll: true }); }, 300);
     }
-    function closeArt() { if (panel) panel.classList.remove('on'); }
+    function closeArt() {
+      if (!panel || !panel.classList.contains('on')) return;
+      panel.classList.remove('on');
+    }
 
     // hover and click on the painting
     var rcA = null, ndcA = null, overArt = false, tag = null, downAt = null;
     function hitArt(e) {
-      if (location.pathname !== '/' || document.documentElement.classList.contains('mp-welcome') || (panel && panel.classList.contains('on'))) return false;
+      if (location.pathname.indexOf('/step-inside/') !== 0 || document.documentElement.classList.contains('mp-welcome') || (panel && panel.classList.contains('on'))) return false;
       var RC = S.Gl.fluidSim && S.Gl.fluidSim.raycaster && S.Gl.fluidSim.raycaster.constructor;
       if (!RC) return false;
       rcA = rcA || new RC();
@@ -808,7 +937,7 @@
     }
     function buttonShown() {
       var el = button();
-      if (!el || location.pathname !== '/' || document.documentElement.classList.contains('mp-welcome')) return null;
+      if (!el || location.pathname.indexOf('/step-inside/') !== 0 || document.documentElement.classList.contains('mp-welcome')) return null;
       var r = el.getBoundingClientRect();
       if (r.width < 20 || r.bottom < 0 || r.top > window.innerHeight) return null;
       var host = document.querySelector('.js-view-projects-btn');
@@ -1018,7 +1147,7 @@
   }
 
   function shown() {
-    return location.pathname === '/' && !document.documentElement.classList.contains('mp-welcome') && !document.hidden;
+    return location.pathname.indexOf('/step-inside/') === 0 && !document.documentElement.classList.contains('mp-welcome') && !document.hidden;
   }
 
   function draw() {

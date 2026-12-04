@@ -13,7 +13,7 @@
   var A = '/assets/';
   var files = [
     '/projects/',
-    A + 'scripts/vendor.js', A + 'scripts/theme.js?v=20261204', A + 'scripts/manifest.js', A + 'scripts/home-decor.js?v=2',
+    A + 'scripts/vendor.js', A + 'scripts/theme.js?v=20261205h', A + 'scripts/manifest.js', A + 'scripts/home-decor.js?v=2',
     A + 'scripts/concierge.js?v=12', A + 'scripts/liquid-hover.js?v=3', A + 'scripts/text-reveal.js?v=1', A + 'scripts/site-lists.js',
     A + 'css/style.css', A + 'css/projects-tone.css', A + 'css/responsive.css?v=1',
     A + 'draco/draco_wasm_wrapper.js', A + 'draco/draco_decoder.wasm', A + 'basis/basis_transcoder.js', A + 'basis/basis_transcoder.wasm',
