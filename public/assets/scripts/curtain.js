@@ -122,7 +122,9 @@
     '#mp-tc .tc-c{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);overflow:hidden;color:#fff;' +
     'font:400 12px/1.2 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}' +
     '#mp-tc .tc-ci{display:block;transform:translateY(130%)}' +
-    'html.mp-tc-on::after,html.mp-tc-on::before{content:none!important}html.mp-tc-on #mp-cube{display:none!important}';
+    'html.mp-tc-on::after,html.mp-tc-on::before{content:none!important}html.mp-tc-on #mp-cube{display:none!important}' +
+    // the assistant's orb and greeting wait until the page is shown
+    'html.mp-tc-on .mpc-launch,html.mp-tc-on .mpc-hello,html.mp-leaving .mpc-launch,html.mp-leaving .mpc-hello{opacity:0!important;pointer-events:none!important}';
   (document.head || root).appendChild(tcCss);
 
   function tcMix(n) {
@@ -191,14 +193,14 @@
     var t = tcBuild(title, mix, false);
     t.el.classList.add('is-leaving');
     tcFit(t);
-    var D = reduce ? 0 : 900, AT = reduce ? 0 : 550, K = reduce ? 0 : 1000;
+    var D = reduce ? 0 : 800, AT = reduce ? 0 : 350, K = reduce ? 0 : 800;
     tcAnim(t.mask, 'translateY(calc(100% + 40px))', 'translateY(0)', D, 0, EXPO_IO);
     tcAnim(t.inner, 'translateY(130%)', 'translateY(0)', K, AT, EXPO_OUT);
     tcAnim(t.ci, 'translateY(130%)', 'translateY(0)', K, AT, EXPO_OUT);
     // the letters unscramble one after another across the rise, each for a third of it
     var Z = K / 3, n = (K - Z / 2) / Math.max(t.spans.length - 1, 1);
     if (!reduce) t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], AT + i * n, Z, tcPool(t.chars)); });
-    var C = reduce ? 0 : 1200, start = performance.now() + AT;
+    var C = reduce ? 0 : 800, start = performance.now() + AT;
     (function count(now) {
       var p = C ? Math.min(Math.max((now - start) / C, 0), 1) : 1;
       t.ci.textContent = String(Math.round(100 * p)).padStart(3, '0');
@@ -227,16 +229,7 @@
     tcShown = tcBuild(tcArrive.title, tcArrive.mix || '', true);
     // for the page's own code, which may mount after the curtain has already lifted
     window.__mpTc = { arrived: true, released: false };
-    // while the page loads under it, the name keeps unscrambling: a wave across the letters every 1.6 s
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var tcWave = function () {
-        if (!tcShown) return;
-        var t = tcShown, n = 500 / Math.max(t.spans.length - 1, 1);
-        t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], i * n, 330, tcPool(t.chars)); });
-      };
-      setTimeout(tcWave, 150);
-      tcShown.wave = setInterval(tcWave, 1600);
-    }
+    // while the page loads under it the name stays still and readable (a repeating scramble read as broken words)
   }
   // the panel leaves upward, the name and the counter just ahead of it
   function tcRelease() {

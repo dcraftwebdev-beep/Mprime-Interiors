@@ -81,12 +81,14 @@ type Scr = HTMLElement & { _sc?: gsap.core.Tween };
 function scramble(el: Scr, text: string, duration = 0.8, delay = 0) {
   el._sc?.kill();
   const o = { p: 0 };
+  // only the word's own letters, so it reads as that word settling, never as random letters
+  const pool = Array.from(new Set(text.toUpperCase().replace(/[^A-Z0-9]/g, ''))).join('') || GLYPHS;
   el._sc = gsap.to(o, {
     p: 1, duration, delay, ease: 'none',
     onUpdate: () => {
       const done = Math.floor(o.p * text.length);
       let s = text.slice(0, done);
-      for (let i = done; i < text.length; i++) s += /[A-Za-z0-9]/.test(text[i]) ? GLYPHS[(Math.random() * 26) | 0] : text[i];
+      for (let i = done; i < text.length; i++) s += /[A-Za-z0-9]/.test(text[i]) ? pool[(Math.random() * pool.length) | 0] : text[i];
       el.textContent = s;
     },
     onComplete: () => { el.textContent = text; },
@@ -658,6 +660,10 @@ export default function HomePage() {
       gsap.set(page, { y: () => window.innerHeight * 0.25 });
       const c = { v: 0 };
       const show = () => { count.textContent = String(Math.round(c.v)).padStart(3, '0'); };
+      // the assistant's orb waits until the loader has gone (it showed over the dark panel)
+      const html = document.documentElement;
+      html.classList.add('hm-loading');
+      killers.push(() => html.classList.remove('hm-loading'));
       const tl = gsap.timeline();
       tl.to(mask, { yPercent: 0, y: 0, duration: 0.9, ease: 'expo.inOut' }, 0.3)
         // the page is drawn only once the panel covers the screen, so it is never seen before the loader
@@ -683,7 +689,8 @@ export default function HomePage() {
         .to(mask, { yPercent: -100, y: -40, duration: 0.9, ease: 'expo.inOut' }, '-=0.55')
         .to(page, { y: 0, duration: 0.9, ease: 'expo.inOut' }, '<')
         .add(entry, '<0.35')
-        .set(loader, { display: 'none' });
+        .set(loader, { display: 'none' })
+        .add(() => html.classList.remove('hm-loading'));
       killers.push(() => { tl.kill(); glitchCall?.kill(); });
     }
 
@@ -828,7 +835,7 @@ export default function HomePage() {
           align-items: end; padding: 0 var(--gut) calc(var(--gut) + 24px + var(--gut) + 18px);
         }
         .hm-mark { grid-column: 1 / span 6; align-self: end; min-width: 0; }
-        .hm-mark-text { display: inline-flex; transform-origin: 0 100%; white-space: nowrap; font: 500 100px/0.75 var(--sans); letter-spacing: -0.06em; text-transform: uppercase; }
+        .hm-mark-text { display: inline-flex; transform-origin: 0 100%; white-space: nowrap; font: 500 100px/0.75 var(--sans); letter-spacing: 0.015em; text-transform: uppercase; }
         .hm-mark-mask { display: block; overflow: hidden; clip-path: inset(-10% -9999px 0 -9999px); padding-top: 0.06em; }
         .hm-mark-l { display: block; will-change: transform; }
         .hm-mark-sub-mask { display: block; overflow: hidden; margin-top: 0.35em; }
@@ -882,11 +889,12 @@ export default function HomePage() {
 
         /* the loader */
         .hm-loader { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: auto; }
+        html.hm-loading .mpc-launch, html.hm-loading .mpc-hello { opacity: 0 !important; pointer-events: none !important; }
         .hm-mask { position: absolute; top: -40px; bottom: -40px; left: -50%; right: -50%; background: ${INK}; border-radius: 50% / 299px; will-change: transform; transform: translateY(calc(100% + 40px)); }
         .hm-l-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; mix-blend-mode: difference; pointer-events: none; }
         .hm-l-mask { display: block; overflow: hidden; }
         .hm-l-mask > span { display: block; transform: translateY(130%); }
-        .hm-l-word { font: 500 clamp(64px, 9.6vw, 180px)/0.8 var(--sans); letter-spacing: -0.06em; padding: 0.06em 0.04em 0; }
+        .hm-l-word { font: 500 clamp(64px, 9.6vw, 180px)/0.8 var(--sans); letter-spacing: 0.015em; padding: 0.06em 0.04em 0; }
         .hm-l-mask-serif { margin-top: 0.4em; }
         .hm-l-serif { position: relative; font: 400 clamp(26px, 2.8vw, 52px)/1 var(--serif); letter-spacing: 0.02em; }
         .hm-l-serif.is-glitch { clip-path: polygon(0 0, 100% 0, 100% 42%, 0 42%, 0 58%, 100% 58%, 100% 100%, 0 100%); }
@@ -924,7 +932,7 @@ export default function HomePage() {
           .hm-card-media { height: 100%; }
           .hm-card:first-child .hm-card-frame { height: 90%; }
           .hm-card:first-child .hm-card-media { height: 111.12%; }
-          .hm-mark-text { font-size: calc((100vw - 32px) * 0.2611); }
+          .hm-mark-text { font-size: calc((100vw - 32px) * 0.2294); }
           .hm-mark-sub { font-size: calc((100vw - 32px) * 0.10444); letter-spacing: calc((100vw - 32px) * 0.05646); }
         }
         /* the phone's entrance, in CSS so it starts with the first paint: the wordmark's letters rise one after
