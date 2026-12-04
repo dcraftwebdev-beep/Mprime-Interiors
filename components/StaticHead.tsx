@@ -2,8 +2,10 @@
 // The site-wide styles. `late`: the page draws without waiting for them (the home page, which carries its own styles
 // and is under its loader at first); only the few base rules it depends on (the root text size, box sizing) come inline
 const SHEETS = ['/assets/css/style.css', '/assets/css/projects-tone.css', '/assets/css/responsive.css?v=1'];
-const BASE = 'html{-webkit-text-size-adjust:100%;box-sizing:border-box;line-height:1.5;font-size:clamp(14px,1vw,38px)}*,:after,:before{box-sizing:inherit}body{margin:0}';
-const SWAP = "document.querySelectorAll('link[data-mp-late]').forEach(function(l){var on=function(){l.media='all'};if(l.sheet)on();else l.addEventListener('load',on)})";
+// (with the sheet's element rules that touch the home page's own markup, so applying the sheet later moves nothing)
+const BASE = 'html{-webkit-text-size-adjust:100%;box-sizing:border-box;line-height:1.5;font-size:clamp(14px,1vw,38px);scrollbar-width:none}*,:after,:before{box-sizing:inherit}body{margin:0}h1,h2,h3,ol,p,ul{margin-top:0}img,svg{height:auto;max-width:100%}img{border-style:none}a{color:#212121;background-color:transparent}';
+// applied once the page has loaded and gone quiet, so restyling the page never lands in its start-up work
+const SWAP = "(function(){var go=function(){document.querySelectorAll('link[data-mp-late]').forEach(function(l){var on=function(){l.media='all'};if(l.sheet)on();else l.addEventListener('load',on)})};var later=function(){window.requestIdleCallback?requestIdleCallback(go,{timeout:3000}):setTimeout(go,1500)};if(document.readyState==='complete')later();else addEventListener('load',later,{once:true})})()";
 
 // `engine`: the page runs on the 3D site, so its scripts are fetched early; the standalone pages never load them
 export default function StaticHead({ engine = true, late = false }: { engine?: boolean; late?: boolean }) {

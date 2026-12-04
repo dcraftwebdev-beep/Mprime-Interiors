@@ -554,7 +554,9 @@
     var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=13'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
   };
-  var later = function () { if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 2500 }); else setTimeout(add, 1200); };
+  // a few seconds after load: Maya's greeting is not part of the first screen, and her script and styles are work the
+  // page's start-up should not share
+  var later = function () { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 2500 }); else add(); }, 3500); };
   if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 })();
 

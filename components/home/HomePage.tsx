@@ -259,7 +259,8 @@ export default function HomePage() {
       }
     }
 
-    measure();
+    // a phone: the observer's first call measures, after the first layout, so this start-up task forces none
+    if (!phone) measure();
     const ro = new ResizeObserver(measure);
     ro.observe(strip);
     gsap.ticker.add(tick);
@@ -333,11 +334,13 @@ export default function HomePage() {
 
     // hover: zoom, the name and category unscramble in, and the "View project" tag follows the pointer
     const tag = q('.hm-tag');
-    const tx = gsap.quickTo(tag, 'x', { duration: 0.5, ease: 'power3' });
-    const ty = gsap.quickTo(tag, 'y', { duration: 0.5, ease: 'power3' });
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const fine = !phone && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // the tag and the captions only on a screen with a pointer (on a phone both are hidden): GSAP reads styles to set
+    // them up, which would force the whole page's styles at start-up
+    const tx = fine ? gsap.quickTo(tag, 'x', { duration: 0.5, ease: 'power3' }) : () => {};
+    const ty = fine ? gsap.quickTo(tag, 'y', { duration: 0.5, ease: 'power3' }) : () => {};
     // captions start below their masks (set here, so GSAP owns the transform)
-    gsap.set(qa('.hm-card-cap [data-line]'), { yPercent: 110 });
+    if (!phone) gsap.set(qa('.hm-card-cap [data-line]'), { yPercent: 110 });
     el.classList.add('hm-ready');
     killers.push(() => el.classList.remove('hm-ready'));
     cards.forEach((c, i) => {
@@ -390,14 +393,15 @@ export default function HomePage() {
       const goal = mark.clientWidth - fs * 0.04;
       if (n > 1 && nat) sub.style.letterSpacing = `${Math.max(0, (goal - nat) / (n - 1))}px`;
     };
-    fit();
+    // a phone's CSS already fits it; the observer's first call checks it after the first layout
+    if (!phone) fit();
     const ro2 = new ResizeObserver(fit);
     ro2.observe(mark);
     document.fonts?.ready.then(fit);
     killers.push(() => ro2.disconnect());
 
     // letters lean away from the pointer as it passes over the wordmark
-    const letters = qa('.hm-mark-l');
+    const letters = fine ? qa('.hm-mark-l') : [];
     const pushers = letters.map((l) => gsap.quickTo(l, 'y', { duration: 0.6, ease: 'power3' }));
     const onMark = (e: PointerEvent) => {
       letters.forEach((l, i) => {
@@ -636,15 +640,15 @@ export default function HomePage() {
       const c = { v: 0 };
       const show = () => { count.textContent = String(Math.round(c.v)).padStart(3, '0'); };
       const tl = gsap.timeline();
-      tl.to(mask, { yPercent: 0, y: 0, duration: 0.8, ease: 'expo.inOut' }, 0.05)
+      tl.to(mask, { yPercent: 0, y: 0, duration: 0.9, ease: 'expo.inOut' }, 0.3)
         // the page is drawn only once the panel covers the screen, so it is never seen before the loader
-        .add(() => el.classList.add('hm-shown'), 0.85)
-        .to(lWord, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.4)
-        .to(lSerif, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.65)
-        .add(() => scramble(lSerif, lSerif.dataset.text || '', 0.8), 0.65)
-        .add(() => { glitchCall = gsap.delayedCall(0.45, glitch); }, 0.65)
-        .set(count, { autoAlpha: 1 }, 0.55)
-        .to(c, { v: 86 + Math.random() * 7, duration: 1.0, ease: 'none', onUpdate: show }, 0.55)
+        .add(() => el.classList.add('hm-shown'), 1.2)
+        .to(lWord, { yPercent: 0, duration: 1, ease: 'expo.out' }, 0.7)
+        .to(lSerif, { yPercent: 0, duration: 1, ease: 'expo.out' }, 1.0)
+        .add(() => scramble(lSerif, lSerif.dataset.text || '', 1), 1.0)
+        .add(() => { glitchCall = gsap.delayedCall(0.45, glitch); }, 1.0)
+        .set(count, { autoAlpha: 1 }, 0.9)
+        .to(c, { v: 86 + Math.random() * 7, duration: 1.5, ease: 'none', onUpdate: show }, 0.9)
         .add(() => {
           tl.pause();
           const finish = () => {
