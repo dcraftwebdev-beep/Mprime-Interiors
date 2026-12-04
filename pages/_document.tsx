@@ -19,7 +19,7 @@ export default class MyDocument extends Document<Props> {
           <script src="/assets/scripts/site-lists.js" />
           {/* faster page changes: pages fetched or prerendered before the click (public/assets/scripts/route-speed.js) */}
           <script src="/assets/scripts/route-speed.js?v=1" defer />
-          <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page'].includes(bodyClass)} />
+          <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page', 'mp-home-page', 'mp-tour-page'].includes(bodyClass)} />
           {/* once entered in this tab, the loader is only the rotating letter cube: no robot, text or Enter buttons, and it closes by itself when loaded */}
           <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('mp-entered'))document.documentElement.classList.add('mp-entered')}catch(e){}" }} />
           <style
@@ -87,7 +87,9 @@ export default class MyDocument extends Document<Props> {
                 // walking between the Welcome room and home (welcome-scene.js): the navigation fades with the walk
                 '.mp-welcome-room .js-navigation,.mp-welcome-room .js-footer-cta,.mp-welcome-room .js-world-btn,.mp-welcome-room .js-global-mute-btn{transition:opacity .9s ease,visibility .9s}' +
                 '.mp-welcome .header__logo{pointer-events:none}' +
-                '.mp-welcome-going .js-view-projects-btn{pointer-events:none}',
+                '.mp-welcome-going .js-view-projects-btn{pointer-events:none}' +
+                // Contact: the large email fits a phone screen on one line instead of being cut at the edge
+                '@media (max-width:599px){.mp-email{font-size:min(28px,5vw)!important;white-space:nowrap}.js-content-toggle-section[data-content=new-business]{left:0!important;right:0!important;width:max-content!important;max-width:100%!important;margin:0 auto!important}}',
             }}
           />
           {/* header wordmark (components/Shell.tsx): sized by its height, the width follows the artwork */}

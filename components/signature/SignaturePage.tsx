@@ -294,7 +294,7 @@ export default function SignaturePage() {
           <p className={`${styles.small} ${styles.introTag}`} data-intro-tag>
             A signature home service
             <br />
-            in Trichy
+            in Coimbatore, Madurai and Chennai
           </p>
         </div>
         <div className={styles.introPanel} data-intro-panel>
@@ -645,7 +645,7 @@ export default function SignaturePage() {
           <a href="mailto:mprimearchitects@gmail.com" className={styles.small}>
             mprimearchitects@gmail.com
           </a>
-          <p className={styles.small}>&copy; 2026 M Prime Interiors, Trichy</p>
+          <p className={styles.small}>&copy; 2026 M Prime Interiors, Coimbatore, Madurai, Chennai</p>
         </div>
       </footer>
     </div>

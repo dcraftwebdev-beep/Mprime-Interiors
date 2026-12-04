@@ -1,242 +1,520 @@
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import NavBar from '../standalone/NavBar';
-import { ProjectGround, RiseText, usePeel, PROJECT_INK } from '../standalone/ProjectLook';
-import { PROJECTS, pic, clientLink } from '../../content/projects.mjs';
+import SiteLink from '../standalone/SiteLink';
+import { attachDomLens } from '../lens/domLens';
+import { PROJECTS, pic, vid, clientLink } from '../../content/projects.mjs';
 import ImageCompare from '../ui/image-compare';
 import { CARDS } from './SketchToSpace';
 
 /**
- * One client's page on Our Clients (/clients/<client name>/), opened from the gallery or the list.
+ * One client's page on Our Clients (/clients/<client name>/), on the flow of the reference studio's work page:
  *
- * Laid out as a project page is (components/ProjectMain.tsx on the 3D site): a small "<client> & us" label, the
- * two-part title on the left ("Clients/" over the client's name) and the kind of client on the right, the overview
- * row (overview, services and a pill, then date, project, location and area), the four stages each beside a picture,
- * and the outcome with its four numbers. The pictures keep this page's own treatment: a large hero, a grid of three,
- * peeling in with the liquid hover, and the before and after slider where the client has one.
- * A plain React page, so it opens at once (no 3D engine to load).
+ *  1. A film fills the screen, fixed, easing out of a slight zoom; after a moment the page glides up by half a screen
+ *     and the cream panel brings the client's name in large capitals. The name pins near the top and shrinks into a
+ *     small header title over 270 px of scroll, and stays there (drawn in difference) for the whole page.
+ *  2. Description (the overview, words rising), then credits: the year and a button, the services, and a detail table.
+ *  3. The pictures: offset pairs, a centred picture with "The brief" on a blush band, a thin film strip, another pair,
+ *     the before and after (where the client has one), the centred picture with "The result".
+ *  4. The client's review: their film beside their words.
+ *  5. Next client: a label, the next client's picture and name, centred in a row.
  */
 
 type P = (typeof PROJECTS)[number];
 
 const CLIENTS = PROJECTS.filter((p) => p.key !== 'experiment');
 
-function Arrow({ turn = 0 }: { turn?: number }) {
+/** the client's name on two lines, split where the two halves are closest in length */
+function twoLines(name: string): string[] {
+  const w = name.split(' ');
+  if (w.length < 2) return [name];
+  let best = 1, diff = Infinity;
+  for (let i = 1; i < w.length; i++) {
+    const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length);
+    if (d < diff) { diff = d; best = i; }
+  }
+  return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
+}
+
+/* ---------- scramble (the small labels settle letter by letter) ---------- */
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+type Scr = HTMLElement & { _sc?: gsap.core.Tween };
+function scramble(el: Scr, text: string, duration = 0.8) {
+  el._sc?.kill();
+  const o = { p: 0 };
+  el._sc = gsap.to(o, {
+    p: 1, duration, ease: 'none',
+    onUpdate: () => {
+      const done = Math.floor(o.p * text.length);
+      let s = text.slice(0, done);
+      for (let i = done; i < text.length; i++) s += /[A-Za-z0-9]/.test(text[i]) ? GLYPHS[(Math.random() * 26) | 0] : text[i];
+      el.textContent = s;
+    },
+    onComplete: () => { el.textContent = text; },
+  });
+}
+
+/** the site's own pill button: a fill rises on hover while the label rolls over */
+function SiteButton({ href, label, dark = false }: { href: string; label: string; dark?: boolean }) {
+  const inner = (cls: string) => (
+    <span className={`sb-content ${cls}`}>
+      <span className="sb-text">{label}</span>
+      <svg className="sb-icon" aria-hidden="true"><use href="/assets/images/svgsprite.svg#arrow" /></svg>
+    </span>
+  );
   return (
-    <svg className="cl-arrow" viewBox="0 0 20 20" aria-hidden="true" style={turn ? { transform: `rotate(${turn}deg)` } : undefined}>
-      <path d="M.4 2.6l13.8 13.8H1.5v3.2h18.1V1.5h-3.2v12.7L2.6.4.4 2.6z" />
-    </svg>
+    <SiteLink className={`sb${dark ? ' sb--dark' : ''}`} href={href} aria-label={label}>
+      <span className="sb-fill" aria-hidden="true" />
+      <span className="sb-inner">{inner('is-main')}{inner('is-clone')}</span>
+    </SiteLink>
+  );
+}
+
+function Label({ text, className = '' }: { text: string; className?: string }) {
+  return <p className={`cw-xs ${className}`}><span className="cw-sr">{text}</span><span data-label="" aria-hidden="true">{text}</span></p>;
+}
+
+/** a picture or film in its frame: wipes open on view and drifts a little against the scroll */
+function Media({ src, alt, ratio, className = '' }: { src: string; alt: string; ratio: string; className?: string }) {
+  const film = /\.mp4$/i.test(src);
+  return (
+    <figure className={`cw-m ${className}`} style={{ aspectRatio: ratio }} data-reveal="">
+      <span className="cw-clip">
+        <span className="cw-par" data-parallax="">
+          {film
+            ? <video src={src} muted loop playsInline autoPlay preload="metadata" aria-label={alt} />
+            : <img src={src} alt={alt} loading="lazy" decoding="async" />}
+        </span>
+      </span>
+    </figure>
   );
 }
 
 export default function ClientPage({ project: p }: { project: P }) {
-  usePeel();
+  const root = useRef<HTMLElement>(null);
   const i = CLIENTS.indexOf(p);
   const next = CLIENTS[(i + 1) % CLIENTS.length];
-  const pics = [pic(p, 'tall'), pic(p, 'land'), pic(p, 'square', 1), pic(p, 'land', 1)];
-  const stagePics = [pic(p, 'wide', 1), pic(p, 'square', 2), pic(p, 'wide', 2), pic(p, 'tall', 1)];
   const pair = CARDS.find((c) => c.project === p.slug);
+  const name = twoLines(String(p.client));
+  const nextName = twoLines(String(next.client));
+  const details: [string, string][] = [
+    ['Project', String(p.title)],
+    ['Location', `${p.city}, India`],
+    ['Area', p.stats[0][1]],
+    ['Duration', p.stats[1][1]],
+    ['Handover', String(p.date)],
+  ];
+
+  /* 1. hero: the film's zoom, the name shrinking into the header, the glide; then reveals and smooth scroll */
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const zoom = el.querySelector<HTMLElement>('.cw-film-zoom');
+    const film = el.querySelector<HTMLElement>('.cw-film');
+    const video = film?.querySelector('video');
+    const body = el.querySelector<HTMLElement>('.cw-body');
+    const inner = el.querySelector<HTMLElement>('.cw-title-in');
+    const head = el.querySelector<HTMLElement>('.cw-title-h');
+    const sub = el.querySelector<HTMLElement>('.cw-title-sub');
+    if (!zoom || !film || !body || !inner || !head || !sub) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const off: (() => void)[] = [];
+    const tweens: gsap.core.Animation[] = [];
+    gsap.registerPlugin(ScrollTrigger);
+
+    const END = 28.5, RANGE = 270, PAD = 60, TOP = 20;
+    let base = 180, start = 0, em = 1, filmOn = true;
+    const paint = () => {
+      const y = scrollY, vh = innerHeight;
+      zoom.style.transform = `scale(${1 - (1 - 1 / 1.2) * Math.min(Math.max(y / vh, 0), 1)})`;
+      const on = y < vh * 1.2;
+      if (on !== filmOn) {
+        filmOn = on;
+        film.style.visibility = on ? '' : 'hidden';
+        if (video) { if (on) video.play().catch(() => {}); else video.pause(); }
+      }
+      const pr = Math.min(Math.max((y - start) / RANGE, 0), 1);
+      head.style.fontSize = `${base + (END - base) * pr}px`;
+      inner.style.transform = `translate3d(0, ${-PAD * pr}px, 0)`;
+      sub.style.marginTop = `${20 - 17 * pr}px`;
+      inner.style.opacity = innerWidth < 768 ? String(1 - Math.min(Math.max((pr - 0.6) / 0.4, 0), 1)) : '';
+    };
+    const measure = () => {
+      // the reference's clamp(64px, 10vw + 100px, 180px), never wider than 90% of the screen
+      head.style.fontSize = '100px';
+      em = Math.max(...[...head.children].map((c) => (c as HTMLElement).getBoundingClientRect().width)) / 100;
+      base = Math.min(Math.max(64, 0.1 * innerWidth + 100), 180, (0.9 * innerWidth) / Math.max(em, 0.01));
+      start = body.getBoundingClientRect().top + scrollY - TOP;
+      paint();
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', paint, { passive: true });
+    off.push(() => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', paint); });
+
+    // reveal a group when it comes on screen (bottom 8% held back)
+    const onView = (targets: Element[], fn: (seen: Element[]) => void) => {
+      if (!targets.length) return;
+      const io = new IntersectionObserver((es) => {
+        const seen = es.filter((e) => e.isIntersecting).map((e) => e.target);
+        if (!seen.length) return;
+        seen.forEach((s) => io.unobserve(s));
+        fn(seen);
+      }, { rootMargin: '0px 0px -8% 0px' });
+      targets.forEach((t) => io.observe(t));
+      off.push(() => io.disconnect());
+    };
+
+    if (!still) {
+      // labels unscramble in
+      const labels = [...el.querySelectorAll<Scr>('[data-label]')];
+      labels.forEach((l) => { l.dataset.text = l.textContent || ''; l.style.visibility = 'hidden'; });
+      onView(labels, (seen) => seen.forEach((l, k) => {
+        const s = l as Scr;
+        tweens.push(gsap.delayedCall(k * 0.05, () => { s.style.visibility = ''; scramble(s, s.dataset.text!, 0.8); }));
+      }));
+      // the description's words rise from 110%, 0.012 s apart
+      const words = [...el.querySelectorAll<HTMLElement>('.cw-intro-text .cw-w > span')];
+      gsap.set(words, { yPercent: 110 });
+      const intro = el.querySelector('.cw-intro-text');
+      if (intro) onView([intro], () => { tweens.push(gsap.to(words, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.012 })); });
+      // text blocks rise line by line
+      const groups = [...el.querySelectorAll<HTMLElement>('[data-lines]')];
+      groups.forEach((g) => gsap.set(g.querySelectorAll('[data-line]'), { yPercent: 130 }));
+      onView(groups, (seen) => seen.forEach((g) => {
+        tweens.push(gsap.to(g.querySelectorAll('[data-line]'), { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06 }));
+      }));
+      // pictures wipe open from alternate sides and settle from 1.2x
+      const media = [...el.querySelectorAll<HTMLElement>('[data-reveal]')];
+      media.forEach((m, k) => {
+        gsap.set(m.querySelector('.cw-clip'), { clipPath: k % 2 ? 'inset(0% 100% 0% 0%)' : 'inset(0% 0% 0% 100%)' });
+        gsap.set(m.querySelectorAll('img, video'), { scale: 1.2 });
+      });
+      onView(media, (seen) => seen.forEach((m) => {
+        tweens.push(gsap.to(m.querySelector('.cw-clip'), { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'expo.out' }));
+        tweens.push(gsap.to(m.querySelectorAll('img, video'), { scale: 1, duration: 1.2, ease: 'expo.out' }));
+      }));
+    }
+    const drift = still ? [] : [...el.querySelectorAll<HTMLElement>('[data-parallax]')].map((d) =>
+      gsap.fromTo(d, { yPercent: -4.5 }, { yPercent: 4.5, ease: 'none', scrollTrigger: { trigger: d.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+
+    // smooth scroll, and the glide up by about half a screen once the page is in view
+    let lenis: Lenis | null = null;
+    const tick = (t: number) => lenis?.raf(t * 1000);
+    let glideT = 0;
+    if (!still) {
+      lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+      const glide = () => { if (scrollY <= 4) lenis?.scrollTo(innerHeight * 0.488, { duration: 1.1, easing: (t: number) => 1 - Math.pow(1 - t, 4) }); };
+      const tc = (window as unknown as { __mpTc?: { arrived: boolean; released: boolean } }).__mpTc;
+      const later = (ms: number) => { glideT = window.setTimeout(glide, ms); };
+      const onRelease = () => later(900);
+      if (tc?.arrived && !tc.released) {
+        window.addEventListener('mp:tc-release', onRelease, { once: true });
+        off.push(() => window.removeEventListener('mp:tc-release', onRelease));
+      } else later(1800);
+    }
+    ScrollTrigger.refresh();
+
+    return () => {
+      off.forEach((f) => f());
+      tweens.forEach((t) => t.kill());
+      drift.forEach((d) => { d.scrollTrigger?.kill(); d.kill(); });
+      clearTimeout(glideT);
+      gsap.ticker.remove(tick);
+      lenis?.destroy();
+    };
+  }, [p.slug]);
+
+  // the reference's water lens: each section bends toward a fast moving pointer
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const sections = [...el.querySelectorAll<HTMLElement>('section')].filter((s) => !s.parentElement?.closest('section'));
+    return attachDomLens(() => sections);
+  }, [p.slug]);
+
+  // the header reads light over the film and dark over the cream and blush grounds
+  useEffect(() => {
+    const nav = document.querySelector<HTMLElement>('.site-nav');
+    if (!nav) return;
+    const under = () => {
+      for (const e of document.elementsFromPoint(window.innerWidth / 2, 30)) {
+        if (e.closest('.site-nav, #mp-tc, .mpc, .cw-title')) continue;
+        if (e.closest('.cw-film')) return 0;
+        const m = getComputedStyle(e).backgroundColor.match(/[\d.]+/g);
+        if (m && (m[3] === undefined || Number(m[3]) > 0.5)) return 0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2];
+      }
+      return 0;
+    };
+    let raf = 0, last = 0;
+    const check = (t: number) => {
+      raf = requestAnimationFrame(check);
+      if (t - last < 100) return;
+      last = t;
+      nav.classList.toggle('dark', !(under() > 140 && !document.body.classList.contains('has-open-mobile-menu')));
+    };
+    raf = requestAnimationFrame(check);
+    return () => { cancelAnimationFrame(raf); nav.classList.add('dark'); };
+  }, []);
+
+  const lines = (text: string) => (
+    <div className="cw-note-text" data-lines="">
+      <span className="cw-sr">{text}</span>
+      <span aria-hidden="true">
+        {text.split('. ').map((s, k, a) => (
+          <span className="cw-line-mask" key={k}><span data-line="">{s}{k < a.length - 1 ? '.' : ''}</span></span>
+        ))}
+      </span>
+    </div>
+  );
 
   return (
-    <main className="cl">
+    <main className="cw" ref={root}>
       <style jsx global>{`
-        .cl {
-          --ink: ${PROJECT_INK}; --soft: rgba(0, 0, 0, 0.6); --line: rgba(0, 0, 0, 0.14);
-          --chip: rgba(255, 255, 255, 0.55); --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        .cw {
+          --cream: #edeee5; --blush: #efded9; --rose: #e7bfb9; --ink: #000;
           --sans: 'Hanken Grotesk', system-ui, sans-serif; --serif: 'Cormorant Garamond', Georgia, serif;
-          --wrap: min(1100px, calc(100% - 2 * clamp(20px, 4vw, 64px)));
-          position: relative; z-index: 1; min-height: 100vh; color: var(--ink); font: 400 15px/1.5 var(--sans);
-          padding: calc(76px + clamp(20px, 2.4vw, 36px)) 0 clamp(80px, 9vw, 140px);
+          --gut: max(20px, 2.08333vw); --gap: max(10px, 1.04167vw);
+          --xs: max(10px, 0.833333vw); --sm: max(13px, 1.25vw); --lg: max(24px, 3.54167vw);
+          --ease: cubic-bezier(0.16, 1, 0.3, 1);
+          position: relative; z-index: 1; color: var(--ink); font: 400 var(--sm)/1.3 var(--sans); background: var(--cream);
         }
-        .cl-in { width: var(--wrap); margin: 0 auto; }
-        .cl-arrow { flex: none; width: 11px; height: 11px; fill: currentColor; transition: transform 0.5s var(--ease); }
-        .cl-pill { display: inline-flex; align-items: center; gap: 10px; padding: 9px 20px; border-radius: 9999px; background: var(--chip); color: #212121; font: 400 clamp(14px, 1.05vw, 16px)/1.2 var(--sans); white-space: nowrap; text-decoration: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: background 0.4s var(--ease); }
-        .cl-pill:hover { background: #fff; }
-        .cl-pill:hover .cl-arrow { transform: translate(2px, 2px); }
-        .cl-pill.is-dark { background: #212121; color: #fff; }
-        .cl-pill.is-dark:hover { background: #000; }
-        /* the project pages' small labels: black capitals, no tracking */
-        .cl-k { display: block; margin: 0 0 6px; font: 500 11.5px/1.4 var(--sans); text-transform: uppercase; }
-        .cl-serif { font: italic 400 1em/1 var(--serif); letter-spacing: -0.0167em; text-transform: uppercase; }
-        .cl-sans { font: 400 1em/0.92 var(--sans); letter-spacing: -0.0167em; text-transform: uppercase; }
-        .cl-big { margin: 0; font-size: clamp(20px, 2vw, 29px); line-height: 1.32; letter-spacing: -0.01em; }
+        .cw a { color: inherit; text-decoration: none; }
+        .cw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        .cw-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding-left: var(--gut); padding-right: var(--gut); }
+        .cw-xs { margin: 0; font: 400 var(--xs)/1.2 var(--sans); text-transform: uppercase; }
 
-        /* head */
-        .cl-us { margin: 0 0 clamp(22px, 2.6vw, 40px); text-align: center; font: 500 12px/1.4 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
-        .cl-titles { display: grid; gap: clamp(20px, 3vw, 48px); margin-bottom: clamp(56px, 6vw, 100px); }
-        .cl-titles h1, .cl-titles .cl-kind { margin: 0; font-size: clamp(44px, 6.2vw, 100px); }
-        .cl-titles h1 .cl-serif { padding-left: 0.1em; }
-        .cl-titles .cl-kind { justify-self: end; width: min(100%, 36rem); }
-        .cl-kind .cl-sans, .cl-kind .cl-serif { display: block; }
+        /* 1. hero */
+        .cw-film { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #000; }
+        .cw-film-zoom { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; will-change: transform; }
+        .cw-film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .cw-film-space { height: 100svh; }
+        .cw-body { position: relative; background: var(--cream); }
+        .cw-title { position: sticky; top: 20px; z-index: 40; display: flex; justify-content: center; width: 100%; padding: 60px 0; text-align: center; color: #fff; mix-blend-mode: difference; pointer-events: none; }
+        .cw-title-in { min-width: 0; will-change: transform; }
+        .cw-title-h { display: flex; flex-direction: column; margin: 0; font: 700 180px/0.85 var(--sans); letter-spacing: -0.045em; text-transform: uppercase; white-space: nowrap; }
+        .cw-title-h { align-items: center; }
+        .cw-title-h > span { display: block; width: max-content; }
+        .cw-title-sub { margin-top: 20px; }
 
-        /* overview row */
-        .cl-over { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.6fr) minmax(0, 0.6fr); gap: clamp(28px, 4vw, 72px); margin-bottom: clamp(56px, 6vw, 100px); }
-        .cl-services { margin: 0 0 24px; padding: 0; list-style: none; font-size: clamp(15px, 1.15vw, 17px); line-height: 1.4; }
-        .cl-meta { display: grid; gap: 16px; margin: 0; }
-        .cl-meta dd { margin: 0; font-size: clamp(15px, 1.15vw, 17px); }
+        /* 2. description and credits */
+        .cw-intro { padding-top: 100px; }
+        .cw-span { grid-column: 2 / span 10; }
+        .cw-intro-text { margin: 20px 0 0; font: 400 var(--lg)/1 var(--sans); letter-spacing: -0.02em; }
+        .cw-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+        .cw-w > span { display: inline-block; }
+        .cw-credits { padding-top: 160px; padding-bottom: 160px; row-gap: 60px; align-items: start; }
+        .cw-cr-a { grid-column: 2 / span 2; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+        .cw-cr-a p { margin: 0; }
+        .cw-cr-b { grid-column: 4 / span 2; }
+        .cw-cr-b ul { list-style: none; margin: 40px 0 0; padding: 0; }
+        .cw-cr-c { grid-column: 7 / span 5; }
+        .cw-rows { margin-top: 32px; }
+        .cw-row { display: grid; grid-template-columns: 1fr 3fr; gap: var(--gap); margin: 0; padding: 0 0 8px; border-bottom: 1px solid var(--ink); }
+        .cw-row + .cw-row { margin-top: 16px; }
+        .cw-row > span:last-child { text-align: right; }
 
-        /* pictures: this page's own (hero, a grid of three), peeling in, with the liquid hover */
-        .cl-pic { position: relative; display: block; overflow: hidden; border-radius: 2px; background: #e3cfc9; }
-        .cl-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
-        .cl-hero { aspect-ratio: 16 / 8; }
-        .cl-pics { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(12px, 1.6vw, 24px); margin-top: clamp(12px, 1.6vw, 24px); }
-        .cl-pics .cl-pic:nth-child(1) { grid-row: span 2; }
-        .cl-pics .cl-pic:nth-child(2), .cl-pics .cl-pic:nth-child(3) { aspect-ratio: 3 / 2; }
-        .cl-pics .cl-pic:nth-child(1) img { position: absolute; inset: 0; }
+        /* 3. pictures */
+        .cw-m { position: relative; display: block; margin: 0; overflow: hidden; background: #e3d6cf; }
+        .cw-clip { position: absolute; inset: 0; display: block; overflow: hidden; }
+        .cw-par { position: absolute; left: 0; right: 0; top: -5%; height: 110%; display: block; }
+        .cw-par img, .cw-par video { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .cw-pair { padding-top: 160px; padding-bottom: 160px; align-items: start; row-gap: var(--gut); }
+        .cw-pa { grid-column: 2 / span 3; }
+        .cw-pb { grid-column: 7 / span 5; }
+        .cw-pc { grid-column: 2 / span 4; }
+        .cw-pd { grid-column: 8 / span 4; }
+        .cw-band { padding-top: 160px; padding-bottom: 160px; align-items: start; }
+        .cw-band.is-blush { background: var(--blush); }
+        .cw-band .cw-m { grid-column: 3 / span 8; }
+        .cw-band .cw-xs { grid-column: 4 / span 2; margin-top: var(--gut); }
+        .cw-note-text { grid-column: 6 / span 4; margin-top: var(--gut); font: 400 var(--sm)/1.25 var(--sans); }
+        .cw-line-mask { display: block; overflow: clip; overflow-clip-margin: 0.3em; }
+        .cw-line-mask > span { display: block; }
+        .cw-strip { padding-top: 40px; padding-bottom: 40px; }
+        .cw-strip .cw-m { grid-column: 2 / span 10; }
+        .cw-ba { padding-top: 160px; padding-bottom: 160px; row-gap: 20px; }
+        .cw-ba > * { grid-column: 2 / span 10; }
 
-        /* the stages, as on a project page: the stage as a large capital heading and its text, beside a picture */
-        .cl-stages { margin: clamp(80px, 9vw, 150px) 0 0; padding: 0; list-style: none; display: grid; gap: clamp(64px, 8vw, 130px); }
-        .cl-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 5vw, 96px); }
-        .cl-stage:nth-child(even) .cl-stage-text { order: 2; }
-        .cl-stage h3 { margin: 0 0 16px; font: 400 clamp(24px, 2.2vw, 34px)/1.08 var(--sans); letter-spacing: -0.02em; text-transform: uppercase; }
-        .cl-stage p { margin: 0; max-width: 26rem; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.45; }
-        .cl-stage .cl-pic { aspect-ratio: 4 / 3; }
+        /* 4. review */
+        .cw-rev { padding-top: 160px; padding-bottom: 160px; background: var(--blush); align-items: center; row-gap: 40px; }
+        .cw-rev > .cw-xs { grid-column: 2 / span 10; }
+        .cw-rev-film { grid-column: 2 / span 5; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #000; }
+        .cw-rev-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .cw-rev-text { grid-column: 8 / span 4; margin: 0; }
+        .cw-rev-text blockquote { margin: 0; font: 400 max(20px, 2.1vw)/1.15 var(--sans); letter-spacing: -0.015em; }
+        .cw-rev-text figcaption { display: grid; gap: 2px; margin-top: 28px; }
+        .cw-rev-text figcaption span { opacity: 0.6; }
 
-        /* before and after */
-        .cl-ba { margin-top: clamp(80px, 9vw, 150px); }
-        .cl-ba-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 48px; margin-bottom: clamp(20px, 2.4vw, 36px); }
-        .cl-ba-head h2 { margin: 0; font-size: clamp(32px, 3.6vw, 60px); }
-        .cl-ba-head h2 > * { display: block; }
-        .cl-ba-head p { max-width: 26rem; margin: 0; font-size: 15px; line-height: 1.55; }
-        .cl-wide { aspect-ratio: 16 / 7; margin-top: clamp(80px, 9vw, 150px); }
+        /* 5. next client */
+        .cw-next { padding-top: 160px; padding-bottom: 160px; align-items: center; }
+        .cw-next > .cw-xs { grid-column: 3 / span 2; text-align: center; }
+        .cw-next-pic { grid-column: 5 / span 4; display: block; }
+        .cw-next-pic .cw-m { transition: transform 0.8s var(--ease); }
+        .cw-next-pic:hover .cw-m { transform: scale(0.97); }
+        .cw-next-name { grid-column: 9 / span 2; text-align: center; }
+        .cw-next-name strong { display: block; font: 700 max(22px, 2vw)/0.85 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
+        .cw-next-name .cw-xs { display: block; margin-top: 8px; }
 
-        /* outcome, as on a project page: the label, four numbers in a row, then the closing words */
-        .cl-out { margin-top: clamp(80px, 9vw, 150px); }
-        .cl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin: 18px 0 clamp(36px, 4vw, 64px); }
-        .cl-stats dd { margin: 0; font-size: clamp(22px, 2.1vw, 30px); letter-spacing: -0.01em; }
-        .cl-out .cl-big { max-width: 36rem; }
-        .cl-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-
-        .cl-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 20px; margin-top: clamp(80px, 9vw, 150px); padding-top: 22px; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
-        .cl-next h3 { margin: 10px 0 0; font-size: clamp(30px, 4vw, 68px); }
-        .cl-next .cl-arrow { width: clamp(22px, 2.4vw, 36px); height: clamp(22px, 2.4vw, 36px); margin-bottom: 0.4em; }
-        .cl-next:hover .cl-arrow { transform: translate(4px, 4px); }
+        /* the site's own pill button */
+        .cw .sb { --t: #212121; --ht: #fff; --hf: #212121; --bg: #fff; position: relative; display: inline-block; flex: none; border-radius: 9999px; background: var(--bg); overflow: hidden; isolation: isolate; font-size: clamp(14px, 1vw, 38px); -webkit-mask-image: -webkit-radial-gradient(white, black); }
+        .cw .sb--dark { --t: #fff; --ht: #212121; --hf: #fff; --bg: #212121; }
+        .cw .sb-fill { position: absolute; inset: 0; background: var(--hf); border-radius: inherit; transform: translateY(120%); transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
+        .cw .sb-inner { position: relative; z-index: 1; display: block; overflow: hidden; padding: calc(0.8em - 2px) 1.5em; margin: 2px 0 3px; }
+        .cw .sb-content { display: flex; align-items: flex-end; gap: 0.55em; transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
+        .cw .sb-content.is-clone { position: absolute; inset: 0; justify-content: center; align-items: center; transform: translateY(-120%); }
+        .cw .sb-text { color: var(--t); font: 400 1.05em/0.9em var(--sans); white-space: nowrap; }
+        .cw .sb-icon { width: 0.57em; height: 0.67em; fill: var(--t); transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1); }
+        .cw .is-clone .sb-text { color: var(--ht); }
+        .cw .is-clone .sb-icon { fill: var(--ht); transform: translateX(-1.8em); }
+        .cw .sb:hover .sb-fill { transform: translateY(0); }
+        .cw .sb:hover .is-main { transform: translateY(250%); }
+        .cw .sb:hover .is-main .sb-icon { transform: translateX(200%); }
+        .cw .sb:hover .is-clone { transform: translateY(0); }
+        .cw .sb:hover .is-clone .sb-icon { transform: translateX(0); }
 
         @media (max-width: 52rem) {
-          .cl-titles .cl-kind { justify-self: start; }
-          .cl-over { grid-template-columns: 1fr 1fr; }
-          .cl-over > :first-child { grid-column: span 2; }
-          .cl-hero { aspect-ratio: 4 / 3; }
-          .cl-pics { grid-template-columns: 1fr 1fr; }
-          .cl-pics .cl-pic:nth-child(1) { grid-row: auto; grid-column: span 2; aspect-ratio: 4 / 3; }
-          .cl-pics .cl-pic:nth-child(1) img { position: static; }
-          .cl-stage { grid-template-columns: 1fr; }
-          .cl-stage:nth-child(even) .cl-stage-text { order: 0; }
-          .cl-stats { grid-template-columns: 1fr 1fr; row-gap: 20px; }
-          .cl-wide { aspect-ratio: 4 / 3; }
+          .cw-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+          .cw-grid > * { grid-column: 1 / -1 !important; }
+          .cw-intro { padding-top: 60px; }
+          .cw-credits, .cw-pair, .cw-band, .cw-ba, .cw-rev, .cw-next { padding-top: 80px; padding-bottom: 80px; }
+          .cw-band .cw-xs, .cw-note-text { margin-top: 20px; }
+          .cw-note-text { margin-top: 12px; }
+          .cw-pa { width: 70%; }
+          .cw-pd { width: 80%; justify-self: end; }
+          .cw-next { row-gap: 24px; }
+          .cw-next-name strong { font-size: 32px; }
         }
       `}</style>
-      <ProjectGround />
-      <NavBar tone="light" current="/clients/" />
 
-      <div className="cl-in">
-        <p className="cl-us">{p.client} &amp; us</p>
+      <NavBar tone="dark" current="/clients/" />
+      <h1 className="cw-sr">{p.client}: {p.title}, {p.city}</h1>
 
-        <header className="cl-titles">
-          <h1 aria-label={`${p.client}, ${p.category} client`}>
-            <RiseText className="cl-serif" text="Clients/" />
-            <RiseText className="cl-sans" text={String(p.client)} delay={0.15} />
-          </h1>
-          <p className="cl-kind" aria-hidden="true">
-            <RiseText className="cl-sans" text={String(p.category)} delay={0.3} />
-            <RiseText className="cl-serif" text="Client" delay={0.4} />
-          </p>
-        </header>
+      {/* 1 */}
+      <div className="cw-film" aria-hidden="true">
+        <div className="cw-film-zoom">
+          <video src={vid(p)} poster={pic(p, 'wide')} muted loop playsInline autoPlay preload="auto" />
+        </div>
+      </div>
+      <div className="cw-film-space" aria-hidden="true" />
 
-        <section className="cl-over">
-          <div>
-            <span className="cl-k">Client overview</span>
-            <p className="cl-big">{p.overview}</p>
+      <div className="cw-body">
+        <div className="cw-title" aria-hidden="true">
+          <div className="cw-title-in">
+            <p className="cw-title-h">{name.map((t) => <span key={t}>{t}</span>)}</p>
+            <p className="cw-title-sub cw-xs">{p.category} client</p>
           </div>
-          <div>
-            <span className="cl-k">Services</span>
-            <ul className="cl-services">
-              {p.services.map((s) => <li key={s}>{s}</li>)}
-            </ul>
-            <a className="cl-pill" href="/contact/">Book a similar space <Arrow /></a>
-          </div>
-          <dl className="cl-meta">
-            <div><dt className="cl-k">Date</dt><dd>{p.date}</dd></div>
-            <div><dt className="cl-k">Project</dt><dd>{p.title}</dd></div>
-            <div><dt className="cl-k">Location</dt><dd>{p.city}, India</dd></div>
-            <div><dt className="cl-k">Area</dt><dd>{p.stats[0][1]}</dd></div>
-          </dl>
-        </section>
-
-        <span className="cl-pic cl-hero" data-peel="" data-liquid="">
-          <img src={pic(p, 'wide')} alt={`${p.title}, ${p.city}`} decoding="async" />
-        </span>
-        <div className="cl-pics">
-          {pics.slice(0, 3).map((src, n) => (
-            <span className="cl-pic" data-peel="" data-liquid="" key={src + n}>
-              <img src={src} alt={`${p.title}, view ${n + 2}`} loading="lazy" decoding="async" />
-            </span>
-          ))}
         </div>
 
-        <ol className="cl-stages">
-          {p.stages.map((s, n) => (
-            <li className="cl-stage" key={s.n}>
-              <div className="cl-stage-text">
-                <h3>Stage {s.n} {s.title}</h3>
-                <p>{s.text}</p>
+        {/* 2 */}
+        <section aria-label="About the project">
+          <div className="cw-intro cw-grid">
+            <div className="cw-span">
+              <Label text="Description" />
+              <p className="cw-intro-text">
+                <span className="cw-sr">{p.overview}</span>
+                <span aria-hidden="true">
+                  {String(p.overview).split(' ').map((w, k) => <React.Fragment key={k}>{k > 0 && ' '}<span className="cw-w"><span>{w}</span></span></React.Fragment>)}
+                </span>
+              </p>
+            </div>
+          </div>
+          <div className="cw-credits cw-grid">
+            <div className="cw-cr-a">
+              <p>©{p.year}</p>
+              <SiteButton href={p.link} label="View project" />
+            </div>
+            <div className="cw-cr-b">
+              <Label text="Services" />
+              <ul>{p.services.map((s: string) => <li key={s}>{s}</li>)}</ul>
+            </div>
+            <div className="cw-cr-c">
+              <Label text="Details" />
+              <div className="cw-rows">
+                {details.map(([k, v]) => <p className="cw-row" key={k}><span>{k}</span><span>{v}</span></p>)}
               </div>
-              <span className="cl-pic" data-peel="" data-liquid="">
-                <img src={stagePics[n % stagePics.length]} alt={`${p.title}, ${s.title.toLowerCase()}`} loading="lazy" decoding="async" />
-              </span>
-            </li>
-          ))}
-        </ol>
-
-        {pair ? (
-          // the client's room as the first concept sketch and as finished, with a divider to drag between the two
-          <section className="cl-ba" aria-label="Before and after">
-            <div className="cl-ba-head">
-              <h2 aria-label="Before and after">
-                <RiseText className="cl-serif" text="Before & after/" />
-                <RiseText className="cl-sans" text="Sketch to space" delay={0.2} />
-              </h2>
-              <p>{pair.meta}. Drag across the picture to see where it started and how it was finished.</p>
             </div>
-            <div data-peel="" data-liquid="">
-              <ImageCompare
-                before={<img src={pair.before} alt={pair.alt[0]} loading="lazy" draggable={false} />}
-                after={<img src={pair.after} alt={pair.alt[1]} loading="lazy" draggable={false} />}
-                labels={pair.labels}
-                label={`${p.title}: ${pair.labels[0].toLowerCase()} and ${pair.labels[1].toLowerCase()}`}
-                aspectRatio="16 / 9"
-                defaultPosition={55}
-              />
-            </div>
-          </section>
-        ) : (
-          <span className="cl-pic cl-wide" data-peel="" data-liquid="">
-            <img src={pics[3]} alt={`${p.title}, finished`} loading="lazy" decoding="async" />
-          </span>
-        )}
-
-        <section className="cl-out">
-          <span className="cl-k">Outcome</span>
-          <dl className="cl-stats">
-            {p.stats.map(([k, v]) => (
-              <div key={k}><dt className="cl-k">{k}</dt><dd>{v}</dd></div>
-            ))}
-          </dl>
-          <p className="cl-big">{p.outcome}</p>
-          <div className="cl-cta">
-            <a className="cl-pill is-dark" href={p.link}>See the full project <Arrow /></a>
-            <Link className="cl-pill" href="/clients/" data-spa="">All clients <Arrow /></Link>
           </div>
         </section>
 
-        <Link className="cl-next" href={clientLink(next)} data-spa="">
-          <span>
-            <span className="cl-k">Next client</span>
-            <h3 aria-label={String(next.client)}>
-              <span className="cl-sans">{next.client}</span>
-            </h3>
-          </span>
-          <Arrow />
-        </Link>
+        {/* 3 */}
+        <section className="cw-pair cw-grid" aria-label="Pictures">
+          <Media className="cw-pa" src={pic(p, 'tall')} alt={`${p.title}, a corner`} ratio="4 / 5" />
+          <Media className="cw-pb" src={vid(p, 1)} alt={`${p.title}, a walk through`} ratio="4 / 5" />
+        </section>
+
+        <section className="cw-band is-blush cw-grid" aria-label="The brief">
+          <Media src={pic(p, 'land')} alt={`${p.title}, the main room`} ratio="4 / 3" />
+          <Label text="The brief" />
+          {lines(p.stages[0].text)}
+        </section>
+
+        <section className="cw-pair cw-grid" aria-label="More pictures">
+          <Media className="cw-pc" src={vid(p, 2)} alt={`${p.title}, details`} ratio="47 / 15" />
+          <Media className="cw-pd" src={pic(p, 'tall', 1)} alt={`${p.title}, a view`} ratio="4 / 5" />
+        </section>
+
+        <section className="cw-strip cw-grid" aria-label="Film">
+          <Media src={vid(p, 3)} alt={`${p.title}, film`} ratio="8 / 1" />
+        </section>
+
+        <section className="cw-pair cw-grid" aria-label="Pictures, continued">
+          <Media className="cw-pc" src={pic(p, 'square', 1)} alt={`${p.title}, materials`} ratio="4 / 5" />
+          <Media className="cw-pd" src={pic(p, 'card')} alt={`${p.title}, the space`} ratio="47 / 15" />
+        </section>
+
+        {pair && (
+          // the client's room as the first sketch and as finished, with a divider to drag between the two
+          <section className="cw-ba cw-grid" aria-label="Before and after">
+            <Label text="Before and after" />
+            <ImageCompare
+              before={<img src={pair.before} alt={pair.alt[0]} loading="lazy" draggable={false} />}
+              after={<img src={pair.after} alt={pair.alt[1]} loading="lazy" draggable={false} />}
+              labels={pair.labels}
+              label={`${p.title}: ${pair.labels[0].toLowerCase()} and ${pair.labels[1].toLowerCase()}`}
+              aspectRatio="16 / 9"
+              defaultPosition={55}
+            />
+          </section>
+        )}
+
+        <section className="cw-band cw-grid" aria-label="The result">
+          <Media src={pic(p, 'wide', 1)} alt={`${p.title}, finished`} ratio="4 / 3" />
+          <Label text="The result" />
+          {lines(String(p.outcome))}
+        </section>
+
+        {/* 4 */}
+        <section className="cw-rev cw-grid" aria-label={`${p.client} review`}>
+          <Label text="Client review" />
+          <div className="cw-rev-film">
+            <video src={p.review.video} poster={pic(p, 'land', 1)} controls playsInline preload="none" />
+          </div>
+          <figure className="cw-rev-text">
+            <blockquote>&ldquo;{p.review.quote}&rdquo;</blockquote>
+            <figcaption><strong>{p.review.by}</strong><span>{p.review.role}</span></figcaption>
+          </figure>
+        </section>
+
+        {/* 5 */}
+        <section className="cw-next cw-grid" aria-label="Next client">
+          <Label text="Next client" />
+          <Link className="cw-next-pic" href={clientLink(next)} data-spa="" aria-label={`Next client: ${next.client}`}>
+            <Media src={pic(next, 'wide')} alt="" ratio="16 / 9" />
+          </Link>
+          <Link className="cw-next-name" href={clientLink(next)} data-spa="" tabIndex={-1} aria-hidden="true">
+            <strong>{nextName.map((t) => <span key={t} style={{ display: 'block' }}>{t}</span>)}</strong>
+            <span className="cw-xs">{next.category}</span>
+          </Link>
+        </section>
       </div>
     </main>
   );

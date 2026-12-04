@@ -47,17 +47,15 @@ const nextConfig = {
       { source: '/gravity/', destination: '/', permanent: false },
       { source: '/studio/', destination: '/', permanent: false },
       { source: '/signature/', destination: '/', permanent: false },
-      // the Residence is the home page now: its old address sends visitors to /
-      { source: '/welcome/', destination: '/', permanent: false },
-      { source: '/welcome', destination: '/', permanent: false },
+      // the Residence is the 360 view now (/360/): its old address sends visitors there
+      { source: '/welcome/', destination: '/360/', permanent: false },
+      { source: '/welcome', destination: '/360/', permanent: false },
     ];
   },
   async rewrites() {
     return {
       // beforeFiles so these win over the plain copies in /public (compressed copies of the big text files)
       beforeFiles: [
-        // the home page is the Residence (public/welcome/), a static page of its own, not the 3D site's home room
-        { source: '/', destination: '/welcome/index.html' },
       ].concat(onVercel
         ? []
         : [

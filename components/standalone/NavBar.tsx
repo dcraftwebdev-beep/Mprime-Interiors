@@ -2,16 +2,7 @@
 import styles from './standalone.module.css';
 import { SITE_MENU } from './siteLinks';
 import SiteLink from './SiteLink';
-
-// top bar: the main pages
-const LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/projects/', label: 'Projects' },
-  { href: '/process/', label: 'Process' },
-  { href: '/clients/', label: 'Our Clients' },
-  { href: '/symphony-of-spaces/', label: 'Symphony of Spaces' },
-  { href: '/contact/', label: 'Contact' },
-];
+import SiteNav from '../SiteNav';
 
 // side menu: every page, in the same order as the site's own menu
 const MENU = SITE_MENU;
@@ -25,15 +16,6 @@ type Estate = { label: string; link: { href: string; label: string }; logoShown:
  */
 export default function NavBar({ tone, current, estate }: { tone: 'light' | 'dark'; current: string; estate?: Estate }) {
   const [open, setOpen] = useState(false);
-  // like the main site's header: once the page scrolls, the logo and links step away and only the menu button stays
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -84,36 +66,6 @@ export default function NavBar({ tone, current, estate }: { tone: 'light' | 'dar
     );
   }
 
-  return (
-    <>
-      <header className={`${styles.nav} ${tone === 'dark' && !open ? styles.navDark : ''} ${scrolled ? styles.navScrolled : ''}`}>
-        {/* the same wordmark as the 3D pages' header (components/Shell.tsx): M PRIME, a hairline, INTERIORS */}
-        <a href="/" className={styles.logo} aria-label="M Prime Interiors, home">
-          <svg className={styles.logoMark} viewBox="0 0 1320 170" role="img" aria-label="M Prime Interiors" fill="currentColor">
-            <text x="2" y="128" fontFamily="Cormorant Garamond, Georgia, serif" fontSize="150" letterSpacing="14" textLength="756" lengthAdjust="spacing">
-              M PRIME
-            </text>
-            <rect x="800" y="34" width="3" height="96" />
-            <text x="840" y="101" fontFamily="Hanken Grotesk, Helvetica, Arial, sans-serif" fontSize="74" letterSpacing="14" textLength="476" lengthAdjust="spacing">
-              INTERIORS
-            </text>
-          </svg>
-        </a>
-        <div className={styles.right}>
-          <nav className={styles.links} aria-label="Main">
-            {LINKS.map((l) => (
-              <SiteLink key={l.href} href={l.href} aria-current={l.href === current ? 'page' : undefined} className={l.href === current ? styles.here : undefined}>
-                {l.label}
-              </SiteLink>
-            ))}
-          </nav>
-          <button type="button" className={`${styles.menuBtn} ${open ? styles.menuBtnOpen : ''}`} onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Menu'} aria-expanded={open} aria-controls="side-menu">
-            <i />
-            <i />
-          </button>
-        </div>
-      </header>
-      {menu}
-    </>
-  );
+  // every other page: the site-wide header and menu, the same as on the Projects page
+  return <SiteNav tone={tone} />;
 }

@@ -1,5 +1,33 @@
-import Page, { bodyClass } from '../components/pages/home';
+import Head from 'next/head';
+import HomePage from '../components/home/HomePage';
+import GlobalStyles from '../components/standalone/GlobalStyles';
+import { abs } from '../content/site.mjs';
 
-export default Page;
+// the home page: the loader, the project strip and the wordmark (components/home/HomePage.tsx). The 3D site's old home
+// room is still in components/pages/home.tsx; the Residence (the 360 view) is at /360/.
+export const getStaticProps = () => ({ props: { bodyClass: 'mp-home-page' } });
 
-export const getStaticProps = () => ({ props: { bodyClass } });
+export default function Home() {
+  const title = 'M Prime Interiors | Architecture, Construction and Interiors';
+  const description = 'M Prime is an architecture, construction and interior design studio in Coimbatore, Madurai and Chennai. We draw homes, workplaces and stays in 3D, then build and furnish them end to end.';
+  return (
+    <>
+      <Head>
+        <title key="title">{title}</title>
+        <meta key="description" name="description" content={description} />
+        <link key="canonical" rel="canonical" href={abs('/')} />
+        <meta key="og:title" property="og:title" content={title} />
+        <meta key="og:description" property="og:description" content={description} />
+        <meta key="og:url" property="og:url" content={abs('/')} />
+        <meta key="og:image" property="og:image" content={abs('/assets/home/m-prime-interiors-luxury-bedroom-interior-design.jpg')} />
+        <meta key="og:image:width" property="og:image:width" content="1200" />
+        <meta key="og:image:height" property="og:image:height" content="630" />
+        <meta key="og:image:alt" property="og:image:alt" content="Luxury bedroom interior with a crystal chandelier, designed by M Prime Interiors" />
+        {/* the strip's first photos, fetched early */}
+        <link rel="preload" as="image" href="/assets/home/modern-dining-room-interior-design.webp" type="image/webp" />
+      </Head>
+      <GlobalStyles bg="#edeee5" />
+      <HomePage />
+    </>
+  );
+}

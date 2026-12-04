@@ -7,7 +7,7 @@ export const getStaticProps = () => ({ props: { bodyClass: 'studio-page' } });
 
 export default function Studio() {
   const title = 'Studio | M Prime Interiors';
-  const description = 'M Prime Interiors is an interior design and 3D visualisation studio in Trichy. Residential, commercial and hospitality interiors, 3D renders, walkthrough films and turnkey execution.';
+  const description = 'M Prime Interiors is an interior design and 3D visualisation studio in Coimbatore, Madurai and Chennai. Residential, commercial and hospitality interiors, 3D renders, walkthrough films and turnkey execution.';
   return (
     <>
       <Head>

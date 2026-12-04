@@ -198,7 +198,7 @@ export default function StudioPage() {
               and seen in 3D first.
             </h1>
             <div className={styles.heroFoot}>
-              <p className={styles.lead}>M Prime Interiors is an interior design and 3D visualisation studio in Trichy. We plan the room, show it to you in 3D, then build it.</p>
+              <p className={styles.lead}>M Prime Interiors is an interior design and 3D visualisation studio in Coimbatore, Madurai and Chennai. We plan the room, show it to you in 3D, then build it.</p>
               <p className={styles.scrollCue}>(Scroll)</p>
             </div>
           </div>
@@ -326,7 +326,7 @@ export default function StudioPage() {
                   </a>
                 ))}
               </nav>
-              <p>&copy; 2026 M Prime Interiors, Trichy</p>
+              <p>&copy; 2026 M Prime Interiors, Coimbatore, Madurai, Chennai</p>
             </div>
           </footer>
         </div>

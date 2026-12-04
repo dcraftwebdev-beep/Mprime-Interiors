@@ -32,7 +32,7 @@ export default function Client({ slug }: Props) {
         <meta key="og:url" property="og:url" content={abs(clientLink(p))} />
         <meta key="og:image" property="og:image" content={pic(p, 'wide')} />
       </Head>
-      <GlobalStyles bg="#efded9" />
+      <GlobalStyles bg="#edeee5" />
       <ClientPage project={p} />
     </>
   );

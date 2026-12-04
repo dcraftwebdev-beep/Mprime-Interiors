@@ -18,13 +18,13 @@
 
   var INK = '#231b16', ACCENT = '#a2416d';
   var PROJECTS = [
-    { t: 'Kaveri Residence', m: 'Residential, Trichy', s: 'kaveri-residence', i: 1, tags: 'living bedroom home warm residential' },
+    { t: 'Kaveri Residence', m: 'Residential, Coimbatore', s: 'kaveri-residence', i: 1, tags: 'living bedroom home warm residential' },
     { t: 'Anand Villa', m: 'Residential, Chennai', s: 'anand-villa', i: 2, tags: 'living villa luxe home residential' },
     { t: 'Mehta Penthouse', m: 'Residential, Bengaluru', s: 'mehta-penthouse', i: 5, tags: 'living penthouse modern luxe' },
     { t: 'Palm Grove Villa', m: 'Residential, Chennai', s: 'palm-grove-villa', i: 7, tags: 'villa kitchen bedroom earthy' },
     { t: 'Atrium Office', m: 'Commercial, Chennai', s: 'atrium-office', i: 4, tags: 'office workspace commercial' },
     { t: 'Brightline Studio', m: 'Commercial, Bengaluru', s: 'brightline-studio', i: 3, tags: 'office studio minimal commercial' },
-    { t: 'Cedar Clinic', m: 'Commercial, Trichy', s: 'cedar-clinic', i: 6, tags: 'clinic calm commercial' },
+    { t: 'Cedar Clinic', m: 'Commercial, Chennai', s: 'cedar-clinic', i: 6, tags: 'clinic calm commercial' },
     { t: 'Northfield Showroom', m: 'Commercial, Coimbatore', s: 'northfield-showroom', i: 8, tags: 'showroom retail commercial' },
   ];
   var STYLES = [
@@ -606,7 +606,7 @@
       if (/style|taste|look|vibe|mood|aesthetic/.test(s)) return style();
       if (/project|portfolio|work|example|show/.test(s)) return projects('Here are a few of our projects you might like.', s);
       if (/time|long|weeks|duration|when/.test(s)) { say('<p>Most homes take <b>10 to 16 weeks</b> from the first conversation to handover: two to three weeks of design, then build and joinery, then styling. Single rooms can be ready in six to eight weeks.</p>'); return more(); }
-      if (/where|city|location|chennai|trichy|bengaluru|coimbatore|madurai/.test(s)) { say('<p>We are based in Tamil Nadu and work across Chennai, Trichy, Coimbatore, Madurai and Bengaluru. For other cities, our designers travel for larger homes.</p>'); return more(); }
+      if (/where|city|location|chennai|bengaluru|coimbatore|madurai/.test(s)) { say('<p>We have studios in Coimbatore, Madurai and Chennai, and work across Tamil Nadu and Bengaluru. For other cities, our designers travel for larger homes.</p>'); return more(); }
       if (/process|how do you|steps|work with/.test(s)) { say('<ul><li><b>Listen:</b> a first conversation and a site visit</li><li><b>Design:</b> mood boards, layouts and 3D views</li><li><b>Build:</b> our own joinery and site supervision</li><li><b>Style:</b> the finishing touches, then handover</li></ul>'); return chips([['Book a consultation', book], ['Something else', more]]); }
       if (/bed|living|kitchen|office|room|bath|dining|wood|calm|warm/.test(s)) {
         var room = /bed/.test(s) ? 'Bedroom' : /kitchen/.test(s) ? 'Kitchen' : /office/.test(s) ? 'Home office' : 'Living room';

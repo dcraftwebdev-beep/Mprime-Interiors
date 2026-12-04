@@ -7,7 +7,7 @@ export const getStaticProps = () => ({ props: { bodyClass: 'signature-page' } })
 
 export default function Signature() {
   const title = 'Signature Homes | M Prime Interiors';
-  const description = 'Signature Homes: the full home service from M Prime Interiors in Trichy. Planned, rendered in 3D and built by one team, from the first visit to the last cushion.';
+  const description = 'Signature Homes: the full home service from M Prime Interiors in Coimbatore, Madurai and Chennai. Planned, rendered in 3D and built by one team, from the first visit to the last cushion.';
   return (
     <>
       <Head>

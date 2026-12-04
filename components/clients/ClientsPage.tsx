@@ -16,9 +16,9 @@ import styles from './clients.module.css';
 
 type Mode = 'grid' | 'opening' | 'open' | 'closing';
 
-// the floor starts over Trichy, our home city, and the corner readouts track the view like a map
-const LAT0 = 10.7905;
-const LNG0 = 78.7047;
+// the floor starts over Coimbatore, one of our studio cities, and the corner readouts track the view like a map
+const LAT0 = 11.0168;
+const LNG0 = 76.9558;
 
 const TICKER = [
   'Now booking homes, workspaces and hospitality projects for the new year',

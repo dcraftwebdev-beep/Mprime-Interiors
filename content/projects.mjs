@@ -16,28 +16,28 @@ export const MODELS = ['/assets/models/home/chair.glb', '/assets/models/home/tab
 
 // slug, title, client, category key, city, sq ft, weeks, season, year
 const BASE = [
-  ['kaveri-residence', 'Kaveri Residence', 'The Kaveri Family', 'branding', 'Trichy', 3200, 22, 'Spring', 2025],
+  ['kaveri-residence', 'Kaveri Residence', 'The Kaveri Family', 'branding', 'Coimbatore', 3200, 22, 'Spring', 2025],
   ['anand-villa', 'Anand Villa', 'Anand and Priya', 'branding', 'Chennai', 4100, 28, 'Winter', 2024],
   ['lotus-court-apartment', 'Lotus Court Apartment', 'Meera Raman', 'branding', 'Coimbatore', 1850, 14, 'Summer', 2025],
   ['mehta-penthouse', 'Mehta Penthouse', 'Rohan Mehta', 'branding', 'Bengaluru', 3600, 26, 'Autumn', 2024],
   ['sundaram-house', 'Sundaram House', 'The Sundaram Family', 'branding', 'Madurai', 2750, 20, 'Spring', 2024],
-  ['green-arc-duplex', 'Green Arc Duplex', 'Nisha and Arjun', 'branding', 'Trichy', 3050, 24, 'Monsoon', 2025],
+  ['green-arc-duplex', 'Green Arc Duplex', 'Nisha and Arjun', 'branding', 'Madurai', 3050, 24, 'Monsoon', 2025],
   ['palm-grove-villa', 'Palm Grove Villa', 'Dev Kumar', 'branding', 'Chennai', 5200, 32, 'Winter', 2025],
   ['rosewood-residence', 'Rosewood Residence', 'Lakshmi Narayanan', 'branding', 'Coimbatore', 2400, 18, 'Summer', 2023],
   ['atrium-office', 'Atrium Office', 'Atrium Advisory', 'digital', 'Chennai', 7800, 30, 'Autumn', 2024],
   ['brightline-studio', 'Brightline Studio', 'Brightline Creative', 'digital', 'Bengaluru', 4200, 16, 'Spring', 2025],
-  ['cedar-clinic', 'Cedar Clinic', 'Dr. Kavitha Rao', 'digital', 'Trichy', 2900, 15, 'Summer', 2024],
+  ['cedar-clinic', 'Cedar Clinic', 'Dr. Kavitha Rao', 'digital', 'Chennai', 2900, 15, 'Summer', 2024],
   ['northfield-showroom', 'Northfield Showroom', 'Northfield Furniture', 'digital', 'Coimbatore', 6400, 24, 'Winter', 2024],
   ['vertex-coworking', 'Vertex Co-working', 'Vertex Spaces', 'digital', 'Bengaluru', 9500, 34, 'Monsoon', 2025],
   ['halden-law-chambers', 'Halden Law Chambers', 'Halden and Partners', 'digital', 'Chennai', 3300, 17, 'Autumn', 2023],
   ['ivory-dental-care', 'Ivory Dental Care', 'Ivory Dental Group', 'digital', 'Madurai', 2100, 12, 'Spring', 2024],
   ['orbit-fintech-floor', 'Orbit Fintech Floor', 'Orbit Payments', 'digital', 'Bengaluru', 8800, 30, 'Summer', 2025],
-  ['saffron-table', 'Saffron Table', 'Saffron Hospitality', 'motion', 'Trichy', 3900, 19, 'Winter', 2024],
+  ['saffron-table', 'Saffron Table', 'Saffron Hospitality', 'motion', 'Madurai', 3900, 19, 'Winter', 2024],
   ['monsoon-cafe', 'Monsoon Cafe', 'Monsoon Coffee Co', 'motion', 'Coimbatore', 1700, 10, 'Monsoon', 2025],
   ['tamarind-boutique-hotel', 'Tamarind Boutique Hotel', 'Tamarind Stays', 'motion', 'Madurai', 14500, 44, 'Autumn', 2024],
   ['lumen-lounge', 'Lumen Lounge', 'Lumen Entertainment', 'motion', 'Chennai', 5600, 23, 'Spring', 2025],
   ['copper-kettle-bistro', 'Copper Kettle Bistro', 'Kettle and Co', 'motion', 'Bengaluru', 2600, 13, 'Summer', 2023],
-  ['autumn-showhome', 'Autumn Showhome', 'Greenfield Developers', 'experiment', 'Trichy', 2200, 6, 'Autumn', 2025],
+  ['autumn-showhome', 'Autumn Showhome', 'Greenfield Developers', 'experiment', 'Coimbatore', 2200, 6, 'Autumn', 2025],
   ['festive-living-edit', 'Festive Living Edit', 'Private Client', 'experiment', 'Chennai', 1400, 4, 'Winter', 2024],
   ['minimal-bedroom-edit', 'Minimal Bedroom Edit', 'Private Client', 'experiment', 'Coimbatore', 650, 3, 'Spring', 2025],
 ];
@@ -112,6 +112,13 @@ export const PROJECTS = BASE.map(([slug, title, client, key, city, sqft, weeks, 
     ['Handover', p.date],
   ];
   p.h = hash(slug);
+  // the client's review on their page (placeholder words and film: swap for the client's own before launch)
+  p.review = {
+    quote: `From the first sketch to the day we moved in, M Prime made it easy. We saw every room in 3D before a single wall changed, and the finished ${p.typeLabel} looks exactly like it, only better.`,
+    by: client,
+    role: `${title}, ${city}`,
+    video: VIDEOS[p.h % VIDEOS.length],
+  };
   return p;
 });
 

@@ -1,0 +1,204 @@
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import SiteLink from '../standalone/SiteLink';
+import { SITE_MENU } from '../standalone/siteLinks';
+
+/**
+ * The home page's menu, built the way the reference's is: a small black box at the bottom right holding two short
+ * lines. Hovering it (or a tap) grows the box into a large rounded panel with the pages in big type; leaving it shrinks
+ * the panel back. Timings follow the reference: the box grows over .6 to .9s (expo out), the links slide in from the
+ * right .025s apart from .15s, the close mark slides in from the left, and closing plays the same timeline back at 1.7x.
+ */
+// only the three main pages, like the reference's Works, About and Let's talk
+const LINKS = ['/projects/', '/about/', '/contact/'].map((h) => SITE_MENU.find((l) => l.href === h)!);
+const LIGHT = '#edeee5';
+
+export default function HomeMenu() {
+  const wrap = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const root = wrap.current!;
+    const q = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as unknown as T;
+    const qa = <T extends Element = HTMLElement>(s: string) => Array.from(root.querySelectorAll(s)) as unknown as T[];
+    const box = q('.hmm-box');
+    const panel = q('.hmm-panel');
+    const btn = q<HTMLButtonElement>('.hmm-btn');
+    const lines = qa('.hmm-line');
+    const close = q<HTMLButtonElement>('.hmm-close');
+    const closeMark = q('.hmm-close svg');
+    const links = qa<HTMLAnchorElement>('.hmm-link');
+    const hi = q('.hmm-hi');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const ease = 'expo.out';
+
+    let size = { width: 0, height: 0 };
+    const measure = () => { size = { width: panel.offsetWidth, height: panel.offsetHeight }; };
+    measure();
+
+    gsap.set(box, { width: 60, height: 40, borderRadius: 3 });
+    gsap.set(links, { x: 40 });
+    gsap.set(close, { x: -60 });
+
+    const n = links.length;
+    const linksEnd = reduce ? 0 : 0.15 + (n - 1) * 0.025 + 0.65;
+    const d = reduce ? 0 : 0.65;
+    const tl = gsap.timeline({
+      paused: true,
+      onReverseComplete: () => {
+        root.classList.remove('is-open');
+        gsap.to(lines, { x: 0, duration: reduce ? 0 : 0.2, ease, stagger: reduce ? 0 : 0.08 });
+      },
+    });
+    const grow = gsap.to(box, {
+      width: () => size.width, height: () => size.height, borderRadius: 10,
+      duration: reduce ? 0 : Math.max(0.6, linksEnd), ease, immediateRender: false,
+    });
+    tl.add(grow, 0);
+    links.forEach((a, i) => tl.to(a, { x: 0, duration: d, ease }, reduce ? 0 : 0.15 + 0.025 * i));
+    tl.to(close, { x: 0, duration: d, ease }, reduce ? 0 : Math.max(0, linksEnd - 0.65));
+
+    let isOpen = false;
+    let wait: gsap.core.Tween | null = null;
+    const doOpen = () => {
+      if (isOpen) return;
+      isOpen = true;
+      setOpen(true);
+      root.classList.add('is-open');
+      document.body.classList.add('hm-menu-open');
+      measure();
+      grow.invalidate();
+      // the two lines leave to the left as the box opens
+      gsap.killTweensOf(lines);
+      gsap.to(lines, { x: -size.width, duration: reduce ? 0 : 0.75, ease, stagger: reduce ? 0 : 0.08 });
+      wait?.kill();
+      if (reduce) { tl.timeScale(1).play(); return; }
+      wait = gsap.delayedCall(0.15, () => { wait = null; tl.timeScale(1).play(); });
+    };
+    const doClose = () => {
+      if (!isOpen) return;
+      isOpen = false;
+      setOpen(false);
+      document.body.classList.remove('hm-menu-open');
+      wait?.kill(); wait = null;
+      hideHi(true);
+      if (root.contains(document.activeElement)) btn.focus({ preventScroll: true });
+      if (tl.time() === 0) tl.eventCallback('onReverseComplete')?.();
+      else tl.timeScale(1.7).reverse();
+      gsap.killTweensOf(closeMark, 'rotation');
+      gsap.set(closeMark, { rotation: 0 });
+    };
+
+    // the light block that slides behind the link under the pointer, turning its letters dark (difference blend)
+    let hiOn = false;
+    const toLink = (a: HTMLElement) => {
+      const box = { top: a.offsetTop, left: a.offsetLeft, width: a.offsetWidth, height: a.offsetHeight };
+      gsap.killTweensOf(hi);
+      if (!hiOn) {
+        hiOn = true;
+        gsap.set(hi, { ...box, autoAlpha: 1, clipPath: 'inset(0% 100% 0% 0%)' });
+        gsap.to(hi, { clipPath: 'inset(0% 0% 0% 0%)', duration: reduce ? 0 : 0.5, ease });
+      } else gsap.to(hi, { ...box, clipPath: 'inset(0% 0% 0% 0%)', duration: reduce ? 0 : 0.5, ease });
+    };
+    function hideHi(now = false) {
+      if (!hiOn) return;
+      hiOn = false;
+      gsap.killTweensOf(hi);
+      if (now) gsap.set(hi, { autoAlpha: 0 });
+      else gsap.to(hi, { clipPath: 'inset(0% 0% 0% 100%)', duration: reduce ? 0 : 0.5, ease, onComplete: () => { gsap.set(hi, { autoAlpha: 0 }); } });
+    }
+    const nav = q('.hmm-nav');
+
+    const onEnter = () => { if (canHover.matches) doOpen(); };
+    const onLeave = () => { if (canHover.matches) doClose(); };
+    const onBtn = () => (isOpen ? doClose() : doOpen());
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') doClose(); };
+    const onSpin = () => { gsap.killTweensOf(closeMark, 'rotation'); gsap.fromTo(closeMark, { rotation: 0 }, { rotation: 360, duration: reduce ? 0 : 0.6, ease }); };
+    const onNavLeave = () => hideHi();
+    const enters = links.map((a) => { const f = () => toLink(a); a.addEventListener('mouseenter', f); a.addEventListener('focus', f); return () => { a.removeEventListener('mouseenter', f); a.removeEventListener('focus', f); }; });
+    const onResize = () => { measure(); grow.invalidate(); if (isOpen) gsap.set(box, { width: size.width, height: size.height, borderRadius: 10 }); };
+    // a tap outside the open panel closes it (touch screens have no mouseleave)
+    const onDoc = (e: PointerEvent) => { if (isOpen && !box.contains(e.target as Node)) doClose(); };
+
+    box.addEventListener('mouseenter', onEnter);
+    box.addEventListener('mouseleave', onLeave);
+    btn.addEventListener('click', onBtn);
+    close.addEventListener('click', doClose);
+    close.addEventListener('mouseenter', onSpin);
+    nav.addEventListener('mouseleave', onNavLeave);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize);
+    document.addEventListener('pointerdown', onDoc);
+    document.fonts?.ready.then(onResize);
+
+    return () => {
+      box.removeEventListener('mouseenter', onEnter);
+      box.removeEventListener('mouseleave', onLeave);
+      btn.removeEventListener('click', onBtn);
+      close.removeEventListener('click', doClose);
+      close.removeEventListener('mouseenter', onSpin);
+      nav.removeEventListener('mouseleave', onNavLeave);
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('pointerdown', onDoc);
+      enters.forEach((k) => k());
+      wait?.kill();
+      tl.kill();
+      document.body.classList.remove('hm-menu-open');
+    };
+  }, []);
+
+  return (
+    <div ref={wrap} className="hmm">
+      <div className="hmm-box">
+        <div className="hmm-panel" aria-hidden={!open} inert={!open}>
+          <button type="button" className="hmm-close" aria-label="Close menu">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><line x1="10" y1="10" x2="90" y2="90" /><line x1="90" y1="10" x2="10" y2="90" /></svg>
+          </button>
+          <nav className="hmm-nav" aria-label="Main">
+            <span className="hmm-hi" aria-hidden="true" />
+            {LINKS.map((l) => (
+              <span key={l.href} className="hmm-row">
+                <SiteLink href={l.href} className="hmm-link">{l.label}</SiteLink>
+              </span>
+            ))}
+          </nav>
+        </div>
+        <button type="button" className="hmm-btn" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
+          <span className="hmm-line" />
+          <span className="hmm-line" />
+        </button>
+      </div>
+
+      <style jsx global>{`
+        .hmm { position: fixed; right: var(--gut, 24px); bottom: var(--gut, 24px); z-index: 40; }
+        .hmm-box { position: relative; width: 60px; height: 40px; border-radius: 3px; background: #111; overflow: hidden; }
+        .hmm-panel {
+          position: absolute; right: 0; bottom: 0; box-sizing: border-box;
+          width: max-content; max-width: calc(100vw - 2 * var(--gut, 24px));
+          padding: 20px 20px 56px 32px; display: flex; flex-direction: column; gap: 28px; color: ${LIGHT};
+        }
+        .hmm-close { align-self: flex-start; width: 40px; height: 40px; margin: -10px 0 0 -10px; padding: 10px; border: 0; background: none; cursor: pointer; }
+        .hmm-close svg { display: block; width: 100%; height: 100%; overflow: visible; }
+        .hmm-close line { stroke: ${LIGHT}; stroke-width: 15; stroke-linecap: butt; }
+        .hmm-nav { position: relative; display: flex; flex-direction: column; align-items: flex-end; }
+        .hmm-row { display: block; overflow: hidden; }
+        .hmm-link {
+          display: block; padding: 0 6px; color: ${LIGHT}; text-decoration: none; text-align: right;
+          font: 300 clamp(40px, 4.6vw, 80px)/1.02 var(--sans, system-ui), sans-serif; letter-spacing: -0.03em;
+        }
+        .hmm-link:focus-visible { outline: none; }
+        .hmm-hi { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; background: ${LIGHT}; mix-blend-mode: difference; pointer-events: none; visibility: hidden; opacity: 0; border-radius: 2px; }
+        .hmm-btn {
+          position: absolute; right: 0; bottom: 0; z-index: 2; width: 60px; height: 40px; padding: 0; border: 0;
+          background: #111; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+        }
+        .hmm.is-open .hmm-btn { pointer-events: none; }
+        /* the site's chat button sits just above the menu box: it steps aside while the panel is open */
+        body.hm-menu-open .mpc-launch, body.hm-menu-open .mpc-hello { opacity: 0 !important; pointer-events: none !important; }
+        .hmm-line { display: block; width: 30px; height: 2px; background: ${LIGHT}; }
+      `}</style>
+    </div>
+  );
+}

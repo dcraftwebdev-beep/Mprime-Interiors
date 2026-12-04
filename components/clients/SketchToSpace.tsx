@@ -24,7 +24,7 @@ export const CARDS: { name: string; meta: string; labels: [string, string]; befo
   },
   {
     name: 'Kaveri Residence',
-    meta: 'Kitchen, Trichy',
+    meta: 'Kitchen, Coimbatore',
     labels: ['Concept', 'Finished'] as [string, string],
     before: '/assets/clients/compare/kitchen-sketch.jpg',
     after: '/assets/clients/compare/kitchen-finished.jpg',

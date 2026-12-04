@@ -2,6 +2,7 @@
 // The engine pages carry the same list in components/Shell.tsx.
 export const SITE_MENU = [
   { href: '/', label: 'Home' },
+  { href: '/about/', label: 'About' },
   { href: '/projects/', label: 'Projects' },
   { href: '/process/', label: 'Process' },
   { href: '/clients/', label: 'Our Clients' },

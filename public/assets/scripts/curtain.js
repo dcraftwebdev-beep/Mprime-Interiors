@@ -14,19 +14,21 @@
   var KEY = 'mp-curtain';
   var root = document.documentElement;
   // Welcome is the home page with the Welcome gate in front of it (see pages/welcome.tsx, welcome-gate.js)
-  var isWelcome = /^\/welcome\/?$/.test(location.pathname);
+  var isWelcome = /^\/(welcome|360)\/?$/.test(location.pathname);
   if (isWelcome) { root.classList.add('mp-welcome'); root.style.backgroundColor = '#050608'; } // the intro's black from the first paint
   var BG = { symphony: '#0a0901', welcome: '#17120e', engine: '#212121', site: '#efded9' };
 
   // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
   function isEnginePath(path) {
-    if (path === '/' || path.indexOf('/welcome') === 0) return false; // the home page is the Residence, a page of its own
+    if (path === '/' || path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) return false; // home and the 360 view (the Residence) are pages of their own
     if (path.indexOf('/contact') === 0) return false; // Contact opens with a full load: only it fetches the 3D room textures (theme.js)
     return !/^\/(symphony-of-spaces|studio|signature|gravity|clients|design-your-space)\//.test(path);
   }
   function colorFor(path) {
     if (path.indexOf('/symphony-of-spaces') === 0) return BG.symphony;
     if (path.indexOf('/signature') === 0) return '#12100e'; // its own dark LOADING screen
+    if (path.indexOf('/360') === 0 || path.indexOf('/welcome') === 0) return '#050608'; // the 360 view's intro black
+    if (path === '/') return '#edeee5'; // the home page's own colour
     if (path.indexOf('/clients') === 0 || path.indexOf('/design-your-space') === 0) return '#efded9'; // the clients and design pages: the project pages' blush
     if (isEnginePath(path) || path.indexOf('/contact') === 0) return BG.engine;
     return BG.site;
@@ -94,7 +96,143 @@
   var faces = '';
   ['M', 'P', 'R', 'I', 'M', 'E'].forEach(function (l) { faces += '<div>' + l + '</div>'; });
   cube.innerHTML = '<div class="mpc-w"><div class="mpc">' + faces + '</div></div>';
-  root.appendChild(cube);
+  // root.appendChild(cube); // the title curtain below replaces the cube on every page change
+
+  // ---- the title curtain (the reference site's page change): leaving the home page, a dark panel with a soft arched
+  // top rises over the page (0.9 s, expo in-out); the page's name rises into view (from 0.55 s, 1 s, expo out), its
+  // letters unscrambling one after another in a mix of the sans and the serif, with a small counter running 000 to 100
+  // below. The next page opens under the panel, which then carries on up and away (0.9 s) as the name and counter
+  // leave upward (0.7 s, 0.1 s apart). ----
+  var TC_KEY = 'mp-tc';
+  var EXPO_IO = 'cubic-bezier(0.87,0,0.13,1)', EXPO_OUT = 'cubic-bezier(0.16,1,0.3,1)';
+  var TC_TITLES = { '/': 'Home', '/about/': 'About', '/projects/': 'Projects', '/contact/': 'Contact', '/process/': 'Process',
+    '/clients/': 'Our Clients', '/design-your-space/': 'Design Your Space', '/symphony-of-spaces/': 'Symphony of Spaces', '/world/': 'World', '/360/': '360 View' };
+  var tcCss = document.createElement('style');
+  tcCss.textContent =
+    '#mp-tc{position:fixed;inset:0;z-index:2147483003;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
+    '#mp-tc.is-leaving{pointer-events:auto}' +
+    '#mp-tc .tc-m{position:absolute;top:-40px;bottom:-40px;left:-50%;right:-50%;border-radius:50% / 299px;background:#212121;transform:translateY(calc(100% + 40px));will-change:transform}' +
+    '#mp-tc .tc-t{position:relative;margin:-.25em 0;clip-path:inset(.25em -9999px .25em -9999px);color:#fff;text-transform:uppercase;' +
+    'font:400 max(36px,5.729167vw)/.86 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:-.02em}' +
+    '#mp-tc .tc-i{display:block;padding:.25em 0;white-space:nowrap;text-align:center;transform:translateY(130%);will-change:transform}' +
+    '#mp-tc .tc-i span{display:inline-block;white-space:pre;text-align:center}' +
+    '#mp-tc .tc-i .tc-s{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;letter-spacing:0}' +
+    '#mp-tc .tc-c{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);overflow:hidden;color:#fff;' +
+    'font:400 12px/1.2 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}' +
+    '#mp-tc .tc-ci{display:block;transform:translateY(130%)}' +
+    'html.mp-tc-on::after,html.mp-tc-on::before{content:none!important}html.mp-tc-on #mp-cube{display:none!important}';
+  (document.head || root).appendChild(tcCss);
+
+  function tcMix(n) {
+    // about one letter in three in the serif, never three of the same face in a row
+    var out = [], run = 0;
+    for (var i = 0; i < n; i++) {
+      var f = Math.random() < 1 / 3 ? 's' : 'g';
+      if (run >= 2 && f === out[i - 1]) f = f === 's' ? 'g' : 's';
+      run = f === out[i - 1] ? run + 1 : 1;
+      out.push(f);
+    }
+    return out.join('');
+  }
+  function tcBuild(title, mix, shown) {
+    var el = document.createElement('div');
+    el.id = 'mp-tc';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="tc-m"></div><div class="tc-t"><span class="tc-i"></span></div><div class="tc-c"><span class="tc-ci">' + (shown ? '100' : '000') + '</span></div>';
+    var inner = el.querySelector('.tc-i');
+    var chars = Array.from(title.toUpperCase());
+    var spans = chars.map(function (ch, i) {
+      var sp = document.createElement('span');
+      sp.textContent = ch;
+      if (mix.charAt(i) === 's' && !/[0-9]/.test(ch)) sp.className = 'tc-s'; // figures stay in the sans (the serif's old style 0 reads as an o)
+      inner.appendChild(sp);
+      return sp;
+    });
+    root.appendChild(el);
+    if (shown) {
+      el.querySelector('.tc-m').style.transform = 'translateY(0)';
+      inner.style.transform = 'translateY(0)';
+      el.querySelector('.tc-ci').style.transform = 'translateY(0)';
+    }
+    return { el: el, mask: el.querySelector('.tc-m'), box: el.querySelector('.tc-t'), inner: inner, ci: el.querySelector('.tc-ci'), chars: chars, spans: spans };
+  }
+  // fit a long name to 90% of the screen width, and hold each letter's width so the scramble does not jitter
+  function tcFit(t) {
+    t.spans.forEach(function (sp) { sp.style.width = sp.offsetWidth + 'px'; });
+    var w = t.inner.offsetWidth, max = 0.9 * innerWidth;
+    if (w > max && w > 0) t.box.style.transform = 'scale(' + max / w + ')';
+  }
+  function tcAnim(node, from, to, dur, delay, ease) {
+    return node.animate([{ transform: from }, { transform: to }], { duration: dur, delay: delay || 0, easing: ease, fill: 'both' });
+  }
+  var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  function tcScramble(sp, final, at, dur) {
+    if (!/[A-Za-z0-9]/.test(final)) return;
+    sp.textContent = GLYPHS[(Math.random() * 26) | 0];
+    var t0 = performance.now() + at;
+    (function step(now) {
+      if (now >= t0 + dur) { sp.textContent = final; return; }
+      if (now >= t0 && Math.random() < 0.6) sp.textContent = GLYPHS[(Math.random() * 26) | 0];
+      requestAnimationFrame(step);
+    })(performance.now());
+  }
+  function tcCover(title, done) {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mix = tcMix(Array.from(title).length);
+    var t = tcBuild(title, mix, false);
+    t.el.classList.add('is-leaving');
+    tcFit(t);
+    var D = reduce ? 0 : 900, AT = reduce ? 0 : 550, K = reduce ? 0 : 1000;
+    tcAnim(t.mask, 'translateY(calc(100% + 40px))', 'translateY(0)', D, 0, EXPO_IO);
+    tcAnim(t.inner, 'translateY(130%)', 'translateY(0)', K, AT, EXPO_OUT);
+    tcAnim(t.ci, 'translateY(130%)', 'translateY(0)', K, AT, EXPO_OUT);
+    // the letters unscramble one after another across the rise, each for a third of it
+    var Z = K / 3, n = (K - Z / 2) / Math.max(t.spans.length - 1, 1);
+    if (!reduce) t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], AT + i * n, Z); });
+    var C = reduce ? 0 : 1200, start = performance.now() + AT;
+    (function count(now) {
+      var p = C ? Math.min(Math.max((now - start) / C, 0), 1) : 1;
+      t.ci.textContent = String(Math.round(100 * p)).padStart(3, '0');
+      if (p < 1) requestAnimationFrame(count);
+    })(performance.now());
+    // the next page loads once the name is fully up and the counter has reached 100
+    setTimeout(function () { done(mix); }, reduce ? 0 : AT + Math.max(K, C) + 80);
+  }
+
+  // for code elsewhere (the 3D site's trip home): cover with the page's name, then go
+  window.__mpTitleCurtain = function (path) {
+    var title = TC_TITLES[path] || 'M Prime';
+    var color = colorFor(path);
+    tcCover(title, function (mix) {
+      try { sessionStorage.setItem(KEY, color); sessionStorage.setItem(TC_KEY, JSON.stringify({ title: title, mix: mix, at: Date.now() })); } catch (e) {}
+      location.href = path;
+    });
+  };
+
+  var tcArrive = null;
+  try { tcArrive = JSON.parse(sessionStorage.getItem(TC_KEY) || 'null'); sessionStorage.removeItem(TC_KEY); } catch (e) {}
+  if (tcArrive && Date.now() - tcArrive.at > 30000) tcArrive = null;
+  var tcShown = null;
+  if (tcArrive) {
+    root.classList.add('mp-tc-on');
+    tcShown = tcBuild(tcArrive.title, tcArrive.mix || '', true);
+    // for the page's own code, which may mount after the curtain has already lifted
+    window.__mpTc = { arrived: true, released: false };
+  }
+  // the panel leaves upward, the name and the counter just ahead of it
+  function tcRelease() {
+    var t = tcShown;
+    if (!t) return;
+    tcShown = null;
+    if (window.__mpTc) window.__mpTc.released = true;
+    try { window.dispatchEvent(new Event('mp:tc-release')); } catch (e) {}
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var D = reduce ? 0 : 900, E = reduce ? 0 : 700, G = reduce ? 0 : 100;
+    tcAnim(t.mask, 'translateY(0)', 'translateY(calc(-100% - 40px))', D, 0, EXPO_IO);
+    tcAnim(t.inner, 'translateY(0)', 'translateY(-130%)', E, 0, EXPO_IO);
+    tcAnim(t.ci, 'translateY(0)', 'translateY(-130%)', E, G, EXPO_IO);
+    setTimeout(function () { t.el.remove(); root.classList.remove('mp-tc-on'); }, D + 50);
+  }
 
   // The pages that are not part of the 3D engine (Our Clients, Studio, Signature, Symphony, the Residence) open with a
   // real page load. They are prepared in the background the moment a pointer rests on a link to them (Speculation
@@ -181,7 +319,7 @@
   } else if (location.pathname === '/' && fromWelcome) {
     root.classList.add('mp-quiet');
     try { sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
-  } else if (location.pathname === '/' && !then && !arriving && !welcomed && !/[?&]nowelcome\b/.test(location.search)) {
+  } else if (false && location.pathname === '/' && !then && !arriving && !welcomed &&!/[?&]nowelcome\b/.test(location.search)) {
     // the first visit in a tab (the site just opened) starts at the Welcome page; after that, refreshes stay on home;
     // its Enter button comes back here. ?nowelcome opens home directly.
     // the gate's own ink, without the wordmark, so the hop to Welcome is not seen
@@ -211,7 +349,7 @@
   // engine's loader. The painting is there from the first paint; the engine loads quietly underneath (the site's page
   // transitions still use it), and its loader closes by itself (already entered, no Enter screen).
   // Set HOME_HERO to false (and remove home-hero.js from components/LegacyScripts.tsx) to bring back the 3D home.
-  var HOME_HERO = true;
+  var HOME_HERO = false; // home is its own page now (components/home/HomePage.tsx), and the first visit no longer hops to the Residence
   if (HOME_HERO && location.pathname === '/') {
     root.classList.add('mp-hero-home');
     try { if (!sessionStorage.getItem('mp-entered')) sessionStorage.setItem('mp-entered', '1'); } catch (e) {}
@@ -248,6 +386,15 @@
   function lift() {
     if (lifted) return;
     lifted = true;
+    if (tcShown) {
+      // the new page sits under the panel: let it finish loading (at most 3 s more), hold a moment, then lift
+      // the name holds about a second once fully up, as on the reference (part of it already passed while loading)
+      var go = function () { var held = Date.now() - ((tcArrive && tcArrive.at) || 0); setTimeout(function () { root.classList.remove('mp-curtain'); tcRelease(); }, Math.max(300, 1000 - held)); };
+      var cap = location.pathname.indexOf('/360') === 0 ? 12000 : 3000;
+      if (document.readyState === 'complete') go();
+      else { var once = false; var g2 = function () { if (!once) { once = true; go(); } }; addEventListener('load', g2, { once: true }); setTimeout(g2, cap); }
+      return;
+    }
     // two frames so the page underneath has painted its first state before the cover starts to fade
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { root.classList.remove('mp-curtain'); });
@@ -256,7 +403,7 @@
 
   function whenReady() {
     // every page now has a loader of its own on the cover colour: hand over to it straight away
-    var own = /^\/(symphony-of-spaces|studio|signature|clients|design-your-space)\//.test(location.pathname);
+    var own = location.pathname === '/' || /^\/(symphony-of-spaces|studio|signature|clients|design-your-space)\//.test(location.pathname);
     var engine = !!document.querySelector('[data-router-wrapper]');
     if (engine && then) {
       // hop through home: wait for the engine, show home for a beat, then run its transition to the page asked for
@@ -323,8 +470,21 @@
       e.stopImmediatePropagation();
       leaving = true;
       var target = url.href;
+      // every page change (but into the old welcome scroll): the title curtain
+      if (url.pathname.indexOf('/welcome') !== 0) {
+        var title = a.getAttribute('data-curtain-title') || TC_TITLES[url.pathname] || (a.getAttribute('aria-label') || a.textContent || '').split(',')[0].trim() || 'M Prime';
+        var tcColor = colorFor(url.pathname);
+        tcCover(title, function (mix) {
+          try {
+            sessionStorage.setItem(KEY, tcColor);
+            sessionStorage.setItem(TC_KEY, JSON.stringify({ title: title, mix: mix, at: Date.now() }));
+          } catch (err) {}
+          location.href = target;
+        });
+        return;
+      }
       var here = !!document.querySelector('[data-router-wrapper]');
-      if (location.pathname === '/' || location.pathname.indexOf('/welcome') === 0) root.classList.add('mp-quiet');
+      if (location.pathname === '/' || location.pathname.indexOf('/welcome') === 0 || location.pathname.indexOf('/360') === 0) root.classList.add('mp-quiet');
       var color = colorFor(url.pathname);
       cover(color);
       root.classList.add('mp-leaving');
@@ -421,7 +581,7 @@
    router cannot swap in, so load it as a page */
 (function () {
   addEventListener('popstate', function (e) {
-    if (location.pathname !== '/' && location.pathname.indexOf('/welcome') !== 0) return;
+    if (location.pathname !== '/' && location.pathname.indexOf('/welcome') !== 0 && location.pathname.indexOf('/360') !== 0) return;
     if (!document.querySelector('[data-router-wrapper]')) return;
     e.stopImmediatePropagation();
     location.reload();
@@ -439,9 +599,10 @@
     H.redirect = function (u) {
       try {
         var path = new URL(u, location.href).pathname;
-        if (path === '/' || path.indexOf('/welcome') === 0) {
+        if (path === '/' && window.__mpTitleCurtain) { window.__mpTitleCurtain('/'); return false; }
+        if (path === '/' || path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) {
           document.documentElement.classList.add('mp-curtain', 'mp-leaving', 'mp-quiet');
-          setTimeout(function () { location.href = '/'; }, 200);
+          setTimeout(function () { location.href = path.indexOf('/welcome') === 0 ? '/360/' : path; }, 200);
           return false;
         }
       } catch (e) {}
