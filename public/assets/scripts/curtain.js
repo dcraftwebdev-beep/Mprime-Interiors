@@ -392,8 +392,8 @@
       var go = function () { var held = Date.now() - ((tcArrive && tcArrive.at) || 0); setTimeout(function () { root.classList.remove('mp-curtain'); tcRelease(); }, Math.max(300, 1000 - held)); };
       // the 360 view waits for its scene; a 3D engine page for its first frames; any other page is drawn from its own
       // markup, so it lifts as soon as that is ready rather than after every photo and video has loaded
-      var cap = location.pathname.indexOf('/360') === 0 ? 12000 : document.querySelector('[data-router-wrapper]') ? 3000 : 600;
-      if (document.readyState === 'complete') go();
+      var cap = location.pathname.indexOf('/360') === 0 ? 12000 : document.querySelector('[data-router-wrapper]') ? 3000 : 0;
+      if (document.readyState === 'complete' || !cap) go();
       else { var once = false; var g2 = function () { if (!once) { once = true; go(); } }; addEventListener('load', g2, { once: true }); setTimeout(g2, cap); }
       return;
     }
@@ -438,7 +438,7 @@
       setTimeout(lift, 12000);
       return;
     }
-    setTimeout(lift, own || engine ? 60 : 450);
+    setTimeout(lift, own || engine ? 60 : 120);
   }
 
   if (arriving) {
