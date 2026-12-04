@@ -534,7 +534,6 @@
     var r = window.__residence; if (r && r.music && r.music.on === false) return true;
     return false;
   }
-  function active() { var u = navigator.userActivation; return !u || u.hasBeenActive; }
   function load() {
     if (loading) return loading;
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -548,9 +547,18 @@
     var A = window.store && window.store.Audio;
     if (A && A.play) { try { A.play({ key: 'audio.hover', isInteraction: true }); } catch (e) {} return; }
     if (!buf) { load(); return; }
-    if (ctx.state === 'suspended') ctx.resume();
-    var s = ctx.createBufferSource(), g = ctx.createGain();
-    s.buffer = buf; g.gain.value = VOL; s.connect(g); g.connect(ctx.destination); s.start(0, AT, LEN);
+    var go = function () {
+      if (ctx.state !== 'running') return;
+      var s = ctx.createBufferSource(), g = ctx.createGain();
+      s.buffer = buf; g.gain.value = VOL; s.connect(g); g.connect(ctx.destination); s.start(0, AT, LEN);
+    };
+    // a visitor who clicked on an earlier page of the site may play sound at once (the browser remembers the site);
+    // otherwise resume() waits silently for the first click and nothing is queued up
+    if (ctx.state === 'suspended') {
+      var asked = Date.now(), r = ctx.resume();
+      if (r && r.then) r.then(function () { if (Date.now() - asked < 400) go(); }, function () {});
+    }
+    else go();
   }
   // own sounds: tagged parts, the 3D site's menu, the Residence's own buttons
   function own(el) { return el.closest('[data-audio-enter],[data-audio-click],.js-menu-item,[data-built]'); }
@@ -558,13 +566,17 @@
     if (e.pointerType && e.pointerType !== 'mouse') return;
     var el = e.target && e.target.closest && e.target.closest(SEL); if (!el) return;
     if (e.relatedTarget && el.contains(e.relatedTarget)) return; // moving inside the same button
-    if (own(el) || off() || !active()) return;
+    if (own(el) || off()) return;
     var now = Date.now(); if (now - last < 70) return; last = now;
     play();
   }, true);
   // get the file ready at the first click or key press, so the next hover already has it
   function warm() { if (!(window.store && window.store.Audio)) { load(); if (ctx && ctx.state === 'suspended') ctx.resume(); } }
   addEventListener('pointerdown', warm, { once: true, passive: true, capture: true });
+  // and ready before then: a visitor coming from another page of the site already has sound allowed, so the first hover
+  // on this page should play (fetching and decoding needs no click)
+  var early = function () { if (!(window.store && window.store.Audio)) load(); };
+  if (document.readyState === 'complete') setTimeout(early, 600); else addEventListener('load', function () { setTimeout(early, 600); }, { once: true });
   addEventListener('keydown', warm, { once: true, capture: true });
 })();
 

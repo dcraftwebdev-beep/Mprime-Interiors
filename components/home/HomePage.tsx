@@ -357,22 +357,43 @@ export default function HomePage() {
         gsap.killTweensOf(lines);
         gsap.fromTo(lines, { yPercent: 110 }, { yPercent: 0, duration: 0.34, stagger: 0.07, ease: 'expo.out' });
         lines.forEach((l, k) => scramble(l, l.dataset.text || '', 0.34, k * 0.07));
-        gsap.to(tag, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'power3.out' });
       };
       const leave = () => {
         if (hovered === i) hovered = -1;
         c.classList.remove('is-on');
         gsap.killTweensOf(lines);
         gsap.to(lines, { yPercent: 110, duration: 0.22, ease: 'power2.in' });
-        gsap.to(tag, { autoAlpha: 0, scale: 0.6, duration: 0.22, ease: 'power2.in' });
       };
       c.addEventListener('pointerenter', enter);
       c.addEventListener('pointerleave', leave);
       killers.push(() => { c.removeEventListener('pointerenter', enter); c.removeEventListener('pointerleave', leave); });
     });
-    const follow = (e: PointerEvent) => { tx(e.clientX); ty(e.clientY); };
+    // the tag shows only while the pointer is on a photo itself (not the caption or the space under the strip), checked
+    // on every move and, as the strip drifts under a still pointer, a few times a second
+    let tagOn = false;
+    let px = -1;
+    let py = -1;
+    const setTag = (on: boolean) => {
+      if (on === tagOn) return;
+      tagOn = on;
+      gsap.killTweensOf(tag, 'opacity,visibility,scale');
+      if (on) gsap.to(tag, { autoAlpha: 1, scale: 1, duration: 0.3, ease: 'power3.out' });
+      else gsap.to(tag, { autoAlpha: 0, scale: 0.6, duration: 0.22, ease: 'power2.in' });
+    };
+    const overPhoto = (t: EventTarget | null) => !dragging && t instanceof Element && !!t.closest('.hm-card-frame');
+    const follow = (e: PointerEvent) => {
+      px = e.clientX; py = e.clientY;
+      tx(px); ty(py);
+      if (fine) setTag(overPhoto(e.target));
+    };
+    const recheck = () => { if (fine && px >= 0) setTag(overPhoto(document.elementFromPoint(px, py))); };
+    const outOfPage = (e: PointerEvent) => { if (!e.relatedTarget) { px = -1; setTag(false); } };
+    const tagTimer = window.setInterval(recheck, 200);
     window.addEventListener('pointermove', follow);
-    killers.push(() => window.removeEventListener('pointermove', follow));
+    document.addEventListener('pointerout', outOfPage);
+    const offTag = () => setTag(false);
+    window.addEventListener('blur', offTag);
+    killers.push(() => { window.removeEventListener('blur', offTag); window.removeEventListener('pointermove', follow); document.removeEventListener('pointerout', outOfPage); clearInterval(tagTimer); });
     // a finger on the strip holds the drift
     const hold = () => { held = true; };
     const release = () => { held = false; };
