@@ -171,6 +171,7 @@ export default function HomePage() {
     const cards = qa('.hm-card');
     const frames = qa('.hm-card-frame');
     const media = qa('.hm-card-media');
+    const caps = qa('.hm-card-cap');
     const n = cards.length;
     let W = 0, H = 0, col = 0, total = 0, off = 0;
     let pos = 0, target = 0, speed = 0, dir = 1, hovered = -1, held = false, dragging = false, thrown: gsap.core.Tween | null = null;
@@ -209,6 +210,8 @@ export default function HomePage() {
         cards[i].style.transform = `translate3d(${x + off}px,0,0)`;
         cards[i].style.width = `${col}px`;
         frames[i].style.height = `${h}px`;
+        // the caption follows the frame's foot by a transform, so a frame changing height moves no layout
+        if (caps[i]) caps[i].style.transform = `translate3d(0,${h}px,0)`;
         media[i].style.transform = `translate3d(${v}px,0,0)`;
         media[i].style.height = `${H}px`;
       }
@@ -464,6 +467,15 @@ export default function HomePage() {
         glr.uploadText(key, c);
       };
       const keys = new Map<HTMLElement, string>();
+      // each photo is decoded off the main thread first, then handed to WebGL one a frame, so no frame does all of them
+      const asked = new Set<number>(), decoded = new Set<number>();
+      const prepare = (i: number) => {
+        const im = imgs[i];
+        if (asked.has(i) || !im.complete || !im.naturalWidth) return;
+        asked.add(i);
+        const ok = () => { decoded.add(i); };
+        if (im.decode) im.decode().then(ok, ok); else ok();
+      };
 
       // the same lens over the page's own text (welcome copy, captions, button, footer): an SVG displacement that
       // follows the pointer, switched on only while the lens is showing, so the text stays crisp the rest of the time
@@ -506,12 +518,14 @@ export default function HomePage() {
 
         const sr = strip.getBoundingClientRect();
         const list: GLCard[] = [];
+        let sent = false;
         for (let i = 0; i < n; i++) {
           const L = lay[i];
           if (!L) continue;
           const x = sr.left + L.x;
           if (x > VW || x + col < 0) continue;
-          glr.upload(i, imgs[i]);
+          prepare(i);
+          if (!sent && decoded.has(i) && glr.upload(i, imgs[i])) sent = true;
           const z = (cards[i] as HTMLElement & { _z?: number });
           z._z = (z._z ?? 1) + ((hovered === i ? 1.08 : 1) - (z._z ?? 1)) * (1 - Math.pow(0.92, dt));
           list.push({ tex: i, x, y: sr.top, w: col - GAP, h: L.h, mx: x - 0.15 * col + L.v, mw: 1.3 * col, mh: H, zoom: z._z });
@@ -576,7 +590,7 @@ export default function HomePage() {
     }
 
     // the photos the first screen shows: the counter waits for them
-    const first = qa<HTMLImageElement>('.hm-card img').slice(0, 6);
+    const first = qa<HTMLImageElement>('.hm-card img').slice(0, 4);
     let loaded = false;
     const allIn = Promise.all(first.map((img) => (img.complete ? Promise.resolve() : new Promise<void>((r) => { img.onload = img.onerror = () => r(); }))));
     allIn.then(() => { loaded = true; });
@@ -798,7 +812,7 @@ export default function HomePage() {
         .hm-card-media { position: absolute; left: -15%; top: 0; width: 130%; display: block; will-change: transform; }
         .hm-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1); transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1); pointer-events: none; }
         .hm-card.is-on .hm-card-media img { transform: scale(1.08); }
-        .hm-card-cap { display: block; padding: 10px 12px 0; pointer-events: none; }
+        .hm-card-cap { position: absolute; left: 0; right: 0; top: 0; display: block; padding: 10px 12px 0; pointer-events: none; }
         .hm-card-cap { visibility: hidden; }
         .hm-ready .hm-card-cap { visibility: visible; }
         .hm-card-name { font: 500 clamp(16px, 0.75vw + 9px, 24px)/0.9 var(--sans); letter-spacing: -0.02em; }

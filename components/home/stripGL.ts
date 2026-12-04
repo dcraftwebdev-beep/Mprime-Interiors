@@ -137,8 +137,9 @@ export function createStripGL(canvas: HTMLCanvasElement, bg: [number, number, nu
   const hasText = (key: string) => words.has(key);
   let W = 1, H = 1, PW = 1, PH = 1;
 
+  // true when this call put the photo on the GPU (the page sends at most one a frame)
   function upload(i: number, img: HTMLImageElement) {
-    if (textures[i] || !img.complete || !img.naturalWidth) return;
+    if (textures[i] || !img.complete || !img.naturalWidth) return false;
     const t = gl!.createTexture()!;
     gl!.bindTexture(gl!.TEXTURE_2D, t);
     gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, false);
@@ -150,6 +151,7 @@ export function createStripGL(canvas: HTMLCanvasElement, bg: [number, number, nu
     gl!.texParameteri(gl!.TEXTURE_2D, gl!.TEXTURE_WRAP_T, gl!.CLAMP_TO_EDGE);
     if (aniso && maxAniso) gl!.texParameterf(gl!.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
     textures[i] = { t, w: img.naturalWidth, h: img.naturalHeight };
+    return true;
   }
 
   function resize(w: number, h: number, dpr: number) {
