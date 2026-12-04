@@ -23,8 +23,9 @@ export default function Home() {
         <meta key="og:image:width" property="og:image:width" content="1200" />
         <meta key="og:image:height" property="og:image:height" content="630" />
         <meta key="og:image:alt" property="og:image:alt" content="Luxury bedroom interior with a crystal chandelier, designed by M Prime Interiors" />
-        {/* the strip's first photos, fetched early */}
-        <link rel="preload" as="image" href="/assets/home/modern-dining-room-interior-design.webp" type="image/webp" />
+        {/* the wordmark's weight, which phones draw at once. (The strip's first photos need no line here: React writes
+            a preload for each of them, the first at high priority; see HomePage) */}
+        <link key="hm-font" rel="preload" as="font" type="font/woff2" crossOrigin="" href="/assets/fonts/mprime/geist-latin-500-normal.woff2" />
       </Head>
       <GlobalStyles bg="#edeee5" />
       <HomePage />

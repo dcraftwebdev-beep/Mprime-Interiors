@@ -9,12 +9,36 @@ const inline = (file: string) => {
   try { return fs.readFileSync(path.join(process.cwd(), 'public/assets/scripts', file), 'utf8'); } catch { return null; }
 };
 
-type Props = DocumentInitialProps & { bodyClass: string };
+// minified once per build (the "Minify JavaScript" audit); the source stays readable in public/assets/scripts
+type Inlined = Record<string, string | null>;
+let inlined: Promise<Inlined> | null = null;
+const INLINE = ['curtain.js', 'site-lists.js'];
+function loadInlined(): Promise<Inlined> {
+  if (inlined) return inlined;
+  inlined = (async () => {
+    const out: Inlined = {};
+    for (const f of INLINE) {
+      const src = inline(f);
+      out[f] = src;
+      if (!src || process.env.NODE_ENV !== 'production') continue;
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { minify } = require('next/dist/compiled/terser') as { minify: (c: string, o: object) => Promise<{ code?: string }> };
+        const r = await minify(src, { compress: true, mangle: true });
+        if (r.code) out[f] = r.code;
+      } catch { /* the readable copy */ }
+    }
+    return out;
+  })();
+  return inlined;
+}
+
+type Props = DocumentInitialProps & { bodyClass: string; scripts: Inlined };
 
 export default class MyDocument extends Document<Props> {
   static async getInitialProps(ctx: DocumentContext): Promise<Props> {
     const initial = await Document.getInitialProps(ctx);
-    return { ...initial, bodyClass: '' };
+    return { ...initial, bodyClass: '', scripts: await loadInlined() };
   }
 
   render() {
@@ -23,8 +47,8 @@ export default class MyDocument extends Document<Props> {
       <Html lang="en-GB" className="asscroll-disabled">
         <Head>
           {/* page curtain: hides full page loads, see public/assets/scripts/curtain.js */}
-          {(() => { const c = inline('curtain.js'); return c ? <script dangerouslySetInnerHTML={{ __html: c }} /> : <script src="/assets/scripts/curtain.js" />; })()}
-          {(() => { const c = inline('site-lists.js'); return c ? <script dangerouslySetInnerHTML={{ __html: c }} /> : <script src="/assets/scripts/site-lists.js" />; })()}
+          {(() => { const c = this.props.scripts?.['curtain.js'] ?? inline('curtain.js'); return c ? <script dangerouslySetInnerHTML={{ __html: c }} /> : <script src="/assets/scripts/curtain.js" />; })()}
+          {(() => { const c = this.props.scripts?.['site-lists.js'] ?? inline('site-lists.js'); return c ? <script dangerouslySetInnerHTML={{ __html: c }} /> : <script src="/assets/scripts/site-lists.js" />; })()}
           {/* faster page changes: pages fetched or prerendered before the click (public/assets/scripts/route-speed.js) */}
           <script src="/assets/scripts/route-speed.js?v=1" defer />
           <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page', 'mp-home-page', 'mp-tour-page'].includes(bodyClass)} late={bodyClass === 'mp-home-page'} />

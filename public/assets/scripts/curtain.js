@@ -551,7 +551,7 @@
   // after the page has loaded and the browser is idle, so it never competes with the first screen
   var add = function () {
     if (document.querySelector('script[src*="concierge.js"]')) return;
-    var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=12'; s.defer = true;
+    var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=13'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
   };
   var later = function () { if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 2500 }); else setTimeout(add, 1200); };

@@ -46,7 +46,7 @@ const SLIDES: { file: string; alt: string }[] = [
   { file: 'warm-cafe-corner-interior-lighting', alt: 'Quiet cafe corner with a wooden table, a potted plant and soft window light' },
 ];
 
-type Item = { title: string; category: string; link: string; src: string; alt: string };
+type Item = { title: string; category: string; link: string; src: string; small: string; alt: string };
 const ITEMS: Item[] = PROJECTS.map((p, i: number) => {
   const sl = SLIDES[i % SLIDES.length];
   return {
@@ -54,9 +54,14 @@ const ITEMS: Item[] = PROJECTS.map((p, i: number) => {
     category: String(p.category),
     link: p.link,
     src: `/assets/home/${sl.file}.webp`,
+    // a 640px copy for phones
+    small: `/assets/home/${sl.file}-640.webp`,
     alt: sl.alt,
   };
 });
+
+// the photos' shown width: about 80% of a phone screen (the photo slides inside a frame 30% wider), 40% on larger screens
+const SIZES = '(max-width: 767px) 80vw, 40vw';
 
 // heights of a photo by its place in the strip, in columns from the left edge (from one column off screen)
 const STEPS = [60, 70, 80, 90, 100];
@@ -155,6 +160,10 @@ export default function HomePage() {
     const qa = <T extends Element = HTMLElement>(s: string) => Array.from(el.querySelectorAll(s)) as unknown as T[];
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desk = window.matchMedia('(min-width: 768px)');
+    // a phone opens without the loader and without WebGL: the page is drawn from the first paint and its entrance runs
+    // in CSS (the phone rules in the styles below), so nothing waits for this script
+    const phone = !desk.matches;
+    if (!phone) el.classList.add('hm-desk');
     const killers: (() => void)[] = [];
 
     /* ---------- the strip ---------- */
@@ -406,7 +415,7 @@ export default function HomePage() {
     /* ---------- WebGL: the photos and the wordmark through the water lens (as on the reference site) ---------- */
     const canvas = q<HTMLCanvasElement>('.hm-gl');
     const rgb: [number, number, number] = [0xed / 255, 0xee / 255, 0xe5 / 255];
-    const glr = reduce ? null : createStripGL(canvas, rgb);
+    const glr = reduce || phone ? null : createStripGL(canvas, rgb);
     // the click ring (the reference's surface pulse): 0.9s, opens out, a project opens 0.55s in
     let pulse: { x: number; y: number; at: number } | null = null;
     if (glr) {
@@ -557,8 +566,10 @@ export default function HomePage() {
     const markLetters = qa('.hm-mark-l, .hm-mark-sub');
     const extras = qa('[data-rise]');
 
-    gsap.set(markLetters, { yPercent: 130 });
-    gsap.set(extras, { yPercent: 110 });
+    if (!phone) {
+      gsap.set(markLetters, { yPercent: 130 });
+      gsap.set(extras, { yPercent: 110 });
+    }
 
     // the photos the first screen shows: the counter waits for them
     const first = qa<HTMLImageElement>('.hm-card img').slice(0, 6);
@@ -587,7 +598,20 @@ export default function HomePage() {
     // intro is skipped and its entrance plays as the curtain lifts
     const tc = (window as unknown as { __mpTc?: { arrived: boolean; released: boolean } }).__mpTc;
     const underCurtain = document.documentElement.classList.contains('mp-tc-on') || !!tc?.arrived;
-    if (underCurtain && !reduce) {
+    if (phone) {
+      el.classList.add('hm-shown');
+      loader.style.display = 'none';
+      wipe.classList.add('is-in');
+      // under the title curtain the CSS entrance waits (paused) until the curtain lifts
+      let went = false;
+      const go = () => { if (went) return; went = true; el.classList.add('hm-go'); started = true; speed = DRIFT; };
+      if (!underCurtain || reduce || tc?.released) go();
+      else {
+        window.addEventListener('mp:tc-release', go, { once: true });
+        const fallback = window.setTimeout(go, 8000);
+        killers.push(() => { window.removeEventListener('mp:tc-release', go); clearTimeout(fallback); });
+      }
+    } else if (underCurtain && !reduce) {
       el.classList.add('hm-shown');
       loader.style.display = 'none';
       let went = false;
@@ -612,15 +636,15 @@ export default function HomePage() {
       const c = { v: 0 };
       const show = () => { count.textContent = String(Math.round(c.v)).padStart(3, '0'); };
       const tl = gsap.timeline();
-      tl.to(mask, { yPercent: 0, y: 0, duration: 0.9, ease: 'expo.inOut' }, 0.3)
+      tl.to(mask, { yPercent: 0, y: 0, duration: 0.8, ease: 'expo.inOut' }, 0.05)
         // the page is drawn only once the panel covers the screen, so it is never seen before the loader
-        .add(() => el.classList.add('hm-shown'), 1.2)
-        .to(lWord, { yPercent: 0, duration: 1, ease: 'expo.out' }, 0.7)
-        .to(lSerif, { yPercent: 0, duration: 1, ease: 'expo.out' }, 1.0)
-        .add(() => scramble(lSerif, lSerif.dataset.text || '', 1), 1.0)
-        .add(() => { glitchCall = gsap.delayedCall(0.45, glitch); }, 1.0)
-        .set(count, { autoAlpha: 1 }, 0.9)
-        .to(c, { v: 86 + Math.random() * 7, duration: 1.5, ease: 'none', onUpdate: show }, 0.9)
+        .add(() => el.classList.add('hm-shown'), 0.85)
+        .to(lWord, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.4)
+        .to(lSerif, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.65)
+        .add(() => scramble(lSerif, lSerif.dataset.text || '', 0.8), 0.65)
+        .add(() => { glitchCall = gsap.delayedCall(0.45, glitch); }, 0.65)
+        .set(count, { autoAlpha: 1 }, 0.55)
+        .to(c, { v: 86 + Math.random() * 7, duration: 1.0, ease: 'none', onUpdate: show }, 0.55)
         .add(() => {
           tl.pause();
           const finish = () => {
@@ -666,10 +690,10 @@ export default function HomePage() {
         <h2 className="hm-sr">Selected projects</h2>
         <div className="hm-strip">
           {ITEMS.map((p, i) => (
-            <a key={p.link} href={p.link} className="hm-card" aria-label={`${p.title}, ${p.category}`} draggable={false}>
+            <a key={p.link} href={p.link} className="hm-card" aria-label={`${p.title}, ${p.category}`} draggable={false} style={{ ['--i' as string]: i }}>
               <span className="hm-card-frame">
                 <span className="hm-card-media">
-                  <img src={p.src} alt={p.alt} draggable={false} decoding="async" loading={i < 8 ? 'eager' : 'lazy'} />
+                  <img src={p.src} srcSet={`${p.small} 640w, ${p.src} 1100w`} sizes={SIZES} alt={p.alt} draggable={false} decoding="async" loading={i < 8 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : i < 4 ? undefined : 'low'} />
                 </span>
               </span>
               <span className="hm-card-cap" aria-hidden="true">
@@ -687,7 +711,7 @@ export default function HomePage() {
             <span className="hm-mark-text">
               {[...'M PRIME'].map((ch, i) => (
                 <span key={i} className="hm-mark-mask" data-gl-open="">
-                  <span className="hm-mark-l" data-gl-text="">{ch === ' ' ? ' ' : ch}</span>
+                  <span className="hm-mark-l" data-gl-text="" style={{ ['--k' as string]: i }}>{ch === ' ' ? ' ' : ch}</span>
                 </span>
               ))}
             </span>
@@ -698,7 +722,7 @@ export default function HomePage() {
             <h1 className="hm-title"><span className="hm-sr">M Prime Interiors. </span>{TITLE}</h1>
             <p className="hm-desc">{DESC.join(' ')}</p>
             <span className="hm-mask-line hm-mask-btn hm-cta">
-              <span data-rise="">
+              <span data-rise="" style={{ ['--k' as string]: 0 }}>
                 <SiteLink className="sb sb--dark hm-360" href="/360/" aria-label="360 view" data-curtain-title="360 View">
                   <span className="sb-fill" aria-hidden="true" />
                   <span className="sb-inner">
@@ -713,13 +737,13 @@ export default function HomePage() {
 
         <footer className="hm-foot">
           <span className="hm-mask-line">
-            <span data-rise="" className="hm-foot-row">
+            <span data-rise="" className="hm-foot-row" style={{ ['--k' as string]: 1 }}>
               <span>© 2026 M Prime Interiors</span><i>|</i><span>Coimbatore, Madurai, Chennai</span><i>|</i>
               <a href="mailto:mprimearchitects@gmail.com">mprimearchitects@gmail.com</a>
             </span>
           </span>
           <span className="hm-mask-line">
-            <span data-rise="" className="hm-foot-row">
+            <span data-rise="" className="hm-foot-row" style={{ ['--k' as string]: 2 }}>
               <a href="#" rel="nofollow">Instagram</a><i>|</i><a href="#" rel="nofollow">LinkedIn</a>
             </span>
           </span>
@@ -866,6 +890,38 @@ export default function HomePage() {
           .hm-foot { font-size: 10px; line-height: 18px; flex-direction: column; align-items: flex-start; gap: 0; }
           .hm-foot .hm-mask-line:first-child .hm-foot-row > :nth-child(n+2) { display: none; }
           .hm-card-cap { display: none; }
+
+          /* a phone: no loader, the page is drawn at once. Until the script measures, the strip and the wordmark take
+             the same places it gives them (the strip's columns, the first photo one step shorter, the wordmark
+             fitted to the width), so nothing moves when it takes over */
+          .hm { --col: calc((100vw - 56px) * 0.75 + 24px); }
+          .hm-loader { display: none; }
+          .hm:not(.hm-desk) .hm-page { visibility: visible; }
+          .hm-card { width: var(--col); transform: translate3d(calc(16px + var(--i) * var(--col)), 0, 0); }
+          .hm-card-frame { height: 100%; }
+          .hm-card-media { height: 100%; }
+          .hm-card:first-child .hm-card-frame { height: 90%; }
+          .hm-card:first-child .hm-card-media { height: 111.12%; }
+          .hm-mark-text { font-size: calc((100vw - 32px) * 0.2611); }
+          .hm-mark-sub { font-size: calc((100vw - 32px) * 0.10444); letter-spacing: calc((100vw - 32px) * 0.05646); }
+        }
+        /* the phone's entrance, in CSS so it starts with the first paint: the wordmark's letters rise one after
+           another, the words uncover, the button and footer rise. Held while the title curtain is still down */
+        @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+          .hm:not(.hm-desk) .hm-mark-l { animation: hm-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.15s + var(--k) * 0.04s) backwards; }
+          .hm:not(.hm-desk) .hm-mark-sub { animation: hm-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.4s backwards; }
+          .hm:not(.hm-desk) [data-rise] { animation: hm-rise 1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.4s + var(--k) * 0.05s) backwards; }
+          .hm:not(.hm-desk) .hm-wipe { animation: hm-wipe 1.8s cubic-bezier(0.3, 0.7, 0.2, 1) 0.15s both; }
+          html.mp-tc-on .hm:not(.hm-go) :is(.hm-mark-l, .hm-mark-sub, [data-rise], .hm-wipe) { animation-play-state: paused; }
+        }
+        @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+          .hm-wipe { -webkit-mask-position: 0% 0%; mask-position: 0% 0%; filter: none; opacity: 1; transition: none; }
+        }
+        @keyframes hm-up { from { transform: translateY(130%); } }
+        @keyframes hm-rise { from { transform: translateY(110%); } }
+        @keyframes hm-wipe {
+          from { -webkit-mask-position: 100% 100%; mask-position: 100% 100%; filter: blur(5px); opacity: 0.25; }
+          to { -webkit-mask-position: 0% 0%; mask-position: 0% 0%; filter: blur(0); opacity: 1; }
         }
       `}</style>
     </div>
