@@ -574,7 +574,14 @@ export default function AboutPage() {
           .ab-col-b { margin-top: 48px; }
           .ab-col .ab-group + .ab-group { margin-top: 48px; }
           .ab-accent-link { margin-top: 40px; }
-          .ab-end-text { font-size: max(28px, 8vw); }
+          /* the statement's lines are set for the wide desktop column: on a narrow screen it reads as one paragraph */
+          .ab-statement .ab-line-mask, .ab-statement .ab-line-mask > span { display: inline; }
+          /* the closing keeps its set lines, sized so the longest (FIRST LINE TO LAST CUSHION.) fits the width */
+          .ab-end-text { font-size: calc((100vw - 40px) / 15.5); }
+          .ab-end-text .ab-line-mask > span { white-space: nowrap; }
+          /* the showreel's caption: smaller, one line each, the two ends apart */
+          .ab-reel-cap { gap: 12px; font-size: 12px; }
+          .ab-reel-cap > span { white-space: nowrap; }
           .ab-end { padding-bottom: 140px; } /* (the closing buttons clear the chat button in the corner) */
         }
       `}</style>
@@ -671,8 +678,8 @@ export default function AboutPage() {
         <div className="ab-about-main">
           <p className="ab-xs"><span className="ab-sr">About us</span><span data-label="" aria-hidden="true">About us</span></p>
           <p className="ab-statement" data-lines="">
-            {ABOUT_LINES.map((l) => (
-              <span className="ab-line-mask" key={l}><span data-line="">{l}</span></span>
+            {ABOUT_LINES.map((l, k) => (
+              <React.Fragment key={l}>{k > 0 && ' '}<span className="ab-line-mask"><span data-line="">{l}</span></span></React.Fragment>
             ))}
           </p>
         </div>

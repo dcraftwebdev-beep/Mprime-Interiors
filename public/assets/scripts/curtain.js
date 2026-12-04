@@ -165,14 +165,21 @@
   function tcAnim(node, from, to, dur, delay, ease) {
     return node.animate([{ transform: from }, { transform: to }], { duration: dur, delay: delay || 0, easing: ease, fill: 'both' });
   }
-  var GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  function tcScramble(sp, final, at, dur) {
+  // the letters a name scrambles through: only its own (CONTACT runs through C, O, N, T and A), so the scramble always
+  // reads as that name settling and never spells another word
+  function tcPool(chars) {
+    var p = '';
+    chars.forEach(function (c) { c = c.toUpperCase(); if (/[A-Z0-9]/.test(c) && p.indexOf(c) < 0) p += c; });
+    return p || 'M';
+  }
+  function tcScramble(sp, final, at, dur, pool) {
+    var G = pool || final;
     if (!/[A-Za-z0-9]/.test(final)) return;
-    sp.textContent = GLYPHS[(Math.random() * 26) | 0];
+    sp.textContent = G[(Math.random() * G.length) | 0];
     var t0 = performance.now() + at;
     (function step(now) {
       if (now >= t0 + dur) { sp.textContent = final; return; }
-      if (now >= t0 && Math.random() < 0.6) sp.textContent = GLYPHS[(Math.random() * 26) | 0];
+      if (now >= t0 && Math.random() < 0.6) sp.textContent = G[(Math.random() * G.length) | 0];
       requestAnimationFrame(step);
     })(performance.now());
   }
@@ -188,7 +195,7 @@
     tcAnim(t.ci, 'translateY(130%)', 'translateY(0)', K, AT, EXPO_OUT);
     // the letters unscramble one after another across the rise, each for a third of it
     var Z = K / 3, n = (K - Z / 2) / Math.max(t.spans.length - 1, 1);
-    if (!reduce) t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], AT + i * n, Z); });
+    if (!reduce) t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], AT + i * n, Z, tcPool(t.chars)); });
     var C = reduce ? 0 : 1200, start = performance.now() + AT;
     (function count(now) {
       var p = C ? Math.min(Math.max((now - start) / C, 0), 1) : 1;
@@ -223,7 +230,7 @@
       var tcWave = function () {
         if (!tcShown) return;
         var t = tcShown, n = 500 / Math.max(t.spans.length - 1, 1);
-        t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], i * n, 330); });
+        t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], i * n, 330, tcPool(t.chars)); });
       };
       setTimeout(tcWave, 150);
       tcShown.wave = setInterval(tcWave, 1600);
