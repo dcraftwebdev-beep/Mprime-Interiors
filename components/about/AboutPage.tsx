@@ -249,11 +249,7 @@ export default function AboutPage() {
       }, 800);
       off.push(() => clearInterval(pulse));
 
-      // the description: its words rise from 110% into place, 0.8 s, 0.012 s apart
-      const words = [...el.querySelectorAll<HTMLElement>('.ab-intro-text .ab-w > span')];
-      gsap.set(words, { yPercent: 110 });
-      const intro = el.querySelector('.ab-intro-text');
-      if (intro) onView([intro], () => { tweens.push(gsap.to(words, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.012 })); });
+      // the description is uncovered by the project pages' paragraph reveal (text-reveal.js, through its dom2webgl mark)
 
       // pictures wipe open from alternate sides and settle from 120%: in the text half a second after the words, 0.6 s;
       // the showreel 1.2 s
@@ -454,8 +450,7 @@ export default function AboutPage() {
         .ab-hero { background: var(--cream); }
         .ab-intro { padding-top: 100px; }
         .ab-intro-text { margin: 20px 0 0; font: 400 var(--lg)/1 var(--sans); letter-spacing: -0.02em; }
-        .ab-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
-        .ab-w > span { display: inline-block; }
+        .ab-intro-shown { display: block; }
         .ab-credits { padding-top: 160px; padding-bottom: 160px; row-gap: 60px; align-items: start; }
         .ab-cr-a { grid-column: 2 / span 2; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
         .ab-cr-year { margin: 0; font: 400 var(--sm)/1.3 var(--sans); }
@@ -621,9 +616,7 @@ export default function AboutPage() {
             <p className="ab-xs"><span className="ab-sr">Description</span><span data-label="" aria-hidden="true">Description</span></p>
             <p className="ab-intro-text">
               <span className="ab-sr">{INTRO}</span>
-              <span aria-hidden="true">
-                {INTRO.split(' ').map((w, i) => <React.Fragment key={i}>{i > 0 && ' '}<span className="ab-w"><span>{w}</span></span></React.Fragment>)}
-              </span>
+              <span aria-hidden="true" className="ab-intro-shown" {...{ dom2webgl: 'c:TextReveal' }} style={{ visibility: 'visible' }} suppressHydrationWarning>{INTRO}</span>
             </p>
           </div>
         </div>

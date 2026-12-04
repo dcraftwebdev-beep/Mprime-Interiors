@@ -617,7 +617,7 @@
 /* the project pages' paragraph reveal, on the text itself (text-reveal.js) */
 (function () {
   if (document.querySelector('script[src*="text-reveal.js"]')) return;
-  var s = document.createElement('script'); s.src = '/assets/scripts/text-reveal.js?v=1'; s.defer = true;
+  var s = document.createElement('script'); s.src = '/assets/scripts/text-reveal.js?v=2'; s.defer = true;
   (document.head || document.documentElement).appendChild(s);
 })();
 

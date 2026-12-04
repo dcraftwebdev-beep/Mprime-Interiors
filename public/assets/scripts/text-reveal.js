@@ -16,9 +16,9 @@
   var SEL = '[dom2webgl="c:TextReveal"]';
   var css =
     '.mp-tr{-webkit-mask-image:linear-gradient(125deg,#000 0%,#000 42%,rgba(0,0,0,0) 58%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(125deg,#000 0%,#000 42%,rgba(0,0,0,0) 58%,rgba(0,0,0,0) 100%);' +
-    '-webkit-mask-size:320% 320%;mask-size:320% 320%;-webkit-mask-position:100% 100%;mask-position:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:blur(5px);opacity:.25}' +
+    '-webkit-mask-size:320% 320%;mask-size:320% 320%;-webkit-mask-position:100% 100%;mask-position:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;filter:blur(6px);opacity:0}' +
     '.mp-tr.is-in{-webkit-mask-position:0% 0%;mask-position:0% 0%;filter:blur(0);opacity:1;' +
-    'transition:-webkit-mask-position 2.2s cubic-bezier(.3,.7,.2,1),mask-position 2.2s cubic-bezier(.3,.7,.2,1),filter 1.6s ease,opacity 1.2s ease}';
+    'transition:-webkit-mask-position 1.1s cubic-bezier(.25,.8,.25,1),mask-position 1.1s cubic-bezier(.25,.8,.25,1),filter .9s ease,opacity .5s ease}';
   var st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   var io = new IntersectionObserver(function (entries) {
@@ -27,7 +27,7 @@
       var el = e.target; io.unobserve(el);
       requestAnimationFrame(function () { el.classList.add('is-in'); });
       // once uncovered, drop the mask so the text is plain again
-      setTimeout(function () { el.classList.remove('mp-tr', 'is-in'); }, 2600);
+      setTimeout(function () { el.classList.remove('mp-tr', 'is-in'); }, 1300);
     });
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.05 });
 
