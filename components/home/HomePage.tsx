@@ -720,9 +720,8 @@ export default function HomePage() {
                 </span>
               </span>
               <span className="hm-card-cap" aria-hidden="true">
-                {p.title.toUpperCase().split(' ').map((w, k) => (
-                  <span key={k} className="hm-mask-line"><span className="hm-card-name" data-line="" data-text={w}>{w}</span></span>
-                ))}
+                {/* the name on one line (it rises and unscrambles as one) */}
+                <span className="hm-mask-line"><span className="hm-card-name" data-line="" data-text={p.title.toUpperCase()}>{p.title.toUpperCase()}</span></span>
                 <span className="hm-mask-line"><span className="hm-card-cat" data-line="" data-text={p.category.toUpperCase()}>{p.category.toUpperCase()}</span></span>
               </span>
             </a>
@@ -820,7 +819,7 @@ export default function HomePage() {
         .hm-card-cap { position: absolute; left: 0; right: 0; top: 0; display: block; padding: 10px 12px 0; pointer-events: none; }
         .hm-card-cap { visibility: hidden; }
         .hm-ready .hm-card-cap { visibility: visible; }
-        .hm-card-name { font: 500 clamp(16px, 0.75vw + 9px, 24px)/0.9 var(--sans); letter-spacing: -0.02em; }
+        .hm-card-name { font: 500 clamp(16px, 0.75vw + 9px, 24px)/0.9 var(--sans); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.08em; }
         .hm-card-cat { margin-top: 5px; font: 400 11px/1.2 var(--sans); letter-spacing: 0.04em; opacity: 0.7; }
 
         /* the bottom: wordmark on the left, the words on the right */

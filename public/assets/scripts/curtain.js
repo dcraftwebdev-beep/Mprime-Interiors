@@ -218,12 +218,23 @@
     tcShown = tcBuild(tcArrive.title, tcArrive.mix || '', true);
     // for the page's own code, which may mount after the curtain has already lifted
     window.__mpTc = { arrived: true, released: false };
+    // while the page loads under it, the name keeps unscrambling: a wave across the letters every 1.6 s
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var tcWave = function () {
+        if (!tcShown) return;
+        var t = tcShown, n = 500 / Math.max(t.spans.length - 1, 1);
+        t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], i * n, 330); });
+      };
+      setTimeout(tcWave, 150);
+      tcShown.wave = setInterval(tcWave, 1600);
+    }
   }
   // the panel leaves upward, the name and the counter just ahead of it
   function tcRelease() {
     var t = tcShown;
     if (!t) return;
     tcShown = null;
+    clearInterval(t.wave);
     if (window.__mpTc) window.__mpTc.released = true;
     try { window.dispatchEvent(new Event('mp:tc-release')); } catch (e) {}
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -393,8 +404,16 @@
       // the 360 view waits for its scene; a 3D engine page for its first frames; any other page is drawn from its own
       // markup, so it lifts as soon as that is ready rather than after every photo and video has loaded
       var cap = location.pathname.indexOf('/360') === 0 ? 12000 : document.querySelector('[data-router-wrapper]') ? 3000 : 0;
+      var once = false; var g2 = function () { if (!once) { once = true; go(); } };
+      // a page whose first screen is a film (marked data-tc-wait) keeps the name up until the film can play (at most 8 s)
+      var film = !cap && document.querySelector('video[data-tc-wait]');
+      if (film && film.readyState < 3 && !film.error) {
+        ['canplay', 'playing', 'error'].forEach(function (e) { film.addEventListener(e, g2, { once: true }); });
+        setTimeout(g2, 8000);
+        return;
+      }
       if (document.readyState === 'complete' || !cap) go();
-      else { var once = false; var g2 = function () { if (!once) { once = true; go(); } }; addEventListener('load', g2, { once: true }); setTimeout(g2, cap); }
+      else { addEventListener('load', g2, { once: true }); setTimeout(g2, cap); }
       return;
     }
     // two frames so the page underneath has painted its first state before the cover starts to fade

@@ -592,7 +592,9 @@ export default function AboutPage() {
       {/* 1 */}
       <div className="ab-film" aria-hidden="true">
         <div className="ab-film-zoom">
-          <video src={HERO_FILM} muted loop playsInline autoPlay preload="auto" />
+          {/* the still: the film's first frame, so the top is never black while the film loads; data-tc-wait: the page
+              change loader stays up until the film can play */}
+          <video src={HERO_FILM} poster="/assets/about/hero-film-poster.webp" muted loop playsInline autoPlay preload="auto" data-tc-wait="" />
         </div>
       </div>
       <div className="ab-film-space" aria-hidden="true" />
