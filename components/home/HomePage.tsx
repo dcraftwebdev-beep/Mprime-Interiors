@@ -853,7 +853,7 @@ export default function HomePage() {
         /* the bottom: wordmark on the left, the words on the right */
         .hm-bottom {
           position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap);
-          align-items: end; padding: 0 var(--gut) calc(var(--gut) + 24px + var(--gut) + 18px);
+          align-items: end; padding: 0 var(--gut) calc(var(--gut) + 24px + var(--gut) + 18px + clamp(20px, 4.5vh, 48px));
         }
         .hm-mark { grid-column: 1 / span 6; align-self: end; min-width: 0; }
         .hm-mark-text { display: inline-flex; transform-origin: 0 100%; white-space: nowrap; font: 500 100px/0.75 var(--sans); letter-spacing: 0.015em; text-transform: uppercase; }
@@ -927,14 +927,15 @@ export default function HomePage() {
           .hm-mark { grid-column: 1 / span 5; }
           .hm-copy { grid-column: 7 / span 6; } /* one empty column between the wordmark and the text */
         }
-        @media (max-height: 760px) and (min-width: 768px) { .hm { --strip: 55%; } }
+        @media (max-height: 880px) and (min-width: 768px) { .hm { --strip: 54%; } }
+        @media (max-height: 780px) and (min-width: 768px) { .hm { --strip: 48%; } }
         @media (max-width: 767px) {
           .hm { --strip: 50%; }
           /* the text below takes the height it needs and the strip gets the rest (never under a third of the screen),
              so on short phones the words never run up into the photos */
           .hm-strip { height: auto; flex: 1 1 0; min-height: 32%; max-height: var(--strip); }
           .hm-tag { display: none; }
-          .hm-bottom { flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding-top: 16px; padding-bottom: calc(var(--gut) + 36px + var(--gut) + 14px); }
+          .hm-bottom { flex: none; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding-top: 16px; padding-bottom: calc(var(--gut) + 36px + var(--gut) + 14px + 18px); }
           .hm-mark { order: 2; width: 100%; }
           .hm-copy { order: 1; }
           .hm-desc { font-size: 1rem; }
