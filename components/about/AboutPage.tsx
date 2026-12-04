@@ -297,10 +297,12 @@ export default function AboutPage() {
     let st: ScrollTrigger | null = null;
     const [b1, b2] = [...el.querySelectorAll<HTMLElement>('.ab-btn')];
     if (!still && b1 && b2) {
-      gsap.set(b1, { x: -60 }); gsap.set(b2, { x: 60 });
+      // (a shorter slide on phones, where the two buttons nearly fill the row and 60 px would put them off the screen)
+      const far = innerWidth < 768 ? 12 : 60;
+      gsap.set(b1, { x: -far }); gsap.set(b2, { x: far });
       st = ScrollTrigger.create({
         trigger: el.querySelector('.ab-btns'), start: 'top bottom', end: 'bottom bottom', scrub: true,
-        onUpdate: (s) => { const n = gsap.utils.interpolate(60, 0, s.progress); gsap.set(b1, { x: -n }); gsap.set(b2, { x: n }); },
+        onUpdate: (s) => { const n = gsap.utils.interpolate(far, 0, s.progress); gsap.set(b1, { x: -n }); gsap.set(b2, { x: n }); },
       });
     }
     // films and pictures drift a little inside their frames against the scroll
@@ -562,6 +564,18 @@ export default function AboutPage() {
           .ab-row > :nth-child(3) { display: none; }
           .ab-btns { margin-top: 40px; }
           .ab-reel-frame { aspect-ratio: 4 / 5; }
+          .ab-credits { row-gap: 48px; }
+          .ab-cr-b ul { margin-top: 20px; }
+          .ab-cr-row { grid-template-columns: 3.6rem minmax(0, 1fr) auto; }
+          .ab-reel-head { padding-top: 56px; padding-bottom: 56px; }
+          .ab-about { padding-top: 80px; padding-bottom: 80px; }
+          /* the service lists sit below the statement with room between them, never against it */
+          .ab-col-a { margin-top: 56px; }
+          .ab-col-b { margin-top: 48px; }
+          .ab-col .ab-group + .ab-group { margin-top: 48px; }
+          .ab-accent-link { margin-top: 40px; }
+          .ab-end-text { font-size: max(28px, 8vw); }
+          .ab-end { padding-bottom: 140px; } /* (the closing buttons clear the chat button in the corner) */
         }
       `}</style>
 

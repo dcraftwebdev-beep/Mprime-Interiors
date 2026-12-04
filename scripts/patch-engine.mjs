@@ -20,8 +20,14 @@ const PATCHES = [
   ],
   // a video removed mid-play (leaving a page) rejects play() with AbortError; that is expected, so do not log it
   ['t[e].play().catch((e=>{console.error(e)', 't[e].play().catch((e=>{"AbortError"!==e.name&&console.error(e)'],
-  // render resolution: cap at 1.5x (was up to 2x), a large fill-rate saving on hi-dpi screens
-  ['this.renderer.setPixelRatio(o.window.dpr<=2?o.window.dpr:2)', 'this.renderer.setPixelRatio(Math.min(o.window.dpr,1.5))'],
+  // render resolution: the screen's own up to 2x, as the engine shipped. (An earlier cap at 1.5x, below, left the
+  // WebGL titles soft on 2x screens.)
+  ['this.renderer.setPixelRatio(o.window.dpr<=2?o.window.dpr:2)', 'this.renderer.setPixelRatio(Math.min(o.window.dpr,2))'],
+  ['this.renderer.setPixelRatio(Math.min(o.window.dpr,1.5))', 'this.renderer.setPixelRatio(Math.min(o.window.dpr,2))'],
+  // a slow frame check (often just the busy first seconds of a page load) stepped 2x down to 1.5x, then 1.5x down to
+  // 1x for good, so the WebGL titles were drawn below the screen's pixels and stretched: blurred. Keep the first
+  // step for slow machines, never the drop to 1x on a hi-dpi screen
+  ['1.5!==this.renderer.getPixelRatio()||o.isTouch||(', '1.5!==this.renderer.getPixelRatio()||o.isTouch||o.window.dpr>1||('],
   // Highway parses URLs with a regex, so a RELATIVE url gets origin:null and redirect() falls back to a hard
   // page load (full loader + robot + Enter). Make every redirect target absolute so the real transition runs.
   [

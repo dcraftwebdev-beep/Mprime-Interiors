@@ -18,10 +18,11 @@ export default function StaticHead({ engine = true, late = false }: { engine?: b
         <>
           <link rel="preload" as="script" href="/assets/scripts/manifest.js" />
           <link rel="preload" as="script" href="/assets/scripts/vendor.js" />
-          <link rel="preload" as="script" href="/assets/scripts/theme.js?v=20261203b" />
+          <link rel="preload" as="script" href="/assets/scripts/theme.js?v=20261204" />
         </>
       ) : null}
-      <link rel="preload" as="font" crossOrigin="" href="/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2" />
+      {/* the home page shows this serif only as one fixed-size line (INTERIORS), so it can arrive late there */}
+      {late ? null : <link rel="preload" as="font" crossOrigin="" href="/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2" />}
       <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png" />
       <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon/favicon-32x32.png" />
       <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon/favicon-16x16.png" />

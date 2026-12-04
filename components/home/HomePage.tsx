@@ -573,6 +573,11 @@ export default function HomePage() {
       killers.push(() => window.removeEventListener('click', onOpen, true));
     }
 
+    // the photos past the first four start once the page has loaded, so they never share the first photo's bandwidth
+    // (lazy in the markup; switched to eager here, as the strip's clipping would otherwise hold them until in view)
+    const rest = () => qa<HTMLImageElement>('.hm-card img').forEach((im) => { if (im.loading === 'lazy') im.loading = 'eager'; });
+    if (document.readyState === 'complete') rest(); else { window.addEventListener('load', rest, { once: true }); killers.push(() => window.removeEventListener('load', rest)); }
+
     /* ---------- the loader, then the page's entry ---------- */
     const loader = q('.hm-loader');
     const mask = q('.hm-mask');
@@ -711,7 +716,7 @@ export default function HomePage() {
             <a key={p.link} href={p.link} className="hm-card" aria-label={`${p.title}, ${p.category}`} draggable={false} style={{ ['--i' as string]: i }}>
               <span className="hm-card-frame">
                 <span className="hm-card-media">
-                  <img src={p.src} srcSet={`${p.small} 640w, ${p.src} 1100w`} sizes={SIZES} alt={p.alt} draggable={false} decoding="async" loading={i < 8 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : i < 4 ? undefined : 'low'} />
+                  <img src={p.src} srcSet={`${p.small} 640w, ${p.src} 1100w`} sizes={SIZES} alt={p.alt} draggable={false} decoding="async" loading={i < 4 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : undefined} />
                 </span>
               </span>
               <span className="hm-card-cap" aria-hidden="true">

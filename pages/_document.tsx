@@ -51,7 +51,7 @@ export default class MyDocument extends Document<Props> {
           {(() => { const c = this.props.scripts?.['site-lists.js'] ?? inline('site-lists.js'); return c ? <script dangerouslySetInnerHTML={{ __html: c }} /> : <script src="/assets/scripts/site-lists.js" />; })()}
           {/* faster page changes: pages fetched or prerendered before the click (public/assets/scripts/route-speed.js) */}
           <script src="/assets/scripts/route-speed.js?v=1" defer />
-          <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page', 'mp-home-page', 'mp-tour-page'].includes(bodyClass)} late={bodyClass === 'mp-home-page'} />
+          <StaticHead engine={!['clients-page', 'design-page', 'signature-page', 'studio-page', 'about-page', 'mp-home-page', 'mp-tour-page'].includes(bodyClass)} late={bodyClass === 'mp-home-page'} />
           {/* once entered in this tab, the loader is only the rotating letter cube: no robot, text or Enter buttons, and it closes by itself when loaded */}
           <script dangerouslySetInnerHTML={{ __html: "try{if(sessionStorage.getItem('mp-entered'))document.documentElement.classList.add('mp-entered')}catch(e){}" }} />
           <style

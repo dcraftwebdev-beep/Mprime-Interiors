@@ -390,7 +390,9 @@
       // the new page sits under the panel: let it finish loading (at most 3 s more), hold a moment, then lift
       // the name holds about a second once fully up, as on the reference (part of it already passed while loading)
       var go = function () { var held = Date.now() - ((tcArrive && tcArrive.at) || 0); setTimeout(function () { root.classList.remove('mp-curtain'); tcRelease(); }, Math.max(300, 1000 - held)); };
-      var cap = location.pathname.indexOf('/360') === 0 ? 12000 : 3000;
+      // the 360 view waits for its scene; a 3D engine page for its first frames; any other page is drawn from its own
+      // markup, so it lifts as soon as that is ready rather than after every photo and video has loaded
+      var cap = location.pathname.indexOf('/360') === 0 ? 12000 : document.querySelector('[data-router-wrapper]') ? 3000 : 600;
       if (document.readyState === 'complete') go();
       else { var once = false; var g2 = function () { if (!once) { once = true; go(); } }; addEventListener('load', g2, { once: true }); setTimeout(g2, cap); }
       return;

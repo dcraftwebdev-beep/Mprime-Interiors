@@ -392,6 +392,10 @@ export default function ClientPage({ project: p }: { project: P }) {
           .cw-pd { width: 80%; justify-self: end; }
           .cw-next { row-gap: 24px; }
           .cw-next-name strong { font-size: 32px; }
+          /* the wide bands (47:15, 8:1) would be thin slivers on a phone: they take the full width at 4:3 there */
+          .cw-m.is-wide { width: 100%; aspect-ratio: 4 / 3 !important; }
+          .cw-strip { padding-top: 0; padding-bottom: 0; }
+          .cw-row { grid-template-columns: auto minmax(0, 1fr); }
         }
       `}</style>
 
@@ -458,17 +462,17 @@ export default function ClientPage({ project: p }: { project: P }) {
         </section>
 
         <section className="cw-pair cw-grid" aria-label="More pictures">
-          <Media className="cw-pc" src={vid(p, 2)} alt={`${p.title}, details`} ratio="47 / 15" />
+          <Media className="cw-pc is-wide" src={vid(p, 2)} alt={`${p.title}, details`} ratio="47 / 15" />
           <Media className="cw-pd" src={pic(p, 'tall', 1)} alt={`${p.title}, a view`} ratio="4 / 5" />
         </section>
 
         <section className="cw-strip cw-grid" aria-label="Film">
-          <Media src={vid(p, 3)} alt={`${p.title}, film`} ratio="8 / 1" />
+          <Media className="is-wide" src={vid(p, 3)} alt={`${p.title}, film`} ratio="8 / 1" />
         </section>
 
         <section className="cw-pair cw-grid" aria-label="Pictures, continued">
           <Media className="cw-pc" src={pic(p, 'square', 1)} alt={`${p.title}, materials`} ratio="4 / 5" />
-          <Media className="cw-pd" src={pic(p, 'card')} alt={`${p.title}, the space`} ratio="47 / 15" />
+          <Media className="cw-pd is-wide" src={pic(p, 'card')} alt={`${p.title}, the space`} ratio="47 / 15" />
         </section>
 
         {pair && (
