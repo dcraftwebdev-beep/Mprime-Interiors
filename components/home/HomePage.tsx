@@ -34,10 +34,15 @@ const DESC = [
 // each with a description for search and screen readers
 const SLIDES: { file: string; alt: string }[] = [
   { file: 'modern-dining-room-interior-design', alt: 'Modern dining room with grey upholstered chairs, pendant lights and an arched doorway' },
+  { file: 'living-room-blue-velvet-curved-sofa', alt: 'Living room with a curved blue velvet sofa, a green lacquer coffee table and a mustard swivel chair' },
   { file: 'restaurant-entrance-interior-design', alt: 'Warmly lit restaurant entrance with wooden tables, plants and a marquee sign' },
+  { file: 'cafe-green-banquette-coral-counter', alt: 'Sunny cafe with a lime velvet banquette, yellow bentwood chairs and a coral tiled coffee counter' },
   { file: 'luxury-hotel-bedroom-interior-design', alt: 'Luxury bedroom with a crystal chandelier, quilted bed and lit display shelves' },
+  { file: 'kitchen-yellow-island-green-tiles', alt: 'Kitchen with a curved yellow island, terrazzo top, red bar stools and green glazed tiles' },
   { file: 'modern-office-workspace-interior-design', alt: 'Modern office workspace with wooden flooring, ergonomic chairs and overhead storage' },
+  { file: 'foyer-green-velvet-sofa-yellow-door', alt: 'Foyer with a curved green velvet sofa, a lacquered yellow door and a blue glazed urn' },
   { file: 'classic-luxury-living-room-interior', alt: 'Classic luxury living room with carved wood panels, crystal sconces and velvet chairs' },
+  { file: 'office-yellow-meeting-pod-interior', alt: 'Open office with green desk chairs, a glass meeting room and a yellow upholstered meeting pod' },
   { file: 'restaurant-seating-interior-design', alt: 'Restaurant seating with cane chairs, round wooden tables and a cove lit ceiling' },
   { file: 'hotel-room-headboard-wall-panelling', alt: 'Hotel room headboard wall with fluted panels, wood strips and warm reading lights' },
   { file: 'stained-glass-cafe-interior-design', alt: 'Cafe interior seen through a colourful stained glass partition' },
