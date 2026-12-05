@@ -1,4 +1,8 @@
+import path from 'node:path';
+import { createRequire } from 'node:module';
+
 const prod = process.env.NODE_ENV === 'production';
+const nextDir = path.dirname(createRequire(import.meta.url).resolve('next/package.json'));
 // On Vercel, files in /public are served by its CDN, compressed and cached at the edge. The /api/zstatic route
 // (compressed copies for self hosting with `next start`) would put a serverless function in front of every script
 // instead: never cached, a cold start per visit, 1 to 3 s per file on a tablet. So it is only used off Vercel.
@@ -10,6 +14,17 @@ const nextConfig = {
   reactStrictMode: false,
   // Every address ends in a slash (/projects/anand-villa/), as the site's links and sitemap expect.
   trailingSlash: true,
+  // Next ships polyfills for old browsers (Array.prototype.at, flat, Object.hasOwn, ...) in every page's main script.
+  // Every browser the site supports (it needs WebGL 2 and modern CSS) has them built in, so they are left out.
+  webpack(config, { isServer, dev }) {
+    if (!isServer && !dev) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        [path.join(nextDir, 'dist/build/polyfills/polyfill-module.js')]: false,
+      };
+    }
+    return config;
+  },
   poweredByHeader: false,
   // lets a throwaway dev server use its own build folder so it never overwrites the production one
   distDir: process.env.NEXT_DIST || '.next',

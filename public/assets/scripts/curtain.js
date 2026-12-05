@@ -614,7 +614,13 @@
   // and ready before then: a visitor coming from another page of the site already has sound allowed, so the first hover
   // on this page should play (fetching and decoding needs no click)
   var early = function () { if (!(window.store && window.store.Audio)) load(); };
-  if (document.readyState === 'complete') setTimeout(early, 600); else addEventListener('load', function () { setTimeout(early, 600); }, { once: true });
+  // (on the first pointer move after the load: the 1 MB file is not fetched while the first screen is being drawn,
+  // and a touch screen has no hover to play it for)
+  var earlyOn = function () {
+    var mv = function (e) { if (e.pointerType !== 'mouse') return; removeEventListener('pointermove', mv); early(); };
+    addEventListener('pointermove', mv, { passive: true });
+  };
+  if (document.readyState === 'complete') earlyOn(); else addEventListener('load', earlyOn, { once: true });
   addEventListener('keydown', warm, { once: true, capture: true });
 })();
 
@@ -624,10 +630,20 @@
   // after the page has loaded and the browser is idle, so it never competes with the first screen
   var add = function () {
     if (document.querySelector('script[src*="concierge.js"]')) return;
-    var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=14'; s.defer = true;
+    var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=15'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
   };
-  var later = function () { if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 2500 }); else setTimeout(add, 1200); };
+  // on the visitor's first move, touch, scroll or key (the orb is there before they reach for it), or 15 s after the
+  // load: never while the first screen is still being drawn, where it took about 2 s of a phone's main thread
+  var EV = ['pointermove', 'pointerdown', 'touchstart', 'scroll', 'wheel', 'keydown'];
+  var go = function () {
+    EV.forEach(function (e) { removeEventListener(e, go, true); });
+    if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 800 }); else setTimeout(add, 200);
+  };
+  var later = function () {
+    EV.forEach(function (e) { addEventListener(e, go, { capture: true, passive: true }); });
+    setTimeout(go, 15000);
+  };
   if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 })();
 

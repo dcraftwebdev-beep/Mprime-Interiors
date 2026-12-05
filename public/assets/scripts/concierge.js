@@ -316,27 +316,50 @@
     // Eased every frame, so it feels alive; the closer the cursor, the wider the eyes.
     var mx = innerWidth / 2, my = innerHeight / 2, track = [];
     root.querySelectorAll('.mpc-launch .mpc-orb, .mpc-intro .mpc-orb').forEach(function (o) { track.push({ o: o, eyes: o.querySelector('.mpc-eyes'), turn: !!o.closest('.mpc-launch'), rx: 0, ry: 0, ex: 0, ey: 0, sc: 1 }); });
-    addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
-    (function tick() {
-      requestAnimationFrame(tick);
-      // nothing to follow while the tab is hidden or a page change curtain covers the orb (it measures itself every frame)
-      if (document.hidden || /\bmp-(tc-on|leaving|curtain)\b/.test(document.documentElement.className)) return;
+    // Each orb's place is measured only when the page is resized or scrolled (measuring every frame forced a layout
+    // each frame), and the loop stops once the orbs have settled; the next pointer move starts it again.
+    var dirty = true, running = false;
+    var remeasure = function () { dirty = true; wake(); };
+    addEventListener('resize', remeasure, { passive: true });
+    addEventListener('scroll', remeasure, { passive: true, capture: true });
+    addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; wake(); }, { passive: true });
+    function wake() { if (!running) { running = true; requestAnimationFrame(tick); } }
+    function tick() {
+      // nothing to follow while the tab is hidden or a page change curtain covers the orb
+      if (document.hidden || /mp-(tc-on|leaving|curtain)/.test(document.documentElement.className)) { running = false; return; }
+      if (dirty) {
+        dirty = false;
+        track.forEach(function (t) {
+          // its place without the lean it is given here
+          var r = t.o.getBoundingClientRect();
+          t.r = { w: r.width, cx: r.left + r.width / 2 - (t.turn ? t.ry : 0), cy: r.top + r.height / 2 - (t.turn ? t.rx : 0) };
+        });
+      }
+      var moving = false;
       track.forEach(function (t) {
-        var r = t.o.getBoundingClientRect(); if (!r.width) return;
-        var dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2), d = Math.max(1, Math.hypot(dx, dy));
+        var r = t.r; if (!r || !r.w) return;
+        var dx = mx - r.cx, dy = my - r.cy, d = Math.max(1, Math.hypot(dx, dy));
         var near = Math.max(0, 1 - d / 420);
         var tx = dx / d * Math.min(1, d / 160), ty = dy / d * Math.min(1, d / 160);
-        t.ex += (tx * r.width * 0.16 - t.ex) * 0.2; t.ey += (ty * r.width * 0.12 - t.ey) * 0.2;
-        t.sc += ((1 + near * 0.25) - t.sc) * 0.15;
+        var ex = (tx * r.w * 0.16 - t.ex) * 0.2, ey = (ty * r.w * 0.12 - t.ey) * 0.2, sc = ((1 + near * 0.25) - t.sc) * 0.15;
+        t.ex += ex; t.ey += ey; t.sc += sc;
+        if (Math.abs(ex) + Math.abs(ey) > 0.01 || Math.abs(sc) > 0.0005) moving = true;
         // on a sphere: the further round the face turns, the narrower (x) or flatter (y) it looks
-        var fx = 1 - Math.min(0.32, Math.abs(t.ex) / r.width * 2.4), fy = 1 - Math.min(0.26, Math.abs(t.ey) / r.width * 2.6);
+        var fx = 1 - Math.min(0.32, Math.abs(t.ex) / r.w * 2.4), fy = 1 - Math.min(0.26, Math.abs(t.ey) / r.w * 2.6);
         t.eyes.style.transform = 'translate(' + t.ex.toFixed(2) + 'px,' + t.ey.toFixed(2) + 'px) scale(' + fx.toFixed(3) + ',' + (fy * t.sc).toFixed(3) + ')';
         if (t.turn) {
-          t.ry += (tx * 3 - t.ry) * 0.14; t.rx += (ty * 3 - t.rx) * 0.14;   // a lean of a few pixels, not a tilt
+          var ry = (tx * 3 - t.ry) * 0.14, rx = (ty * 3 - t.rx) * 0.14;   // a lean of a few pixels, not a tilt
+          t.ry += ry; t.rx += rx;
+          if (Math.abs(ry) + Math.abs(rx) > 0.01) moving = true;
           t.o.style.transform = 'translate(' + t.ry.toFixed(2) + 'px,' + t.rx.toFixed(2) + 'px)';
         }
       });
-    })();
+      if (moving) requestAnimationFrame(tick); else running = false;
+    }
+    // the curtain lifting or the tab coming back: measure again and settle
+    new MutationObserver(remeasure).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('visibilitychange', remeasure);
+    wake();
 
     // ---------- building blocks ----------
     function scroll() { requestAnimationFrame(function () { body.scrollTop = body.scrollHeight; }); }

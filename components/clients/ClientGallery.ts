@@ -456,6 +456,11 @@ export class ClientGallery {
 
   private raf = 0;
   private running = true;
+  /** WebGL drawn in software (no graphics card): fewer, smaller frames */
+  private soft = false;
+  private lastDraw = 0;
+  /** least time between two frames, in ms (0: every frame) */
+  private gap = 0;
   private disposed = false;
 
   constructor(el: HTMLElement, groups: GalleryGroup[], cb: Callbacks = {}, room: Room = BLUSH_ROOM) {
@@ -475,8 +480,17 @@ export class ClientGallery {
       });
     });
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // a phone draws at up to 1.5x its pixels (2x and up cost a phone's GPU and battery for no visible gain at this size)
+    // and without antialiasing; a computer drawing WebGL in software (no graphics card) draws at half size, 15 frames a second
+    const phone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 768;
+    this.renderer = new THREE.WebGLRenderer({ antialias: !phone, powerPreference: 'high-performance' });
+    const gl = this.renderer.getContext();
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    this.soft = /swiftshader|llvmpipe|software|basic render/i.test(gpu);
+    // the slow drift reads the same at 30 frames a second, at half the work for a phone
+    this.gap = this.soft ? 66 : phone ? 30 : 0;
+    this.renderer.setPixelRatio(this.soft ? 0.5 : Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NoToneMapping;
     const c = this.renderer.domElement;
@@ -516,11 +530,21 @@ export class ClientGallery {
   private build() {
     const m = this.mats;
     // real surfaces: limewash plaster with a skirting board on both walls, whitewashed oak boards underfoot
-    const outerPlaster = plasterTexture(7);
+    // (drawn once by plasterTexture and oakTexture below and saved as pictures: drawing them on every visit took about
+    // 1.5 s of a phone's main thread)
+    const baked = (name: string, both: boolean, aniso: number) => {
+      const t = this.loader.load('/assets/images/clients/' + name + '.webp');
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.RepeatWrapping;
+      if (both) t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = aniso;
+      return t;
+    };
+    const outerPlaster = baked('plaster-outer', false, 8);
     outerPlaster.repeat.set(19, 1); // 2π × 12 m ≈ 75 m of wall, in 4 m tiles
-    const innerPlaster = plasterTexture(11);
+    const innerPlaster = baked('plaster-inner', false, 8);
     innerPlaster.repeat.set(12, 1); // 2π × 7.4 m ≈ 46 m
-    const oak = oakTexture(3);
+    const oak = baked('oak-floor', true, 16);
     oak.repeat.set(8, 8); // the floor ring spans 24.4 m, in 3 m tiles
     m.outerWall.map = outerPlaster;
     m.innerWall.map = innerPlaster;
@@ -745,9 +769,11 @@ export class ClientGallery {
   // ---------- the frame ----------
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
+    if (this.gap && performance.now() - this.lastDraw < this.gap) return;
+    this.lastDraw = performance.now();
     const delta = this.clock.getDelta();
     if (!this.running) return;
-    this.frame(Math.min(delta, 1 / 30));
+    this.frame(Math.min(delta, this.soft ? 0.1 : 1 / 30));
     this.renderer.render(this.scene, this.camera);
   };
 

@@ -686,20 +686,20 @@ export default function HomePage() {
       html.classList.add('hm-loading');
       killers.push(() => html.classList.remove('hm-loading'));
       const tl = gsap.timeline();
-      tl.to(mask, { yPercent: 0, y: 0, duration: 0.9, ease: 'expo.inOut' }, 0.3)
+      tl.to(mask, { yPercent: 0, y: 0, duration: 0.8, ease: 'expo.inOut' }, 0.1)
         // the page is drawn only once the panel covers the screen, so it is never seen before the loader
-        .add(() => el.classList.add('hm-shown'), 1.2)
-        .to(lWord, { yPercent: 0, duration: 1, ease: 'expo.out' }, 0.7)
-        .to(lSerif, { yPercent: 0, duration: 1, ease: 'expo.out' }, 1.0)
-        .add(() => scramble(lSerif, lSerif.dataset.text || '', 1), 1.0)
-        .add(() => { glitchCall = gsap.delayedCall(0.45, glitch); }, 1.0)
-        .set(count, { autoAlpha: 1 }, 0.9)
-        .to(c, { v: 86 + Math.random() * 7, duration: 1.5, ease: 'none', onUpdate: show }, 0.9)
+        .add(() => el.classList.add('hm-shown'), 0.9)
+        .to(lWord, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.45)
+        .to(lSerif, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.65)
+        .add(() => scramble(lSerif, lSerif.dataset.text || '', 0.9), 0.65)
+        .add(() => { glitchCall = gsap.delayedCall(0.45, glitch); }, 0.65)
+        .set(count, { autoAlpha: 1 }, 0.6)
+        .to(c, { v: 86 + Math.random() * 7, duration: 0.9, ease: 'none', onUpdate: show }, 0.6)
         .add(() => {
           tl.pause();
           const finish = () => {
             gsap.to(c, {
-              v: 100, duration: 0.5, ease: 'power2.out', onUpdate: show,
+              v: 100, duration: 0.35, ease: 'power2.out', onUpdate: show,
               onComplete: () => { glitchCall?.kill(); lSerif.classList.remove('is-glitch'); tl.resume(); },
             });
           };
@@ -707,8 +707,8 @@ export default function HomePage() {
           else { allIn.then(finish); gsap.delayedCall(6, () => { loaded = true; finish(); }); }
         })
         .to([lWord, lSerif, count], { yPercent: -130, duration: 0.6, ease: 'expo.inOut' })
-        .to(mask, { yPercent: -100, y: -40, duration: 0.9, ease: 'expo.inOut' }, '-=0.55')
-        .to(page, { y: 0, duration: 0.9, ease: 'expo.inOut' }, '<')
+        .to(mask, { yPercent: -100, y: -40, duration: 0.8, ease: 'expo.inOut' }, '-=0.5')
+        .to(page, { y: 0, duration: 0.8, ease: 'expo.inOut' }, '<')
         .add(entry, '<0.35')
         .set(loader, { display: 'none' })
         .add(() => html.classList.remove('hm-loading'));

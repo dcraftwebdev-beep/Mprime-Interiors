@@ -93,6 +93,10 @@ function NavA({ href, engine, className, label, children, extra }: { href: strin
 // the menu box in the top right corner: the home page's hover menu (components/home/HomeMenu.tsx) with every page.
 // The old round button and full screen menu stay in the markup, hidden, because the 3D engine's theme.js looks them up.
 const HOVER_CSS = '.site-nav .js-menu-toggle{display:none!important}' +
+  // the page you are on keeps its name in the serif italic, as a link does under the pointer (Symphony of Spaces' header)
+  '.nav-item[aria-current=page] .nav-item__text{opacity:0!important}' +
+  '.nav-item[aria-current=page] .nav-item__text--hover{opacity:1!important}' +
+  '.nav-item[aria-current=page] .nav-item__text--hover *{transform:none!important;translate:none!important}' +
   '.site-nav .js-navigation{gap:0}';
 
 export default function SiteNav({ engine = false, cta, tone = 'light' }: { engine?: boolean; cta?: Cta; tone?: 'light' | 'dark' }) {
@@ -426,7 +430,7 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
                   engine={engine}
                   label={l.label}
                   className={`nav-item js-nav-item${l.href === '/' ? ' js-nav-home' : ''}${l.href === '/contact/' ? ' js-nav-contact' : ''}${l === ENTRANCE ? ' mp-menu-entrance' : ''}`}
-                  extra={{ 'data-cursor': 'navItem', 'data-audio-enter': 'audio.ratchet' }}
+                  extra={{ 'data-cursor': 'navItem', 'data-audio-enter': 'audio.ratchet', ...(here === l.href ? { 'aria-current': 'page' } : {}) }}
                 >
                   <div className="relative">
                     <div className="nav-item__text t-lh-1.1 t-1.2 js-nav-item-text">{navText(l.label)}</div>
