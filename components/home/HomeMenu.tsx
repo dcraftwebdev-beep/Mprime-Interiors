@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import SiteLink from '../standalone/SiteLink';
 import { SITE_MENU } from '../standalone/siteLinks';
@@ -9,13 +9,38 @@ import { SITE_MENU } from '../standalone/siteLinks';
  * the panel back. Timings follow the reference: the box grows over .6 to .9s (expo out), the links slide in from the
  * right .025s apart from .15s, the close mark slides in from the left, and closing plays the same timeline back at 1.7x.
  */
-// only the three main pages, like the reference's Works, About and Let's talk
-const LINKS = ['/projects/', '/about/', '/contact/'].map((h) => SITE_MENU.find((l) => l.href === h)!);
+// on the home page only the three main pages, like the reference's Works, About and Let's talk
+const HOME_LINKS = ['/projects/', '/about/', '/contact/'].map((h) => SITE_MENU.find((l) => l.href === h)!);
 const LIGHT = '#edeee5';
+type MenuLink = { href: string; label: string };
+// the menu speaks in full phrases rather than one-word labels
+const MENU_WORDS: Record<string, string> = {
+  '/': 'Home',
+  '/about/': 'About M Prime',
+  '/projects/': 'Our Projects',
+  '/process/': 'Our Work Process',
+  '/clients/': 'Our Clients',
+  '/design-your-space/': 'Design Your Space',
+  '/symphony-of-spaces/': 'Symphony of Spaces',
+  '/contact/': 'Contact Us',
+  '/world/': 'World of M Prime',
+};
 
-export default function HomeMenu() {
+/**
+ * corner "bottom": the home page's box, fixed at the bottom right. corner "top": every other page's, sitting in the
+ * header's top right corner and opening down and to the left, with every page of the site in slightly smaller type.
+ * onLink lets a page take over a click (the 3D pages move between their own pages without a page load).
+ */
+export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, current, onLink, linkAttrs }: {
+  corner?: 'top' | 'bottom';
+  links?: MenuLink[];
+  current?: string;
+  onLink?: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => boolean | void;
+  linkAttrs?: (href: string) => Record<string, string>;
+} = {}) {
   const wrap = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const closeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const root = wrap.current!;
@@ -121,6 +146,7 @@ export default function HomeMenu() {
     // a tap outside the open panel closes it (touch screens have no mouseleave)
     const onDoc = (e: PointerEvent) => { if (isOpen && !box.contains(e.target as Node)) doClose(); };
 
+    closeRef.current = doClose;
     box.addEventListener('mouseenter', onEnter);
     box.addEventListener('mouseleave', onLeave);
     btn.addEventListener('click', onBtn);
@@ -150,7 +176,7 @@ export default function HomeMenu() {
   }, []);
 
   return (
-    <div ref={wrap} className="hmm">
+    <div ref={wrap} className={`hmm${corner === 'top' ? ' hmm--top' : ''}`} data-cursor="hide">
       <div className="hmm-box">
         <div className="hmm-panel" aria-hidden={!open} inert={!open}>
           <button type="button" className="hmm-close" aria-label="Close menu">
@@ -158,9 +184,17 @@ export default function HomeMenu() {
           </button>
           <nav className="hmm-nav" aria-label="Main">
             <span className="hmm-hi" aria-hidden="true" />
-            {LINKS.map((l) => (
+            {links.map((l) => (
               <span key={l.href} className="hmm-row">
-                <SiteLink href={l.href} className="hmm-link">{l.label}</SiteLink>
+                <SiteLink
+                  href={l.href}
+                  className="hmm-link"
+                  {...(linkAttrs?.(l.href) ?? {})}
+                  aria-current={current && l.href === current ? 'page' : undefined}
+                  onClick={(e) => { if (onLink?.(e, l.href)) closeRef.current?.(); }}
+                >
+                  {MENU_WORDS[l.href] ?? l.label}
+                </SiteLink>
               </span>
             ))}
           </nav>
@@ -198,6 +232,13 @@ export default function HomeMenu() {
         /* the site's chat button sits just above the menu box: it steps aside while the panel is open */
         body.hm-menu-open .mpc-launch, body.hm-menu-open .mpc-hello { opacity: 0 !important; pointer-events: none !important; }
         .hmm-line { display: block; width: 30px; height: 2px; background: ${LIGHT}; }
+        /* the other pages: in the header's top right corner, opening down and to the left */
+        .hmm.hmm--top { position: relative; right: auto; bottom: auto; width: 60px; height: 40px; z-index: 90; flex: none; }
+        .hmm--top .hmm-box { position: absolute; top: 0; right: 0; }
+        .hmm--top .hmm-panel { top: 0; bottom: auto; padding: 20px 20px 28px 32px; gap: 22px; }
+        .hmm--top .hmm-btn { top: 0; bottom: auto; }
+        .hmm--top .hmm-link { font-size: clamp(26px, 2.5vw, 46px); line-height: 1.08; }
+        .hmm--top .hmm-link[aria-current='page'] { opacity: 0.45; }
       `}</style>
     </div>
   );

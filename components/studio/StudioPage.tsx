@@ -103,6 +103,9 @@ export default function StudioPage() {
   // the cube loader stays until the scene has drawn its first frame (and at least a short moment), then fades out
   // and lets the spheres fly in
   const onReady = useCallback(() => {
+    // the title curtain (curtain.js), when the visitor came from another page, waits for this before it lifts
+    (window as unknown as { __mpPageReady?: number }).__mpPageReady = 1;
+    window.dispatchEvent(new Event('mp:page-ready'));
     const shownFor = performance.now();
     window.setTimeout(() => {
       setPhase('leaving');

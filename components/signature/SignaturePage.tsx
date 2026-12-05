@@ -116,6 +116,9 @@ export default function SignaturePage() {
     let t2 = 0;
     const finish = () => {
       setLoaded(100);
+      // the title curtain (curtain.js), when the visitor came from another page, waits for this before it lifts
+      (window as unknown as { __mpPageReady?: number }).__mpPageReady = 1;
+      window.dispatchEvent(new Event('mp:page-ready'));
       t1 = window.setTimeout(() => {
         setPhase('leaving');
         t2 = window.setTimeout(() => setPhase('done'), 900);
@@ -253,7 +256,7 @@ export default function SignaturePage() {
     <div ref={root} className={styles.page}>
       {/* preloader: LOADING on the left, the count on the right */}
       {phase !== 'done' && (
-        <div className={`${styles.preloader} ${phase === 'leaving' ? styles.preloaderOut : ''}`} aria-label="Loading" role="progressbar" aria-valuenow={loaded}>
+        <div data-own-loader="" className={`${styles.preloader} ${phase === 'leaving' ? styles.preloaderOut : ''}`} aria-label="Loading" role="progressbar" aria-valuenow={loaded}>
           <p className={styles.small}>Loading</p>
           <p className={styles.small}>{loaded}%</p>
           <span className={styles.preloaderBar} style={{ transform: `scaleX(${loaded / 100})` }} />

@@ -123,7 +123,10 @@
     '#mp-tc .tc-ci{display:block;transform:translateY(130%)}' +
     'html.mp-tc-on::after,html.mp-tc-on::before{content:none!important}html.mp-tc-on #mp-cube{display:none!important}' +
     // the assistant's orb and greeting wait until the page is shown
-    'html.mp-tc-on .mpc-launch,html.mp-tc-on .mpc-hello,html.mp-leaving .mpc-launch,html.mp-leaving .mpc-hello{opacity:0!important;pointer-events:none!important}';
+    'html.mp-tc-on .mpc-launch,html.mp-tc-on .mpc-hello,html.mp-leaving .mpc-launch,html.mp-leaving .mpc-hello{opacity:0!important;pointer-events:none!important}' +
+    // arriving under the title curtain, that curtain is the only loader: the page's own loader (the engine's cube, a
+    // page's cube or LOADING count) stays hidden behind it instead of showing as a second loader afterwards
+    'html.mp-tc-arr .js-loader,html.mp-tc-arr .loader-robot,html.mp-tc-arr [data-own-loader]{visibility:hidden!important;opacity:0!important;pointer-events:none!important}';
   (document.head || root).appendChild(tcCss);
 
   function tcMix(n) {
@@ -141,7 +144,7 @@
     var el = document.createElement('div');
     el.id = 'mp-tc';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<div class="tc-m"></div><div class="tc-t"><span class="tc-i"></span></div><div class="tc-c"><span class="tc-ci">' + (shown ? '100' : '000') + '</span></div>';
+    el.innerHTML = '<div class="tc-m"></div><div class="tc-t"><span class="tc-i"></span></div><div class="tc-c"><span class="tc-ci">' + (shown ? '060' : '000') + '</span></div>';
     var inner = el.querySelector('.tc-i');
     var chars = Array.from(title.toUpperCase());
     var spans = chars.map(function (ch, i) {
@@ -202,10 +205,11 @@
     var C = reduce ? 0 : 800, start = performance.now() + AT;
     (function count(now) {
       var p = C ? Math.min(Math.max((now - start) / C, 0), 1) : 1;
-      t.ci.textContent = String(Math.round(100 * p)).padStart(3, '0');
+      t.ci.textContent = String(Math.round(60 * p)).padStart(3, '0');
       if (p < 1) requestAnimationFrame(count);
     })(performance.now());
-    // the next page loads once the name is fully up and the counter has reached 100
+    // the next page loads once the name is fully up; the counter goes on from 060 while that page loads and only
+    // reaches 100 as the curtain lifts, so it never sits on 100 while the page is still loading
     setTimeout(function () { done(mix); }, reduce ? 0 : AT + Math.max(K, C) + 80);
   }
 
@@ -225,7 +229,13 @@
   var tcShown = null;
   if (tcArrive) {
     root.classList.add('mp-tc-on');
+    root.classList.add('mp-tc-arr');
     tcShown = tcBuild(tcArrive.title, tcArrive.mix || '', true);
+    // the counter creeps on toward 100 while the page loads, slower the closer it gets
+    (function (t) {
+      t.n = 60;
+      t.creep = setInterval(function () { t.n += (96 - t.n) * 0.03; t.ci.textContent = String(Math.round(t.n)).padStart(3, '0'); }, 80);
+    })(tcShown);
     // for the page's own code, which may mount after the curtain has already lifted
     window.__mpTc = { arrived: true, released: false };
     // while the page loads under it the name stays still and readable (a repeating scramble read as broken words)
@@ -236,6 +246,17 @@
     if (!t) return;
     tcShown = null;
     clearInterval(t.wave);
+    clearInterval(t.creep);
+    // the counter runs up to 100 (0.3 s), then the curtain leaves
+    var from = t.n || 60, c0 = performance.now(), CT = 300;
+    (function up(now) {
+      var p = Math.min((now - c0) / CT, 1);
+      t.ci.textContent = String(Math.round(from + (100 - from) * p)).padStart(3, '0');
+      if (p < 1) requestAnimationFrame(up);
+    })(c0);
+    setTimeout(function () { tcLeave(t); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : CT + 60);
+  }
+  function tcLeave(t) {
     if (window.__mpTc) window.__mpTc.released = true;
     try { window.dispatchEvent(new Event('mp:tc-release')); } catch (e) {}
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -244,6 +265,8 @@
     tcAnim(t.inner, 'translateY(0)', 'translateY(-130%)', E, 0, EXPO_IO);
     tcAnim(t.ci, 'translateY(0)', 'translateY(-130%)', E, G, EXPO_IO);
     setTimeout(function () { t.el.remove(); root.classList.remove('mp-tc-on'); }, D + 50);
+    // the engine's own loader is back for its later page changes
+    setTimeout(function () { root.classList.remove('mp-tc-arr'); }, D + 1500);
   }
 
   // The pages that are not part of the 3D engine (Our Clients, Studio, Signature, Symphony, the Residence) open with a
@@ -406,6 +429,13 @@
       // markup, so it lifts as soon as that is ready rather than after every photo and video has loaded
       var cap = location.pathname.indexOf('/360') === 0 ? 12000 : document.querySelector('[data-router-wrapper]') ? 3000 : 0;
       var once = false; var g2 = function () { if (!once) { once = true; go(); } };
+      // a page with a loader of its own (data-own-loader: Studio's cube, Signature's count) keeps the name up until
+      // that page says it is ready (mp:page-ready), at most 10 s
+      if (document.querySelector('[data-own-loader]') && !window.__mpPageReady) {
+        addEventListener('mp:page-ready', g2, { once: true });
+        setTimeout(g2, 10000);
+        return;
+      }
       // a page whose first screen is a film (marked data-tc-wait) keeps the name up until the film can play (at most 8 s)
       var film = !cap && document.querySelector('video[data-tc-wait]');
       if (film && film.readyState < 3 && !film.error) {
@@ -455,7 +485,7 @@
       // so neither the loader nor the half built first frames are seen, then fade straight to the page
       if (window.__mpReady) return lift();
       window.addEventListener('mp:ready', lift, { once: true });
-      setTimeout(lift, 12000);
+      setTimeout(lift, 20000);
       return;
     }
     setTimeout(lift, own || engine ? 60 : 120);
@@ -472,7 +502,8 @@
     root.classList.remove('mp-curtain', 'mp-leaving', 'mp-tc-on', 'mp-quiet');
     var tcs = document.querySelectorAll('#mp-tc');
     for (var i = 0; i < tcs.length; i++) tcs[i].remove();
-    if (tcShown) { clearInterval(tcShown.wave); tcShown = null; }
+    if (tcShown) { clearInterval(tcShown.wave); clearInterval(tcShown.creep); tcShown = null; }
+    root.classList.remove('mp-tc-arr');
     leaving = false;
     try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(TC_KEY); } catch (err) {}
   });
@@ -593,7 +624,7 @@
   // after the page has loaded and the browser is idle, so it never competes with the first screen
   var add = function () {
     if (document.querySelector('script[src*="concierge.js"]')) return;
-    var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=13'; s.defer = true;
+    var s = document.createElement('script'); s.src = '/assets/scripts/concierge.js?v=14'; s.defer = true;
     (document.head || document.documentElement).appendChild(s);
   };
   var later = function () { if (window.requestIdleCallback) requestIdleCallback(add, { timeout: 2500 }); else setTimeout(add, 1200); };

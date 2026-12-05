@@ -31,6 +31,9 @@ export default function LoaderRobot() {
 
   useEffect(() => {
     if (/^\/welcome\/?$/.test(window.location.pathname) || window.__mpReady) return;
+    // already entered (any visit after the first, or arriving from another page): the loader has no Enter screen
+    // and closes by itself, mostly behind the page change curtain, so the robot would only cost frames while loading
+    try { if (sessionStorage.getItem('mp-entered')) return; } catch { /* storage blocked: show it */ }
     setShow(true);
     let timer = 0;
     // the loader fades out after the scene is ready; let it finish, then stop drawing

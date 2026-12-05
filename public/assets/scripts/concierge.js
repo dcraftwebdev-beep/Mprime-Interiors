@@ -319,7 +319,8 @@
     addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
     (function tick() {
       requestAnimationFrame(tick);
-      if (document.hidden) return;
+      // nothing to follow while the tab is hidden or a page change curtain covers the orb (it measures itself every frame)
+      if (document.hidden || /\bmp-(tc-on|leaving|curtain)\b/.test(document.documentElement.className)) return;
       track.forEach(function (t) {
         var r = t.o.getBoundingClientRect(); if (!r.width) return;
         var dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2), d = Math.max(1, Math.hypot(dx, dy));

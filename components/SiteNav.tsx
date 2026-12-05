@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import HomeMenu from './home/HomeMenu';
 import gsap from 'gsap';
 import { SITE_MENU } from './standalone/siteLinks';
 import { SPA_PAGES } from './standalone/SiteLink';
@@ -89,8 +90,32 @@ function NavA({ href, engine, className, label, children, extra }: { href: strin
   );
 }
 
+// the menu box in the top right corner: the home page's hover menu (components/home/HomeMenu.tsx) with every page.
+// The old round button and full screen menu stay in the markup, hidden, because the 3D engine's theme.js looks them up.
+const HOVER_CSS = '.site-nav .js-menu-toggle{display:none!important}' +
+  '.site-nav .js-navigation{gap:0}';
+
 export default function SiteNav({ engine = false, cta, tone = 'light' }: { engine?: boolean; cta?: Cta; tone?: 'light' | 'dark' }) {
   const root = useRef<HTMLDivElement>(null);
+  // the page being shown (the 3D pages change it without a page load), to mark it in the menu
+  const [here, setHere] = useState('');
+  useEffect(() => {
+    const tick = () => setHere((p) => (p === location.pathname ? p : location.pathname));
+    tick();
+    const t = window.setInterval(tick, 500);
+    return () => clearInterval(t);
+  }, []);
+  // on the 3D pages a link to another 3D page goes through the engine's own page change (no page load), unless the
+  // engine already took the click; every other link is left to the browser and the page curtain
+  const onMenuLink = (e: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href === location.pathname) { e.preventDefault(); return true; }
+    if (!engine || e.defaultPrevented || !ENGINE_PAGES.includes(href)) return true;
+    const H = (window as unknown as { store?: { Highway?: { redirect: (u: string) => void; running?: boolean } } }).store?.Highway;
+    if (!H || H.running) return true;
+    e.preventDefault();
+    H.redirect(location.origin + href);
+    return true;
+  };
   const split = !engine;
   const hrefOf = (href: string) => (href === '/contact/' && cta ? cta.href : href);
 
@@ -428,6 +453,13 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
               </svg>
             </div>
           </button>
+          <HomeMenu
+            corner="top"
+            links={SITE_MENU}
+            current={here}
+            onLink={onMenuLink}
+            linkAttrs={engine ? (href) => (ENGINE_PAGES.includes(href) ? {} : { 'data-router-disabled': '' }) : undefined}
+          />
         </div>
       </header>
       <div id="site-menu" className="menu open overflow-hidden fixed z-70 h-1/1 js-menu" aria-hidden={engine ? undefined : true}>
@@ -505,7 +537,7 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
         </div>
       </div>
       <div className="fixed fill z-40 js-menu-wrapper" style={{ display: 'none' }} />
-      <style dangerouslySetInnerHTML={{ __html: BURGER_CSS + (engine ? ENTRANCE_CSS : '') }} />
+      <style dangerouslySetInnerHTML={{ __html: BURGER_CSS + HOVER_CSS + (engine ? ENTRANCE_CSS : '') }} />
     </div>
   );
 }
