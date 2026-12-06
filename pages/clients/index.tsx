@@ -3,6 +3,7 @@ import { abs } from '../../content/site.mjs';
 // the walk-round gallery and list (the scroll story stays in components/clients/HelixClientsPage.tsx, the earlier floor in ClientsPage.tsx)
 import GalleryClientsPage from '../../components/clients/GalleryClientsPage';
 import GlobalStyles from '../../components/standalone/GlobalStyles';
+import SiteMusic from '../../components/standalone/SiteMusic';
 
 export const getStaticProps = () => ({ props: { bodyClass: 'clients-page' } });
 
@@ -20,6 +21,7 @@ export default function Clients() {
       </Head>
       <GlobalStyles bg="#efded9" />
       <GalleryClientsPage />
+      <SiteMusic right="var(--gutter, 24px)" />
     </>
   );
 }

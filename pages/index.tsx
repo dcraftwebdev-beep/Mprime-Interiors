@@ -1,9 +1,13 @@
 import Head from 'next/head';
-import HomePage from '../components/home/HomePage';
+import HomeResidence from '../components/home/HomeResidence';
+import HomeJourney from '../components/home/HomeJourney';
+import HomeMenu from '../components/home/HomeMenu';
+import SiteMusic from '../components/standalone/SiteMusic';
 import GlobalStyles from '../components/standalone/GlobalStyles';
 import { abs } from '../content/site.mjs';
 
-// the home page: the loader, the project strip and the wordmark (components/home/HomePage.tsx). The 3D site's old home
+// the home page: the wide residence film (components/home/HomeResidence.tsx), then From site to home. The earlier
+// project strip home is kept in components/home/HomePage.tsx. The 3D site's old home
 // room is still in components/pages/home.tsx; the Residence (the 360 view) is at /360/.
 export const getStaticProps = () => ({ props: { bodyClass: 'mp-home-page' } });
 
@@ -26,7 +30,10 @@ export default function Home() {
         {/* (the strip's first photos need no line here: React writes a preload for each, the first at high priority) */}
       </Head>
       <GlobalStyles bg="#edeee5" />
-      <HomePage />
+      <HomeResidence />
+      <HomeJourney />
+      <HomeMenu />
+      <SiteMusic />
     </>
   );
 }

@@ -231,7 +231,7 @@ export default function HomeJourney() {
 
       <style jsx global>{`
         .mpj {
-          --sans: 'Hanken Grotesk', system-ui, sans-serif; --serif: 'Cormorant Garamond', Georgia, serif;
+          --sans: 'Hanken Grotesk', system-ui, sans-serif; --serif: var(--sans);
           --gut: clamp(16px, 2.1vw, 30px); --ih: 60vh;
           position: relative; z-index: 2; margin-top: 100vh; margin-top: 100lvh; background: ${BG}; color: ${INK};
           font: 400 16px/1.35 var(--sans); -webkit-font-smoothing: antialiased;
@@ -245,11 +245,11 @@ export default function HomeJourney() {
         .mpj-kicker { margin: 0 0 0.9rem; font: 500 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
         .mpj-title { margin: 0; font: 500 clamp(34px, 4.4vw, 72px)/0.95 var(--sans); letter-spacing: -0.035em; }
         .mpj-title > * { display: inline-block; }
-        .mpj-title em, .mpj-end-t em { font: italic 400 1.08em/1 var(--serif); letter-spacing: -0.01em; }
+        .mpj-title em, .mpj-end-t em { font: 400 1em/1 var(--sans); letter-spacing: -0.02em; }
         .mpj-count { margin: 0; text-align: right; font: 400 13px/1.3 var(--sans); font-variant-numeric: tabular-nums; }
         .mpj-now { font: 500 clamp(28px, 2.6vw, 44px)/1 var(--sans); letter-spacing: -0.03em; }
         .mpj-of { opacity: 0.5; }
-        .mpj-name { display: block; margin-top: 6px; font: italic 400 clamp(17px, 1.3vw, 22px)/1.1 var(--serif); }
+        .mpj-name { display: block; margin-top: 6px; font: 400 clamp(15px, 1.1vw, 19px)/1.2 var(--sans); }
 
         /* the strip: everything on it is laid out against the pictures' height (--ih, the stage's height) */
         .mpj-stage { flex: 1 1 auto; position: relative; min-height: 0; margin: clamp(4px, 1vh, 12px) 0 clamp(8px, 2vh, 20px); }
@@ -270,7 +270,7 @@ export default function HomeJourney() {
         .mpj-cap { flex: none; position: relative; z-index: 2; width: clamp(220px, 19vw, 290px); margin: 0 calc(var(--ih) * 0.07) calc(var(--ih) * 0.16); display: grid; grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 6px; }
         .mpj-cap.is-low { margin-top: calc(var(--ih) * 0.24); margin-bottom: 0; }
         .mpj-n { grid-row: span 2; font: 500 12px/2 var(--sans); letter-spacing: 0.06em; opacity: 0.55; }
-        .mpj-t { font: italic 400 clamp(22px, 1.8vw, 30px)/1 var(--serif); }
+        .mpj-t { font: 500 clamp(20px, 1.6vw, 27px)/1.05 var(--sans); letter-spacing: -0.02em; }
         .mpj-x { font: 400 clamp(16px, 1.25vw, 20px)/1.35 var(--sans); }
 
         .mpj-end { flex: none; position: relative; z-index: 2; margin-left: calc(var(--ih) * 0.2); margin-right: clamp(40px, 12vw, 200px); }
