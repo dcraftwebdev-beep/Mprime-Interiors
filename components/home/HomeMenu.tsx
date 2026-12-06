@@ -31,12 +31,15 @@ const MENU_WORDS: Record<string, string> = {
  * header's top right corner and opening down and to the left, with every page of the site in slightly smaller type.
  * onLink lets a page take over a click (the 3D pages move between their own pages without a page load).
  */
-export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, current, onLink, linkAttrs }: {
+export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, current, onLink, linkAttrs, inHeader, headerSel }: {
   corner?: 'top' | 'bottom';
   links?: MenuLink[];
   current?: string;
   onLink?: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => boolean | void;
   linkAttrs?: (href: string) => Record<string, string>;
+  // pages the header already shows as links: left out of the menu (768 px and up) while those header links are on screen
+  inHeader?: string[];
+  headerSel?: string;
 } = {}) {
   const wrap = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -86,10 +89,18 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
 
     let isOpen = false;
     let wait: gsap.core.Tween | null = null;
+    // the header's own links are on screen (wide screens, page not scrolled): the menu leaves those pages out
+    const headerShown = () => {
+      const h = headerSel ? document.querySelector<HTMLElement>(headerSel) : null;
+      if (!h || !window.matchMedia('(min-width: 768px)').matches) return false;
+      const cs = getComputedStyle(h), r = h.getBoundingClientRect();
+      return cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0.1 && r.width > 0;
+    };
     const doOpen = () => {
       if (isOpen) return;
       isOpen = true;
       setOpen(true);
+      root.classList.toggle('hmm--trim', headerShown());
       root.classList.add('is-open');
       document.body.classList.add('hm-menu-open');
       measure();
@@ -118,7 +129,11 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
     // the light block that slides behind the link under the pointer, turning its letters dark (difference blend)
     let hiOn = false;
     const toLink = (a: HTMLElement) => {
-      const box = { top: a.offsetTop, left: a.offsetLeft, width: a.offsetWidth, height: a.offsetHeight };
+      // a link sized to its words (the home box) grows to the left by the arrow that opens in front of it
+      const ar = a.querySelector<HTMLElement>('.hmm-ar');
+      const grows = ar && getComputedStyle(a.parentElement!.parentElement!).alignItems !== 'stretch';
+      const extra = grows ? Math.max(0, parseFloat(getComputedStyle(a).fontSize) * 1.05 - ar!.offsetWidth) : 0;
+      const box = { top: a.offsetTop, left: a.offsetLeft - extra, width: a.offsetWidth + extra, height: a.offsetHeight };
       gsap.killTweensOf(hi);
       if (!hiOn) {
         hiOn = true;
@@ -145,6 +160,15 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
     const onResize = () => { measure(); grow.invalidate(); if (isOpen) gsap.set(box, { width: size.width, height: size.height, borderRadius: 10 }); };
     // a tap outside the open panel closes it (touch screens have no mouseleave)
     const onDoc = (e: PointerEvent) => { if (isOpen && !box.contains(e.target as Node)) doClose(); };
+    // mouseleave alone can be missed (a fast flick, the pointer leaving the window, a layer above the box), so any
+    // mouse move outside the open panel's area closes it too. The panel's own rect is the full open size even while
+    // the box is still growing, so moving into the area that is about to open does not close it.
+    const onMove = (e: PointerEvent) => {
+      if (!isOpen || e.pointerType !== 'mouse' || !canHover.matches) return;
+      const r = panel.getBoundingClientRect();
+      if (e.clientX < r.left - 2 || e.clientX > r.right + 2 || e.clientY < r.top - 2 || e.clientY > r.bottom + 2) doClose();
+    };
+    const onOut = (e: MouseEvent) => { if (!e.relatedTarget && canHover.matches) doClose(); };
 
     closeRef.current = doClose;
     box.addEventListener('mouseenter', onEnter);
@@ -156,6 +180,9 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', onResize);
     document.addEventListener('pointerdown', onDoc);
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('mouseout', onOut);
+    window.addEventListener('blur', doClose);
     document.fonts?.ready.then(onResize);
 
     return () => {
@@ -168,11 +195,15 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('pointerdown', onDoc);
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('mouseout', onOut);
+      window.removeEventListener('blur', doClose);
       enters.forEach((k) => k());
       wait?.kill();
       tl.kill();
       document.body.classList.remove('hm-menu-open');
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -185,7 +216,7 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
           <nav className="hmm-nav" aria-label="Main">
             <span className="hmm-hi" aria-hidden="true" />
             {links.map((l) => (
-              <span key={l.href} className="hmm-row">
+              <span key={l.href} className="hmm-row" data-dup={inHeader?.includes(l.href) ? '' : undefined}>
                 <SiteLink
                   href={l.href}
                   className="hmm-link"
@@ -193,7 +224,7 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
                   aria-current={current && l.href === current ? 'page' : undefined}
                   onClick={(e) => { if (onLink?.(e, l.href)) closeRef.current?.(); }}
                 >
-                  {MENU_WORDS[l.href] ?? l.label}
+                  <span className="hmm-ar" aria-hidden="true">{'⮡'}</span>{MENU_WORDS[l.href] ?? l.label}
                 </SiteLink>
               </span>
             ))}
@@ -211,7 +242,7 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
         .hmm-panel {
           position: absolute; right: 0; bottom: 0; box-sizing: border-box;
           width: max-content; max-width: calc(100vw - 2 * var(--gut, 24px));
-          padding: 20px 20px 56px 32px; display: flex; flex-direction: column; gap: 28px; color: ${LIGHT};
+          padding: 20px 20px 56px 32px; display: flex; flex-direction: column; gap: 20px; color: ${LIGHT};
         }
         .hmm-close { align-self: flex-start; width: 40px; height: 40px; margin: -10px 0 0 -10px; padding: 10px; border: 0; background: none; cursor: pointer; }
         .hmm-close svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -220,9 +251,12 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
         .hmm-row { display: block; overflow: hidden; }
         .hmm-link {
           display: block; padding: 0 6px; color: ${LIGHT}; text-decoration: none; text-align: right;
-          font: 300 clamp(40px, 4.6vw, 80px)/1.02 var(--sans, system-ui), sans-serif; letter-spacing: -0.03em;
+          font: 300 clamp(26px, 2.4vw, 40px)/1.18 var(--sans, system-ui), sans-serif; letter-spacing: -0.02em;
         }
         .hmm-link:focus-visible { outline: none; }
+        /* the Contact page's arrow: under the pointer an arrow opens in front of the name, pushing it along */
+        .hmm-ar { display: inline-block; width: 0; overflow: hidden; vertical-align: top; opacity: 0; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s; }
+        .hmm-link:hover .hmm-ar, .hmm-link:focus-visible .hmm-ar { width: 1.05em; opacity: 1; }
         .hmm-hi { position: absolute; z-index: 1; left: 0; top: 0; width: 0; height: 0; background: ${LIGHT}; mix-blend-mode: difference; pointer-events: none; visibility: hidden; opacity: 0; border-radius: 2px; }
         .hmm-btn {
           position: absolute; right: 0; bottom: 0; z-index: 2; width: 60px; height: 40px; padding: 0; border: 0;
@@ -235,9 +269,11 @@ export default function HomeMenu({ corner = 'bottom', links = HOME_LINKS, curren
         /* the other pages: in the header's top right corner, opening down and to the left */
         .hmm.hmm--top { position: relative; right: auto; bottom: auto; width: 60px; height: 40px; z-index: 90; flex: none; }
         .hmm--top .hmm-box { position: absolute; top: 0; right: 0; }
-        .hmm--top .hmm-panel { top: 0; bottom: auto; padding: 20px 20px 28px 32px; gap: 22px; }
+        .hmm--top .hmm-panel { top: 0; bottom: auto; min-width: 300px; padding: 22px 22px 26px; gap: 18px; }
+        .hmm--top .hmm-nav { align-items: stretch; }
+        .hmm--trim .hmm-row[data-dup] { display: none; }
         .hmm--top .hmm-btn { top: 0; bottom: auto; }
-        .hmm--top .hmm-link { font-size: clamp(26px, 2.5vw, 46px); line-height: 1.08; }
+        .hmm--top .hmm-link { text-align: left; font-weight: 400; font-size: clamp(20px, 1.5vw, 26px); line-height: 1.25; letter-spacing: -0.01em; padding: 7px 10px; }
         .hmm--top .hmm-link[aria-current='page'] { opacity: 0.45; }
       `}</style>
     </div>

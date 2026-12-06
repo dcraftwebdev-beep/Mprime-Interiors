@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import HomeMenu from './HomeMenu';
+import HomeJourney from './HomeJourney';
 import SiteLink from '../standalone/SiteLink';
 import { createStripGL, type GLCard, type GLText } from './stripGL';
 import { PROJECTS } from '../../content/projects.mjs';
@@ -155,10 +156,11 @@ export default function HomePage() {
   const root = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState('');
 
-  // the page is one screen: nothing scrolls, the wheel moves the strip
+  // the first screen stays fixed and the journey below (HomeJourney) scrolls up over it, so the page scrolls again:
+  // it starts at the top on every visit
   useLayoutEffect(() => {
-    document.documentElement.classList.add('mp-home-lock');
-    return () => document.documentElement.classList.remove('mp-home-lock');
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
   }, []);
 
   useEffect(() => {
@@ -280,8 +282,10 @@ export default function HomePage() {
     let wsum = 0;
     const onWheel = (e: WheelEvent) => {
       if (document.body.classList.contains('hm-menu-open') || (e.target as Element).closest?.('.hm-film')) return;
+      // up and down scroll the page (the journey below); a sideways swipe or shift + wheel moves the strip
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || window.scrollY > 2) return;
       e.preventDefault();
-      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      const d = e.deltaX;
       const k = e.deltaMode === 1 ? 32 : 1;
       thrown?.kill(); thrown = null;
       target += d * k;
@@ -725,8 +729,8 @@ export default function HomePage() {
 
   const TITLE = 'Welcome: glad you are here';
   return (
+    <>
     <div ref={root} className="hm">
-      <HomeMenu />
       <canvas className="hm-gl" aria-hidden="true" />
 
       <svg className="hm-defs" aria-hidden="true" width="0" height="0">
@@ -778,6 +782,13 @@ export default function HomePage() {
             <p className="hm-desc">{DESC.join(' ')}</p>
             <span className="hm-mask-line hm-mask-btn hm-cta">
               <span data-rise="" style={{ ['--k' as string]: 0 }}>
+                <SiteLink className="sb sb--dark hm-works" href="/projects/" data-curtain-title="Our Projects">
+                  <span className="sb-fill" aria-hidden="true" />
+                  <span className="sb-inner">
+                    <span className="sb-content is-main"><span className="sb-text">View our works</span><svg className="sb-icon" aria-hidden="true"><use href="/assets/images/svgsprite.svg#arrow" /></svg></span>
+                    <span className="sb-content is-clone"><span className="sb-text">View our works</span><svg className="sb-icon" aria-hidden="true"><use href="/assets/images/svgsprite.svg#arrow" /></svg></span>
+                  </span>
+                </SiteLink>
                 <SiteLink className="sb sb--dark hm-360" href="/360/" aria-label="360 view" data-curtain-title="360 View">
                   <span className="sb-fill" aria-hidden="true" />
                   <span className="sb-inner">
@@ -799,7 +810,7 @@ export default function HomePage() {
           </span>
           <span className="hm-mask-line">
             <span data-rise="" className="hm-foot-row" style={{ ['--k' as string]: 2 }}>
-              <a href="#" rel="nofollow">Instagram</a><i>|</i><a href="#" rel="nofollow">LinkedIn</a>
+              <a href="https://www.instagram.com/mprimedesigns/" target="_blank" rel="noopener">Instagram</a><i>|</i><a href="#" rel="nofollow">YouTube</a><i>|</i><a href="#" rel="nofollow">Facebook</a>
             </span>
           </span>
         </footer>
@@ -883,23 +894,27 @@ export default function HomePage() {
         .hm-mask-btn { padding: 2px; margin: -2px; }
 
         /* the site's own button */
-        .hm .sb { --t: #fff; --ht: ${INK}; --hf: #fff; --bg: ${INK}; position: relative; display: inline-block; border-radius: 9999px; background: var(--bg); overflow: hidden; isolation: isolate; text-decoration: none; -webkit-mask-image: -webkit-radial-gradient(white, black); font-size: clamp(14px, 1vw, 38px); }
-        .hm .sb-fill { position: absolute; inset: 0; z-index: 0; background: var(--hf); border-radius: inherit; transform: translateY(120%); transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
-        .hm .sb-inner { position: relative; z-index: 1; display: block; overflow: hidden; padding: calc(0.8em - 2px) 1.5em; margin: 2px 0 3px; }
-        .hm .sb-content { display: flex; align-items: center; gap: 0.55em; transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
-        .hm .sb-content.is-clone { position: absolute; inset: 0; justify-content: center; transform: translateY(-120%); }
-        .hm .sb-text { color: var(--t); font: 400 1.05em/0.9em var(--sans); white-space: nowrap; }
-        .hm .sb-icon { width: 0.57em; height: 0.67em; fill: var(--t); transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1); }
-        .hm .is-clone .sb-text { color: var(--ht); }
-        .hm .is-clone .sb-icon { fill: var(--ht); transform: translateX(-1.8em); }
-        .hm .sb:hover .sb-fill { transform: translateY(0); }
-        .hm .sb:hover .is-main { transform: translateY(250%); }
-        .hm .sb:hover .is-main .sb-icon { transform: translateX(200%); }
-        .hm .sb:hover .is-clone { transform: translateY(0); }
-        .hm .sb:hover .is-clone .sb-icon { transform: translateX(0); }
+        :is(.hm, .mpj) .sb { --t: #fff; --ht: ${INK}; --hf: #fff; --bg: ${INK}; position: relative; display: inline-block; border-radius: 9999px; background: var(--bg); overflow: hidden; isolation: isolate; text-decoration: none; -webkit-mask-image: -webkit-radial-gradient(white, black); font-size: clamp(14px, 1vw, 38px); }
+        :is(.hm, .mpj) .sb-fill { position: absolute; inset: 0; z-index: 0; background: var(--hf); border-radius: inherit; transform: translateY(120%); transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
+        :is(.hm, .mpj) .sb-inner { position: relative; z-index: 1; display: block; overflow: hidden; padding: calc(0.8em - 2px) 1.5em; margin: 2px 0 3px; }
+        :is(.hm, .mpj) .sb-content { display: flex; align-items: center; gap: 0.55em; transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
+        :is(.hm, .mpj) .sb-content.is-clone { position: absolute; inset: 0; justify-content: center; transform: translateY(-120%); }
+        :is(.hm, .mpj) .sb-text { color: var(--t); font: 400 1.05em/0.9em var(--sans); white-space: nowrap; }
+        :is(.hm, .mpj) .sb-icon { width: 0.57em; height: 0.67em; fill: var(--t); transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1); }
+        :is(.hm, .mpj) .is-clone .sb-text { color: var(--ht); }
+        :is(.hm, .mpj) .is-clone .sb-icon { fill: var(--ht); transform: translateX(-1.8em); }
+        :is(.hm, .mpj) .sb:hover .sb-fill { transform: translateY(0); }
+        :is(.hm, .mpj) .sb:hover .is-main { transform: translateY(250%); }
+        :is(.hm, .mpj) .sb:hover .is-main .sb-icon { transform: translateX(200%); }
+        :is(.hm, .mpj) .sb:hover .is-clone { transform: translateY(0); }
+        :is(.hm, .mpj) .sb:hover .is-clone .sb-icon { transform: translateX(0); }
         /* the 360 button: an outline, no fill; on hover the ink fill rises and the label turns cream */
         .hm .sb.hm-360 { --bg: transparent; --t: ${INK}; --hf: ${INK}; --ht: #edeee5; border: 1px solid ${INK}; }
         .hm-360 .sb-inner { padding: calc(0.95em - 3px) 1.5em; }
+        /* View our works: the filled ink button beside the 360 outline, the same size; on hover the outline's cream rises */
+        .hm-cta > span { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .hm .sb.hm-works { --hf: #edeee5; --ht: ${INK}; border: 1px solid ${INK}; }
+        .hm-works .sb-inner { padding: calc(0.95em - 3px) 1.5em; }
         @keyframes hm-ping { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
 
         /* the footer bar */
@@ -980,7 +995,12 @@ export default function HomePage() {
           from { -webkit-mask-position: 100% 100%; mask-position: 100% 100%; filter: blur(5px); opacity: 0.25; }
           to { -webkit-mask-position: 0% 0%; mask-position: 0% 0%; filter: blur(0); opacity: 1; }
         }
+        /* the menu box sits outside the page (above the journey), on the page's own margin */
+        .hmm:not(.hmm--top) { --gut: clamp(16px, 2.1vw, 30px); }
       `}</style>
     </div>
+    <HomeJourney />
+    <HomeMenu />
+    </>
   );
 }

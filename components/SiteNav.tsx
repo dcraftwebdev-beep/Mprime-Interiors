@@ -460,6 +460,8 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
           <HomeMenu
             corner="top"
             links={SITE_MENU}
+            inHeader={MAIN}
+            headerSel=".site-nav .js-nav-inner"
             current={here}
             onLink={onMenuLink}
             linkAttrs={engine ? (href) => (ENGINE_PAGES.includes(href) ? {} : { 'data-router-disabled': '' }) : undefined}
@@ -526,8 +528,8 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
               ))}
             </div>
             <div className="overflow-hidden">
-              {['Facebook', 'Instagram', 'LinkedIn', 'Pinterest', 'Houzz'].map((s) => (
-                <a key={s} className="social-link arrow-link js-social-links" data-audio-enter="audio.ratchet" href="#" rel="nofollow" data-cursor="hide">
+              {['Instagram', 'YouTube', 'Facebook'].map((s) => (
+                <a key={s} className="social-link arrow-link js-social-links" data-audio-enter="audio.ratchet" {...(s === 'Instagram' ? { href: 'https://www.instagram.com/mprimedesigns/', target: '_blank', rel: 'noopener' } : { href: '#', rel: 'nofollow' })} data-cursor="hide">
                   <span>
                     <span>
                       <span>{'⮡ '}</span>
