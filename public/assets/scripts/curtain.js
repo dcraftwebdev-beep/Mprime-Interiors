@@ -207,18 +207,35 @@
       var p = C ? Math.min(Math.max((now - start) / C, 0), 1) : 1;
       t.ci.textContent = String(Math.round(60 * p)).padStart(3, '0');
       if (p < 1) requestAnimationFrame(count);
+      else tcCreep(t, 60);
     })(performance.now());
     // the next page loads once the name is fully up; the counter goes on from 060 while that page loads and only
     // reaches 100 as the curtain lifts, so it never sits on 100 while the page is still loading
-    setTimeout(function () { done(mix); }, reduce ? 0 : AT + Math.max(K, C) + 80);
+    setTimeout(function () { done(mix, t); }, reduce ? 0 : AT + Math.max(K, C) + 80);
+  }
+
+  // the counter never stands still: from 060 it creeps on toward 96 while the next page is fetched and loads, slower
+  // the closer it gets; the number it has reached is handed to the next page, which carries on from there
+  var tcSaved = null;
+  function tcSave(o) { tcSaved = o; try { sessionStorage.setItem(TC_KEY, JSON.stringify(o)); } catch (e) {} }
+  function tcCreep(t, from) {
+    t.n = from;
+    clearInterval(t.creep);
+    t.creep = setInterval(function () {
+      t.n += (96 - t.n) * 0.03;
+      t.ci.textContent = String(Math.round(t.n)).padStart(3, '0');
+      if (tcSaved && t.leaving) { tcSaved.n = t.n; tcSave(tcSaved); }
+    }, 80);
   }
 
   // for code elsewhere (the 3D site's trip home): cover with the page's name, then go
   window.__mpTitleCurtain = function (path) {
     var title = TC_TITLES[path] || 'M Prime';
     var color = colorFor(path);
-    tcCover(title, function (mix) {
-      try { sessionStorage.setItem(KEY, color); sessionStorage.setItem(TC_KEY, JSON.stringify({ title: title, mix: mix, at: Date.now() })); } catch (e) {}
+    tcCover(title, function (mix, t) {
+      try { sessionStorage.setItem(KEY, color); } catch (e) {}
+      t.leaving = true;
+      tcSave({ title: title, mix: mix, at: Date.now(), n: t.n || 60 });
       location.href = path;
     });
   };
@@ -231,11 +248,10 @@
     root.classList.add('mp-tc-on');
     root.classList.add('mp-tc-arr');
     tcShown = tcBuild(tcArrive.title, tcArrive.mix || '', true);
-    // the counter creeps on toward 100 while the page loads, slower the closer it gets
-    (function (t) {
-      t.n = 60;
-      t.creep = setInterval(function () { t.n += (96 - t.n) * 0.03; t.ci.textContent = String(Math.round(t.n)).padStart(3, '0'); }, 80);
-    })(tcShown);
+    // the counter carries on from where the last page left it
+    var n0 = Math.max(60, Math.min(96, Number(tcArrive.n) || 60));
+    tcShown.ci.textContent = String(Math.round(n0)).padStart(3, '0');
+    tcCreep(tcShown, n0);
     // for the page's own code, which may mount after the curtain has already lifted
     window.__mpTc = { arrived: true, released: false };
     // while the page loads under it the name stays still and readable (a repeating scramble read as broken words)
@@ -424,7 +440,8 @@
     if (tcShown) {
       // the new page sits under the panel: let it finish loading (at most 3 s more), hold a moment, then lift
       // the name holds about a second once fully up, as on the reference (part of it already passed while loading)
-      var go = function () { var held = Date.now() - ((tcArrive && tcArrive.at) || 0); setTimeout(function () { root.classList.remove('mp-curtain'); tcRelease(); }, Math.max(300, 1000 - held)); };
+      // home is light (no 3D): it lifts as soon as it is drawn, with no extra hold
+      var go = function () { var held = Date.now() - ((tcArrive && tcArrive.at) || 0); setTimeout(function () { root.classList.remove('mp-curtain'); tcRelease(); }, location.pathname === '/' ? 0 : Math.max(300, 1000 - held)); };
       // the 360 view waits for its scene; a 3D engine page for its first frames; any other page is drawn from its own
       // markup, so it lifts as soon as that is ready rather than after every photo and video has loaded
       var cap = location.pathname.indexOf('/360') === 0 ? 12000 : document.querySelector('[data-router-wrapper]') ? 3000 : 0;
@@ -519,6 +536,7 @@
     if (tcShown) { clearInterval(tcShown.wave); clearInterval(tcShown.creep); tcShown = null; }
     root.classList.remove('mp-tc-arr');
     leaving = false;
+    tcSaved = null; // the leaving counter stops handing its number on
     try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(TC_KEY); } catch (err) {}
   });
 
@@ -549,11 +567,10 @@
       if (url.pathname.indexOf('/welcome') !== 0) {
         var title = a.getAttribute('data-curtain-title') || TC_TITLES[url.pathname] || (a.getAttribute('aria-label') || a.textContent || '').split(',')[0].trim() || 'M Prime';
         var tcColor = colorFor(url.pathname);
-        tcCover(title, function (mix) {
-          try {
-            sessionStorage.setItem(KEY, tcColor);
-            sessionStorage.setItem(TC_KEY, JSON.stringify({ title: title, mix: mix, at: Date.now() }));
-          } catch (err) {}
+        tcCover(title, function (mix, t) {
+          try { sessionStorage.setItem(KEY, tcColor); } catch (err) {}
+          t.leaving = true;
+          tcSave({ title: title, mix: mix, at: Date.now(), n: t.n || 60 });
           location.href = target;
         });
         return;

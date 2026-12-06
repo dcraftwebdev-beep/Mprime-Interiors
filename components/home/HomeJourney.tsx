@@ -191,7 +191,7 @@ export default function HomeJourney() {
               <React.Fragment key={s.src}>
                 <figure className="mpj-stop" style={{ ['--s' as string]: s.s }}>
                   <span className="mpj-art">
-                  <img className="mpj-sk" src={`/assets/journey/${s.src}-sketch.webp`} alt="" aria-hidden="true" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+                  <img className="mpj-sk" src={`/assets/journey/${s.src}-sketch.webp`} alt="" aria-hidden="true" loading="lazy" fetchPriority="low" decoding="async" />
                   <img
                     className="mpj-pic"
                     src={`/assets/journey/${s.src}.webp`}
@@ -200,7 +200,7 @@ export default function HomeJourney() {
                     alt={s.alt}
                     width={1200}
                     height={600}
-                    loading={i < 2 ? 'eager' : 'lazy'}
+                    loading="lazy" fetchPriority="low"
                     decoding="async"
                   />
                   </span>
