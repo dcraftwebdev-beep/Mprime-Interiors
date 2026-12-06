@@ -653,6 +653,8 @@ export default function HomePage() {
     // intro is skipped and its entrance plays as the curtain lifts
     const tc = (window as unknown as { __mpTc?: { arrived: boolean; released: boolean } }).__mpTc;
     const underCurtain = document.documentElement.classList.contains('mp-tc-on') || !!tc?.arrived;
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const back = nav?.type === 'back_forward';
     if (phone) {
       el.classList.add('hm-shown');
       loader.style.display = 'none';
@@ -676,6 +678,12 @@ export default function HomePage() {
       window.addEventListener('mp:tc-release', go, { once: true });
       const fallback = window.setTimeout(go, 8000);
       killers.push(() => { window.removeEventListener('mp:tc-release', go); clearTimeout(fallback); });
+    } else if (back) {
+      // Back (or Forward) to home: the visitor has just seen the intro, so the page is there at once and only its
+      // entrance plays (the full loader each time read as the page loading again)
+      el.classList.add('hm-shown');
+      loader.style.display = 'none';
+      entry();
     } else if (reduce) {
       el.classList.add('hm-shown');
       loader.style.display = 'none';

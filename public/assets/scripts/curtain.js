@@ -443,8 +443,22 @@
         setTimeout(g2, 8000);
         return;
       }
-      if (document.readyState === 'complete' || !cap) go();
-      else { addEventListener('load', g2, { once: true }); setTimeout(g2, cap); }
+      if (!cap) return go();
+      // a 3D engine page (a project): the name and counter stay up until the page has loaded and the pictures on its
+      // first screen are in, so the page is never seen half drawn (at most 10 s on a slow line)
+      var inView = function () {
+        var wait = [].filter.call(document.images, function (im) {
+          if (im.complete) return false;
+          var r = im.getBoundingClientRect();
+          return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+        });
+        if (!wait.length) return g2();
+        var left = wait.length;
+        var one = function () { if (--left <= 0) g2(); };
+        wait.forEach(function (im) { im.addEventListener('load', one, { once: true }); im.addEventListener('error', one, { once: true }); });
+      };
+      if (document.readyState === 'complete') inView(); else addEventListener('load', inView, { once: true });
+      setTimeout(g2, cap === 3000 ? 10000 : cap);
       return;
     }
     // two frames so the page underneath has painted its first state before the cover starts to fade
