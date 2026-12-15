@@ -1,12 +1,15 @@
 import Head from 'next/head';
 import HomeResidence from '../components/home/HomeResidence';
+import HomeVideoHero from '../components/home/HomeVideoHero';
+import HomeShowcase from '../components/home/HomeShowcase';
 import HomeJourney from '../components/home/HomeJourney';
 import HomeMenu from '../components/home/HomeMenu';
 import SiteMusic from '../components/standalone/SiteMusic';
 import GlobalStyles from '../components/standalone/GlobalStyles';
 import { abs } from '../content/site.mjs';
 
-// the home page: the wide residence film (components/home/HomeResidence.tsx), then From site to home. The earlier
+// the home page: the wide residence film (components/home/HomeResidence.tsx), the film hero after it
+// (components/home/HomeVideoHero.tsx, with the switch between the two), then From site to home. The earlier
 // project strip home is kept in components/home/HomePage.tsx. The 3D site's old home
 // room is still in components/pages/home.tsx; the Residence (the 360 view) is at /360/.
 export const getStaticProps = () => ({ props: { bodyClass: 'mp-home-page' } });
@@ -28,9 +31,15 @@ export default function Home() {
         <meta key="og:image:height" property="og:image:height" content="630" />
         <meta key="og:image:alt" property="og:image:alt" content="Luxury bedroom interior with a crystal chandelier, designed by M Prime Interiors" />
         {/* (the strip's first photos need no line here: React writes a preload for each, the first at high priority) */}
+        {/* Google fonts: Prata sets the big M PRIME word on the hero */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link href="https://fonts.googleapis.com/css2?family=Prata&display=swap" rel="stylesheet" />
       </Head>
       <GlobalStyles bg="#edeee5" />
       <HomeResidence />
+      <HomeVideoHero />
+      <HomeShowcase />
       <HomeJourney />
       <HomeMenu />
       <SiteMusic />

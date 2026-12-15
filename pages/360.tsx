@@ -51,7 +51,8 @@ export default function Tour() {
         .tour-top > * { pointer-events: auto; }
         .tour-mark { display: block; width: clamp(120px, 12vw, 190px); fill: #fff; color: #fff; }
         .tour-mark svg { display: block; width: 100%; height: auto; fill: #fff; }
-        .tour-acts { display: flex; gap: 8px; }
+        /* clear of the tour's own music button in its top right corner */
+        .tour-acts { display: flex; gap: 8px; margin-right: 58px; }
         .tour-btn { display: inline-flex; align-items: center; padding: 10px 18px; border-radius: 999px; background: #fff; color: #212121; font: 400 14px/1 'Hanken Grotesk', system-ui, sans-serif; text-decoration: none; border: 1px solid #fff; transition: background 0.3s, color 0.3s; }
         .tour-btn:hover { background: #212121; color: #fff; border-color: #212121; }
         .tour-btn--line { background: rgba(0, 0, 0, 0.35); color: #fff; border-color: rgba(255, 255, 255, 0.6); }

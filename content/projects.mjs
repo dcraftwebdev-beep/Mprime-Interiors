@@ -10,8 +10,10 @@ const TYPE_LABEL = { branding: 'home', digital: 'workspace', motion: 'hospitalit
 // Only the content changes per project, never the colours.
 export const THEMES = [{ bg: '#efded9', light: false }];
 
-export const POOL = { card: 8, wide: 8, square: 8, tall: 6, land: 6 };
-export const VIDEOS = ['/dummy/video-2.mp4', '/dummy/video-3.mp4', '/dummy/video-4.mp4'];
+// the last 7 of each pool are M Prime's own interiors (public/assets/interiors)
+export const POOL = { card: 15, wide: 15, square: 15, tall: 13, land: 13 };
+// light web copies of the films (30 fps, no sound, about a third of the size) so they start quickly
+export const VIDEOS = ['/dummy/video-2-web.mp4', '/dummy/video-3-web.mp4', '/dummy/video-4-web.mp4'];
 export const MODELS = ['/assets/models/home/chair.glb', '/assets/models/home/table-3.glb', '/assets/models/home/pillows.glb'];
 
 // slug, title, client, category key, city, sq ft, weeks, season, year
@@ -126,7 +128,8 @@ export const bySlug = (slug) => PROJECTS.find((p) => p.slug === slug);
 export const nextOf = (p) => PROJECTS.filter((q) => q.key !== 'experiment')[(PROJECTS.filter((q) => q.key !== 'experiment').indexOf(p) + 1) % PROJECTS.filter((q) => q.key !== 'experiment').length] || PROJECTS[(p.idx + 1) % PROJECTS.length];
 
 /** dummy image path: kind is a POOL key, p.h and k spread the picks across projects */
-export const pic = (p, kind, k = 0) => `/dummy/${kind}-${((p.h + k * 3) % POOL[kind]) + 1}.jpg`;
+// the lighter webp copies (public/dummy/d/); phones swap to public/dummy/m/ through window.__mpSrc (curtain.js)
+export const pic = (p, kind, k = 0) => `/dummy/d/${kind}-${((p.h + k * 3) % POOL[kind]) + 1}.webp`;
 export const SIZE = { card: [1024, 538], wide: [1280, 720], square: [800, 800], tall: [600, 800], land: [1200, 800] };
 export const vid = (p, k = 0) => VIDEOS[(p.h + k) % VIDEOS.length];
 

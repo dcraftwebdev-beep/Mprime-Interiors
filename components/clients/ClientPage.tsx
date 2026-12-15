@@ -84,7 +84,7 @@ function Media({ src, alt, ratio, className = '' }: { src: string; alt: string; 
   return (
     <figure className={`cw-m ${className}`} style={{ aspectRatio: ratio }} data-reveal="">
       <span className="cw-clip">
-        <span className="cw-par" data-parallax="">
+        <span className="cw-par" data-parallax="" {...(film ? {} : { 'data-liquid': '' })}>
           {film
             ? <video src={src} muted loop playsInline autoPlay preload="metadata" aria-label={alt} />
             : <img src={src} alt={alt} loading="lazy" decoding="async" />}
@@ -240,6 +240,24 @@ export default function ClientPage({ project: p }: { project: P }) {
     const sections = [...el.querySelectorAll<HTMLElement>('section')].filter((s) => !s.parentElement?.closest('section'));
     return attachDomLens(() => sections);
   }, [p.slug]);
+
+  // the next client's film and still are fetched ahead while this story is read (once its end is a screen and a
+  // half away, or the moment the cursor reaches the link), so its film is ready the instant it is opened
+  useEffect(() => {
+    const el = root.current?.querySelector('.cw-next');
+    if (!el) return;
+    let done = false;
+    const warm = () => {
+      if (done) return;
+      done = true;
+      new Image().src = pic(next, 'wide');
+      fetch(vid(next), { priority: 'low' } as RequestInit).then((r) => r.blob()).catch(() => {});
+    };
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) warm(); }, { rootMargin: '150% 0px' });
+    io.observe(el);
+    el.addEventListener('pointerenter', warm, true);
+    return () => { io.disconnect(); el.removeEventListener('pointerenter', warm, true); };
+  }, [p.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the header reads light over the film and dark over the cream and blush grounds
   useEffect(() => {
@@ -405,7 +423,8 @@ export default function ClientPage({ project: p }: { project: P }) {
       {/* 1 */}
       <div className="cw-film" aria-hidden="true">
         <div className="cw-film-zoom">
-          <video src={vid(p)} poster={pic(p, 'wide')} muted loop playsInline autoPlay preload="auto" />
+          {/* keyed by the film, so opening the next client swaps in a fresh player showing its still at once, never the last client's film */}
+          <video key={vid(p)} src={vid(p)} poster={pic(p, 'wide')} muted loop playsInline autoPlay preload="auto" />
         </div>
       </div>
       <div className="cw-film-space" aria-hidden="true" />

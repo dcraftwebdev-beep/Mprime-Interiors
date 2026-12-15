@@ -54,7 +54,7 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
     </div>
   );
   const Video = ({ src }: { src: string }) => (
-    <video className="d-block w-1/1" data-src={src} playsInline crossOrigin="" muted autoPlay loop dom2webgl={id()} animate-from={PEEL} />
+    <video className="d-block w-1/1" src={src} {...{ lazy: 'full' }} preload="metadata" playsInline crossOrigin="" muted loop dom2webgl={id()} animate-from={PEEL} />
   );
   const Cols = ({ left, right }: { left: React.ReactNode; right: React.ReactNode }) => (
     <div className=" container mb-5 mb-10@sm">
@@ -233,7 +233,7 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
                       return (
                         <div key={k} className="w-1/3 flex-no-shrink mr-4" style={{ transform: `translate(${OFFSETS[k]})` }}>
                           {isVideo ? (
-                            <video className="d-block w-1/1 js-slider-item" draggable="false" data-z={DEPTH[k]} dom2webgl={id()} src={vid(p, k)} muted autoPlay playsInline loop crossOrigin="" />
+                            <video className="d-block w-1/1 js-slider-item" draggable="false" data-z={DEPTH[k]} dom2webgl={id()} src={vid(p, k)} {...{ lazy: 'full' }} preload="metadata" muted playsInline loop crossOrigin="" />
                           ) : (
                             <img className="d-block w-1/1 js-slider-item" draggable="false" data-z={DEPTH[k]} dom2webgl={id()} src={pic(p, kind, k)} alt="" crossOrigin="" />
                           )}

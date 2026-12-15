@@ -1,6 +1,7 @@
 import Head from 'next/head';
 import Page, { bodyClass } from '../components/pages/home';
 import { abs } from '../content/site.mjs';
+import { roomHead } from '../components/roomHead';
 
 // Step Inside: the 3D room Contact sits in, seen from its door (the engine's home view, components/pages/home.tsx).
 // It shows the studio's promise, that every space is walked through in 3D before it is built. Reached from the Contact
@@ -19,6 +20,7 @@ export default function StepInside() {
         <meta key="h6" property="og:url" content={abs('/step-inside/')} />
         {/* a way into the room, not a page of its own for search */}
         <meta key="robots" name="robots" content="noindex, follow" />
+        {roomHead()}
       </Head>
     </>
   );

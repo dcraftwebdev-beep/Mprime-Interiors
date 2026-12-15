@@ -90,20 +90,8 @@ export default function HomeResidence() {
     const setAt = (s: string) => { at = s; el.dataset.at = s; };
     setAt('intro');
 
-    // a line of text that swaps with a soft blur
-    const swap = (box: HTMLElement, text: string) => {
-      const old = box.querySelector('.v:not(.out)');
-      if (old && old.textContent === text) return;
-      const v = document.createElement('span'); v.className = 'v in'; v.textContent = text;
-      if (old) { old.classList.remove('in'); old.classList.add('out'); old.addEventListener('animationend', () => old.remove(), { once: true }); }
-      box.appendChild(v);
-    };
-    const hint = (t: string) => swap(q('.hr-hint .hr-swap'), t);
-    const HINT_TOWER = MOBILE ? 'Tap a floor or scroll' : 'Hover a floor or scroll';
-    const HINT_PLAN = MOBILE ? 'Tap a room or keep scrolling' : 'Hover a room or keep scrolling';
-    hint(HINT_TOWER);
 
-    let meta: Meta = { i: { end: 6 }, tower: { x0: 0.395, x1: 0.5849, y0: 0.0294, y1: 0.848, n: 36, first: 4 }, rooms: [] };
+    let meta: Meta = { i: { end: 6 }, tower: { x0: 0.4076, x1: 0.5747, y0: 0.0863, y1: 0.8067, n: 36, first: 4 }, rooms: [] };
 
     /* ---------- assets ---------- */
     const loadImg = (src: string) => new Promise<HTMLImageElement | null>((r) => {
@@ -159,15 +147,55 @@ export default function HomeResidence() {
       unit = Math.max(1, (wrapH - el.offsetHeight) / END);
       fitBig();
     };
-    // the big wordmark spans the screen from gutter to gutter
+    // the big wordmark sits in the middle of the screen, about 70% of its width
+    // the big wordmark: "M P" stands just left of the tower and "RIME" just right of it, in the middle of the screen
+    let baseFont = 100, splitKey = '', inkCx: CanvasRenderingContext2D | null = null;
     function fitBig() {
       const big = q('.hr-big');
       if (!big) return;
       const gut = Math.min(30, Math.max(16, innerWidth * 0.021));
+      big.style.removeProperty('--gap');
+      if (innerWidth <= 820) { big.style.removeProperty('--bx'); q('.hr-head')?.querySelectorAll('.hr-sub').forEach((n) => n.removeAttribute('style')); }
       big.style.fontSize = '100px';
       const w = big.scrollWidth;
-      if (w) big.style.fontSize = (100 * (innerWidth - 2 * gut)) / w + 'px';
+      // never taller than about a quarter of the screen; on phones it runs gutter to gutter
+      const span = innerWidth > 820 ? innerWidth * 0.7 : innerWidth - 2 * gut;
+      if (w) baseFont = Math.min((100 * span) / w, innerHeight * 0.26);
+      big.style.fontSize = baseFont + 'px';
+      splitKey = '';
     }
+    // M PRIME stands just right of the tower (the left side is kept free for now), INTERIORS under it
+    const split = () => {
+      const big = q('.hr-big'), sub = q('.hr-sub'), t = meta.tower;
+      if (!big || !sub || !t || innerWidth <= 820) return;
+      const gut = Math.min(30, Math.max(16, innerWidth * 0.021));
+      const k = W / innerWidth, f = parseFloat(big.style.fontSize) || baseFont;
+      const tx1 = (view.ox + t.x1 * view.dw) / k;
+      const first = big.firstElementChild as HTMLElement, last = big.lastElementChild as HTMLElement;
+      const pad = 0.08 * f;                                     // the air between the tower and the M
+      // measure the ink of the letters (not their boxes)
+      inkCx = inkCx || document.createElement('canvas').getContext('2d');
+      if (!inkCx) return;
+      inkCx.font = getComputedStyle(big).font;
+      const mInk = -inkCx.measureText(first.textContent || '').actualBoundingBoxLeft;
+      const eInk = inkCx.measureText(last.textContent || '').actualBoundingBoxRight;
+      const inkL = first.offsetLeft + mInk, w = last.offsetLeft + eInk - inkL;
+      // shrink the letters if the word would run past the screen's gutter
+      const want = Math.min(baseFont, f * Math.min(1, (innerWidth - gut - tx1 - pad) / w));
+      if (Math.abs(want - f) > 0.5) { big.style.fontSize = want + 'px'; splitKey = ''; return; }
+      const x = Math.round(tx1 + pad - inkL);
+      const key = x + ',' + innerHeight;
+      if (key === splitKey) return;
+      splitKey = key;
+      big.style.setProperty('--bx', x + 'px');
+      // INTERIORS under the word, spaced out to the same width
+      const sf = getComputedStyle(sub);
+      inkCx.font = sf.font;
+      const word = (sub.textContent || '').toUpperCase(), tw = inkCx.measureText(word).width;
+      const ls = Math.max(0, (w - tw) / Math.max(1, word.length - 1));
+      const top = Math.round(innerHeight / 2 + big.offsetHeight / 2 + 0.08 * f) + 'px';
+      Object.assign(sub.style, { left: tx1 + pad + 'px', right: 'auto', bottom: 'auto', top, textAlign: 'left', paddingLeft: '0', margin: '0', letterSpacing: ls + 'px' });
+    };
     measure();
     document.fonts?.ready.then(() => { if (alive) fitBig(); });
     addEventListener('resize', measure);
@@ -306,8 +334,7 @@ export default function HomeResidence() {
     const enter = (s: string) => {
       const prev = at;
       setAt(s); clearHover();
-      if (s === 'tower') { hint(HINT_TOWER); nextSweep = performance.now() + 500; } else { sweepT0 = 0; tag.classList.remove('auto'); tag.style.opacity = ''; }
-      if (s === 'plan') hint(HINT_PLAN);
+      if (s === 'tower') { nextSweep = performance.now() + 500; } else { sweepT0 = 0; tag.classList.remove('auto'); tag.style.opacity = ''; }
       // a room picked from the plan: the film lands in the living room, then that room fades in
       if (s === 'room' && room !== 'living') freeze(520);
       // leaving the room backwards: the film runs from the living room
@@ -350,6 +377,7 @@ export default function HomeResidence() {
       }
       if (scrollY < top + wrapH) {
         cover(src);
+        if (at === 'tower') split();
         fx.clearRect(0, 0, W, H);
         drawOverlay(dt, now);
         if (fade) {
@@ -489,11 +517,11 @@ export default function HomeResidence() {
       lockScroll(true); jump(0);
       vi.src = `${DIR}i-${T}.mp4`; vi.load();
       const filmIn = Promise.all([stillIn, new Promise<void>((r) => { if (vi.readyState >= 4) return r(); vi.addEventListener('canplaythrough', () => r(), { once: true }); setTimeout(r, 12000); })]);
-      const mask = q('.hr-l-arch'), lWord = q('.hr-l-word'), lSub = q<Scr>('.hr-l-sub');
+      const mask = q('.hr-l-arch'), lWord = q('.hr-l-word'), lKick = q('.hr-l-kick'), lSub = q<Scr>('.hr-l-sub');
       html.classList.add('hm-loading');
       offs.push(() => html.classList.remove('hm-loading'));
       gsap.set(mask, { yPercent: 100, y: 40 });
-      gsap.set([lWord, lSub], { yPercent: 130, y: 0 });
+      gsap.set([lKick, lWord, lSub], { yPercent: 130, y: 0 });
       gsap.set(count, { yPercent: 0, y: 0 });
       const stage = q('.hr-stage');
       const c = { v: 0 };
@@ -523,6 +551,7 @@ export default function HomeResidence() {
         offs.push(() => { tl.kill(); glitchCall?.kill(); });
         if (!fromCurtain) tl.to(mask, { yPercent: 0, y: 0, duration: 0.8, ease: 'expo.inOut' }, 0.1);
         tl.add(() => { loader.classList.add('covered'); gsap.set(stage, { y: innerHeight * 0.25 }); }, Math.max(0, 0.9 + o))
+          .to(lKick, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.35 + o)
           .to(lWord, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.45 + o)
           .to(lSub, { yPercent: 0, duration: 0.9, ease: 'expo.out' }, 0.65 + o)
           .add(() => scramble(lSub, lSub.dataset.text || '', 1.1), 0.65 + o)
@@ -537,7 +566,7 @@ export default function HomeResidence() {
               onComplete: () => { glitchCall?.kill(); lSub.classList.remove('is-glitch'); tl.resume(); },
             }));
           })
-          .to([lWord, lSub, count], { yPercent: -130, duration: 0.6, ease: 'expo.inOut' })
+          .to([lKick, lWord, lSub, count], { yPercent: -130, duration: 0.6, ease: 'expo.inOut' })
           .add(() => lifted())
           .to(mask, { yPercent: -100, y: -40, duration: 0.8, ease: 'expo.inOut' }, '-=0.5')
           .to(stage, { y: 0, duration: 0.8, ease: 'expo.inOut', clearProps: 'transform' }, '<')
@@ -582,8 +611,11 @@ export default function HomeResidence() {
       {/* "Welcome to" and the big wordmark, on the building only */}
       <div className="hr-hero" aria-hidden="true">
         <div className="hr-head">
-          <p className="hr-kick"><span>Welcome to</span></p>
-          <p className="hr-big">{'M PRIME'.split('').map((c, i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>{c === ' ' ? ' ' : c}</span>)}</p>
+          <p className="hr-big">{'M PRIME'.split('').map((c, i) => (
+            <React.Fragment key={i}>
+              {c === ' ' ? <span className="hr-gap" aria-hidden="true" /> : <span style={{ '--i': i } as React.CSSProperties}>{c}</span>}
+            </React.Fragment>
+          ))}</p>
           <p className="hr-sub"><span>Interiors</span></p>
         </div>
       </div>
@@ -634,7 +666,6 @@ export default function HomeResidence() {
         <button className="sb hr-sb-main hr-r-back" type="button"><SbIn t="Back to floor plan" /></button>
       </div>
 
-      <p className="hr-hint" aria-hidden="true"><span className="hr-swap" /></p>
       <p className="hr-rl" aria-hidden="true" />
 
       <div className="hr-cta">
@@ -656,6 +687,7 @@ export default function HomeResidence() {
       <div className="hr-ld" aria-hidden="true">
         <div className="hr-l-arch" />
         <div className="hr-l-text">
+          <span className="hr-l-mask hr-l-mask-kick"><span className="hr-l-kick">Welcome to</span></span>
           <span className="hr-l-mask"><span className="hr-l-word">M PRIME</span></span>
           <span className="hr-l-mask hr-l-mask-sub"><span className="hr-l-sub" data-text="INTERIORS">INTERIORS</span></span>
         </div>
@@ -678,7 +710,7 @@ export default function HomeResidence() {
         .hr-poster, .hr-film, .hr-front { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
         .hr-stage { z-index: auto; }
         .hr-front { z-index: 9; pointer-events: none; }
-        .hr.hr-away .hr-big span, .hr.hr-away .hr-kick span, .hr.hr-away .hr-sub span { transform: translateY(110%) !important; transition: none !important; }
+        .hr.hr-away .hr-big span, .hr.hr-away .hr-sub span { transform: translateY(160%) !important; transition: none !important; }
 
         /* top: the wordmark */
         .hr-bar { position: absolute; inset: 0 0 auto; z-index: 10; display: flex; align-items: center; padding: calc(18px + env(safe-area-inset-top)) var(--gut) 18px;
@@ -758,41 +790,41 @@ export default function HomeResidence() {
         .hr-rl-a { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #efded9; }
         .hr-rl-a .hr-ar { width: 9px; height: 10px; }
 
-        .hr-swap { position: relative; display: inline-grid; }
-        .hr-swap .v { grid-area: 1 / 1; white-space: nowrap; }
-        .hr-swap .v.out { animation: hr-vout 0.3s ease forwards; }
-        .hr-swap .v.in { animation: hr-vin 0.34s var(--out) both; }
+        .hr[data-at='intro'] .hr-cta { opacity: 0; }
+        .hr-cta { transition: opacity 0.9s ease 0.2s; }
         @keyframes hr-vout { to { opacity: 0; filter: blur(5px); transform: translateY(-0.25em); } }
         @keyframes hr-vin { from { opacity: 0; filter: blur(5px); transform: translateY(0.25em); } }
-        .hr-hint { position: absolute; left: var(--gut); bottom: calc(var(--gut) + env(safe-area-inset-bottom)); z-index: 9; margin: 0; font-size: 11px; font-weight: 500; letter-spacing: 0.2em;
-          text-transform: uppercase; color: rgba(255, 255, 255, 0.85); transition: opacity 0.4s ease; }
-        .hr[data-at='fly'] .hr-hint, .hr[data-at='room'] .hr-hint { opacity: 0; }
 
         /* "Welcome to" and the wordmark across the foot of the building */
         .hr-hero { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
-        .hr-head { position: absolute; left: var(--gut); bottom: calc(var(--gut) + 62px + env(safe-area-inset-bottom)); }
-        .hr-kick { margin: 0 0 0.3em 0.04em; padding-top: 0.04em; overflow: hidden; white-space: nowrap; font: 500 clamp(20px, 2.1vw, 38px)/0.8 var(--sans); letter-spacing: -0.03em; text-transform: uppercase; color: ${BG}; }
-        .hr-kick span { display: inline-block; transform: translateY(110%); transition: transform 1s var(--out); }
-        .hr.hr-in[data-at='tower'] .hr-kick span { transform: none; }
-        .hr:not([data-at='tower']) .hr-kick span { transition-duration: 0.5s; }
-        .hr-big { margin: 0; padding-top: 0.04em; overflow: hidden; white-space: nowrap;
-          font: 500 100px/0.8 var(--sans); letter-spacing: -0.04em; color: ${BG}; }
-        .hr-big span { display: inline-block; transform: translateY(110%); transition: transform 1.2s var(--out); transition-delay: calc(var(--i) * 55ms); }
+        .hr-head { position: absolute; inset: 0; pointer-events: none; }
+        /* M PRIME in the middle of the screen, cut where the tower stands so the tower reads in front of it */
+        .hr-head .hr-big { position: absolute; left: var(--bx, 50%); top: 50%; transform: translateY(-50%); }
+        .hr-head .hr-big:not([style*='--bx']) { transform: translate(-50%, -50%); }
+        .hr-big .hr-gap { display: inline-block; width: var(--gap, 0.26em); }
+        .hr-head .hr-sub { position: absolute; left: var(--gut); right: var(--gut); text-align: center; bottom: calc(var(--gut) + 36px + env(safe-area-inset-bottom)); }
+        .hr-big { display: inline-block; vertical-align: top; margin: 0; padding-top: 0.04em; overflow: hidden; white-space: nowrap;
+          font: 400 100px/0.82 'Prata', 'Times New Roman', serif; letter-spacing: 0.02em; padding-left: 0.02em; color: ${BG}; }
+        .hr-big span { display: inline-block; transform: translateY(160%); transition: transform 1.2s var(--out); transition-delay: calc(var(--i) * 55ms); }
         .hr.hr-in[data-at='tower'] .hr-big span { transform: none; }
-        .hr-sub { margin: 0.35em 0 0 0.04em; overflow: hidden; white-space: nowrap; font: 400 clamp(18px, 1.9vw, 34px)/1 var(--sans); letter-spacing: 0.32em; text-transform: uppercase; color: ${BG}; }
-        .hr-sub span { display: inline-block; transform: translateY(110%); transition: transform 1.1s var(--out) 0.45s; }
+        .hr-sub { margin: 0.35em 0 0; padding-left: 0.32em; overflow: hidden; white-space: nowrap; font: 400 clamp(18px, 1.9vw, 34px)/1 var(--sans); letter-spacing: 0.32em; text-transform: uppercase; color: ${BG}; }
+        .hr-sub span { display: inline-block; transform: translateY(160%); transition: transform 1.1s var(--out) 0.45s; }
         .hr.hr-in[data-at='tower'] .hr-sub span { transform: none; }
         .hr:not([data-at='tower']) .hr-sub span { transition-duration: 0.5s; transition-delay: 0s; }
         .hr:not([data-at='tower']) .hr-big span { transition-duration: 0.6s; transition-delay: calc(var(--i) * 25ms); }
 
         /* the two buttons, bottom right beside the menu */
-        .hr-cta { position: absolute; z-index: 9; right: calc(var(--gut) + 72px); bottom: calc(var(--gut) + env(safe-area-inset-bottom)); display: flex; gap: 0.6rem; transition: opacity 0.5s ease; }
+        /* View our works on the left, Walk through in 360 on the right (clear of the music and menu buttons) */
+        /* View our works at the top right, Walk through in 360 at the bottom right (clear of the music and menu buttons) */
+        .hr-cta { position: absolute; z-index: 9; inset: 0; pointer-events: none; transition: opacity 0.5s ease; }
+        .hr .hr-cta .hr-works { position: absolute; top: calc(var(--gut) + env(safe-area-inset-top)); right: var(--gut); }
+        .hr .hr-cta .hr-360 { position: absolute; bottom: calc(var(--gut) + env(safe-area-inset-bottom)); right: calc(var(--gut) + 126px); }
+        .hr-cta .sb { pointer-events: auto; }
+        .hr[data-at='plan'] .hr-cta .sb, .hr[data-at='room'] .hr-cta .sb, .hr[data-at='fly'] .hr-cta .sb { pointer-events: none; }
         .hr[data-at='plan'] .hr-cta, .hr[data-at='room'] .hr-cta, .hr[data-at='fly'] .hr-cta { opacity: 0; pointer-events: none; }
 
         /* the intro plays first; the chrome arrives as it settles */
         .hr[data-at='intro'] .hr-bar { opacity: 0; transform: translateY(-8px); }
-        .hr[data-at='intro'] .hr-hint, .hr[data-at='intro'] .hr-cta { opacity: 0; }
-        .hr-hint, .hr-cta { transition: opacity 0.9s ease 0.2s; }
 
         /* the loader: ink, the wordmark and a counter */
         .hr-ld { position: absolute; inset: 0; z-index: 40; overflow: hidden; background: ${BG}; }
@@ -805,6 +837,8 @@ export default function HomeResidence() {
         .hr-l-mask > span { display: block; transform: translateY(130%); }
         .hr-l-word { font: 500 clamp(64px, 9.6vw, 180px)/0.8 var(--sans); letter-spacing: 0.015em; padding: 0.06em 0.04em 0; }
         .hr-l-mask-sub { margin-top: 0.4em; }
+        .hr-l-mask-kick { margin-bottom: 1.1em; }
+        .hr-l-kick { font: 500 clamp(13px, 1.1vw, 20px)/1.2 var(--sans); letter-spacing: 0.32em; padding-left: 0.32em; text-transform: uppercase; }
         .hr-l-sub { position: relative; font: 400 clamp(20px, 2.2vw, 40px)/1 var(--sans); letter-spacing: 0.32em; padding-left: 0.32em; }
         .hr-l-sub.is-glitch { clip-path: polygon(0 0, 100% 0, 100% 42%, 0 42%, 0 58%, 100% 58%, 100% 100%, 0 100%); }
         .hr-l-sub.is-glitch::after { content: attr(data-text); position: absolute; left: 0.32em; top: 0; clip-path: inset(42% 0 42% 0); transform: translateX(6px); }
@@ -812,20 +846,20 @@ export default function HomeResidence() {
         .hr-ld-n { font: 400 12px/1.2 var(--sans); letter-spacing: 0.04em; visibility: hidden; font-variant-numeric: tabular-nums; }
 
         /* the site's button (as on the project pages): an outlined pill whose fill rises on hover */
-        :is(.hr, .mpj) .sb { --t: #fff; --ht: ${INK}; --hf: #fff; --bg: ${INK}; position: relative; display: inline-block; border-radius: 9999px; background: var(--bg); overflow: hidden; isolation: isolate; text-decoration: none; -webkit-mask-image: -webkit-radial-gradient(white, black); font-size: clamp(14px, 1vw, 38px); }
-        :is(.hr, .mpj) .sb-fill { position: absolute; inset: 0; z-index: 0; background: var(--hf); border-radius: inherit; transform: translateY(120%); transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
-        :is(.hr, .mpj) .sb-inner { position: relative; z-index: 1; display: block; overflow: hidden; padding: calc(0.95em - 3px) 1.5em; margin: 2px 0 3px; }
-        :is(.hr, .mpj) .sb-content { display: flex; align-items: center; gap: 0.55em; transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
-        :is(.hr, .mpj) .sb-content.is-clone { position: absolute; inset: 0; justify-content: center; transform: translateY(-120%); }
-        :is(.hr, .mpj) .sb-text { color: var(--t); font: 400 1.05em/0.9em var(--sans); white-space: nowrap; }
-        :is(.hr, .mpj) .sb-icon { width: 0.57em; height: 0.67em; fill: var(--t); transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1); }
-        :is(.hr, .mpj) .is-clone .sb-text { color: var(--ht); }
-        :is(.hr, .mpj) .is-clone .sb-icon { fill: var(--ht); transform: translateX(-1.8em); }
-        :is(.hr, .mpj) .sb:hover .sb-fill { transform: translateY(0); }
-        :is(.hr, .mpj) .sb:hover .is-main { transform: translateY(250%); }
-        :is(.hr, .mpj) .sb:hover .is-main .sb-icon { transform: translateX(200%); }
-        :is(.hr, .mpj) .sb:hover .is-clone { transform: translateY(0); }
-        :is(.hr, .mpj) .sb:hover .is-clone .sb-icon { transform: translateX(0); }
+        :is(.hr, .hv, .mpj, .ps) .sb { --t: #fff; --ht: ${INK}; --hf: #fff; --bg: ${INK}; position: relative; display: inline-block; border-radius: 9999px; background: var(--bg); overflow: hidden; isolation: isolate; text-decoration: none; -webkit-mask-image: -webkit-radial-gradient(white, black); font-size: clamp(14px, 1vw, 38px); }
+        :is(.hr, .hv, .mpj, .ps) .sb-fill { position: absolute; inset: 0; z-index: 0; background: var(--hf); border-radius: inherit; transform: translateY(120%); transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
+        :is(.hr, .hv, .mpj, .ps) .sb-inner { position: relative; z-index: 1; display: block; overflow: hidden; padding: calc(0.95em - 3px) 1.5em; margin: 2px 0 3px; }
+        :is(.hr, .hv, .mpj, .ps) .sb-content { display: flex; align-items: center; gap: 0.55em; transition: transform 0.6s cubic-bezier(0.87, 0, 0.13, 1); }
+        :is(.hr, .hv, .mpj, .ps) .sb-content.is-clone { position: absolute; inset: 0; justify-content: center; transform: translateY(-120%); }
+        :is(.hr, .hv, .mpj, .ps) .sb-text { color: var(--t); font: 400 1.05em/0.9em var(--sans); white-space: nowrap; }
+        :is(.hr, .hv, .mpj, .ps) .sb-icon { width: 0.57em; height: 0.67em; fill: var(--t); transition: transform 0.8s cubic-bezier(0.87, 0, 0.13, 1); }
+        :is(.hr, .hv, .mpj, .ps) .is-clone .sb-text { color: var(--ht); }
+        :is(.hr, .hv, .mpj, .ps) .is-clone .sb-icon { fill: var(--ht); transform: translateX(-1.8em); }
+        :is(.hr, .hv, .mpj, .ps) .sb:hover .sb-fill { transform: translateY(0); }
+        :is(.hr, .hv, .mpj, .ps) .sb:hover .is-main { transform: translateY(250%); }
+        :is(.hr, .hv, .mpj, .ps) .sb:hover .is-main .sb-icon { transform: translateX(200%); }
+        :is(.hr, .hv, .mpj, .ps) .sb:hover .is-clone { transform: translateY(0); }
+        :is(.hr, .hv, .mpj, .ps) .sb:hover .is-clone .sb-icon { transform: translateX(0); }
         .hr .sb.hr-works { --bg: ${BG}; --t: ${INK}; --hf: ${INK}; --ht: #fff; border: 1px solid ${BG}; }
         .hr .sb.hr-sb-main { --bg: ${BG}; --t: ${INK}; --hf: ${INK}; --ht: #fff; border: 1px solid ${INK}; }
         .hr .sb.hr-sb-line { --bg: transparent; --t: ${INK}; --hf: ${INK}; --ht: #fff; border: 1px solid rgba(33, 33, 33, 0.55); }
@@ -842,9 +876,9 @@ export default function HomeResidence() {
           .hr-p-copy { display: none; }
           .hr-r-tabs { order: 3; width: 100%; overflow-x: auto; }
           .hr-room { padding-right: 0; bottom: calc(var(--gut) + 64px + env(safe-area-inset-bottom)); }
-          .hr-cta { left: var(--gut); right: auto; bottom: calc(var(--gut) + 44px + env(safe-area-inset-bottom)); }
+          .hr .hr-cta .hr-360 { right: auto; left: var(--gut); bottom: calc(var(--gut) + 44px + env(safe-area-inset-bottom)); }
           .hr-cta .sb { font-size: 13px; }
-          .hr-head { bottom: calc(var(--gut) + 104px + env(safe-area-inset-bottom)); }
+          .hr-head .hr-sub { bottom: calc(var(--gut) + 92px + env(safe-area-inset-bottom)); }
         }
         @media (prefers-reduced-motion: reduce) { .hr *, .hr *::before, .hr *::after { animation: none !important; transition: none !important; } }
       `}</style>

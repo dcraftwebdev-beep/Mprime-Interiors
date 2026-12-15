@@ -91,6 +91,8 @@ const nextConfig = {
         { source: '/symphony-of-spaces/', destination: '/symphony-of-spaces/index.html' },
         // The Residence: the 360 degree welcome page, a static page of its own (public/welcome/; the old earlier welcome scroll is in legacy/welcome-empire/)
         { source: '/welcome/', destination: '/welcome/index.html' },
+        // the third home section: premotio's scroll story (shared with permission) with M Prime's words and photos, public/story/
+        { source: '/story/', destination: '/story/index.html' },
       ],
     };
   },

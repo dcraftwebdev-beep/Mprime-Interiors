@@ -46,6 +46,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
             </div>
           </div>
           <span className="loader__title">
+            <span className="loader__welcome">Welcome to</span>
             M Prime Interiors
           </span>
           <p className="loader__tagline">
@@ -129,6 +130,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                 </svg>
               </div>
               <span className="loader__title">
+            <span className="loader__welcome">Welcome to</span>
                 M Prime Interiors
               </span>
               <p className="loader__tagline">
@@ -138,6 +140,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                 <br />
                 that make every home feel quietly your own.
               </p>
+              <span className="loader__wait" aria-live="polite">Preparing your room</span>
               <button className="btn btn--regular btn--fill btn--light js-btn js-enter-btn" data-btn="fill" data-cursor="hide">
                 <span className="btn__inner js-btn-inner">
                   <span className="btn__content js-btn-content">

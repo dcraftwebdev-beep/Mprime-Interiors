@@ -13,6 +13,32 @@
 (function () {
   var KEY = 'mp-curtain';
   var root = document.documentElement;
+
+  // How much this device can take, decided once before anything loads: 'low', 'mid' or 'high'.
+  //   low:  data saver on, a 2G/3G connection, 2 GB of memory or less, or a phone with 4 cores or fewer
+  //   mid:  any other phone or tablet, or 4 GB of memory or less
+  //   high: everything else
+  // Pages read it as window.__mpTier (and the html classes tier-low / tier-mid / tier-high, plus is-phone on small
+  // touch screens); the 3D engine uses it to cap its sharpness and phones get the lighter pictures from /dummy/m/.
+  (function () {
+    var nav = navigator, con = nav.connection || {}, mem = nav.deviceMemory || 0, cores = nav.hardwareConcurrency || 0;
+    var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+    var phone = touch && Math.min(screen.width, screen.height) < 768;
+    var tier = 'high';
+    if (con.saveData || /(^|-)(2g|3g)$/.test(con.effectiveType || '') || (mem && mem <= 2) || (phone && cores && cores <= 4)) tier = 'low';
+    else if (touch || (mem && mem <= 4)) tier = 'mid';
+    window.__mpTier = tier;
+    window.__mpPhone = phone;
+    root.classList.add('tier-' + tier);
+    if (phone) root.classList.add('is-phone');
+    // the photo for this device: /dummy/name.jpg or /dummy/d/name.webp become /dummy/m/name.webp on phones and
+    // low-end devices, /dummy/d/name.webp elsewhere; any other address is left as it is
+    window.__mpSrc = function (url) {
+      if (typeof url !== 'string') return url;
+      var m = /^((?:https?:\/\/[^/]+)?\/dummy\/)(?:d\/|m\/)?([\w-]+)\.(?:jpg|webp)$/.exec(url);
+      return m ? m[1] + (phone || tier === 'low' ? 'm/' : 'd/') + m[2] + '.webp' : url;
+    };
+  })();
   // Welcome is the home page with the Welcome gate in front of it (see pages/welcome.tsx, welcome-gate.js)
   var isWelcome = /^\/(welcome|360)\/?$/.test(location.pathname);
   if (isWelcome) { root.classList.add('mp-welcome'); root.style.backgroundColor = '#050608'; } // the intro's black from the first paint
@@ -21,9 +47,10 @@
   // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
   function isEnginePath(path) {
     if (path === '/' || path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) return false; // home and the 360 view (the Residence) are pages of their own
-    // Contact opens with a full load (only it fetches the 3D room textures, theme.js), except from the room's own
-    // entrance (/step-inside/), which is the same room: there the camera glides in
-    if (path.indexOf('/contact') === 0) return location.pathname.indexOf('/step-inside/') === 0;
+    // Contact moves in place from every 3D page (World, Projects, a project, Process, the room's entrance), with the
+    // engine's own walk into the room: each of them loads the room's textures once it is ready (theme.js). From any
+    // other page it opens with a full load.
+    if (path.indexOf('/contact') === 0) return location.pathname.indexOf('/contact') !== 0 && isEnginePath(location.pathname);
     return !/^\/(symphony-of-spaces|studio|signature|gravity|clients|design-your-space)\//.test(path);
   }
   function colorFor(path) {
@@ -760,4 +787,24 @@
   document.addEventListener('DOMContentLoaded', align);
   addEventListener('load', align);
   new MutationObserver(align).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['href', 'content'] });
+})();
+
+/* Project videos marked lazy="full" carry only their header at first (size, first frame); each starts downloading
+   and playing when it comes within about a screen of view, and pauses again when it is far away. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (list) {
+    list.forEach(function (en) {
+      var v = en.target;
+      if (en.isIntersecting) { v.preload = 'auto'; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else if (!v.paused) v.pause();
+    });
+  }, { rootMargin: '900px 0px' });
+  // (marked in memory, not on the element: React would see a changed attribute on a page it is still setting up)
+  var seen = typeof WeakSet === 'function' ? new WeakSet() : null;
+  if (!seen) return;
+  setInterval(function () {
+    var vs = document.querySelectorAll('video[lazy="full"]');
+    for (var i = 0; i < vs.length; i++) if (!seen.has(vs[i])) { seen.add(vs[i]); io.observe(vs[i]); }
+  }, 400);
 })();

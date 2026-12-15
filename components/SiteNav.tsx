@@ -44,7 +44,7 @@ const BURGER_CSS =
   '@media (min-width:768px){.menu__nav .mp-menu-main{display:none!important}}';
 
 // pages that are not the engine's own: the engine's router must leave them to the browser
-const ENGINE_PAGES = ['/projects/', '/process/', '/contact/', '/world/', '/step-inside/'];
+const ENGINE_PAGES = ['/projects/', '/process/', '/contact/', '/world/', '/step-inside/', '/homev4/'];
 
 // the 3D room's entrance (pages/entrance.tsx): a menu item on the 3D pages, shown only while on Contact, where it glides
 // the camera back out of the room to its door. (The 3D pages keep this menu across their page changes, so a class on
@@ -348,9 +348,8 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
     h.replaceState = function (...a: Parameters<History['replaceState']>) { swap.apply(h, a); set(); };
     window.addEventListener('popstate', set);
 
-    // scrolling moves between the room and Contact (the same room): down in the room glides in to Contact, up on
-    // Contact glides back out. It follows the menu links, so the engine makes the same camera move as a click.
-    const inRoom = () => location.pathname.indexOf(ENTRANCE.href) === 0;
+    // scrolling up on Contact glides back out to the room (the same room). It follows the menu link, so the engine makes
+    // the same camera move as a click.
     const atContact = () => /^\/contact\/?$/.test(location.pathname);
     let lockUntil = 0, acc = 0, accAt = 0, touchY: number | null = null;
     const busy = () => {
@@ -361,7 +360,8 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
     };
     const go = (down: boolean) => {
       if (busy()) return;
-      const sel = down && inRoom() ? 'a[href="/contact/"]' : !down && atContact() ? `a[href="${ENTRANCE.href}"]` : '';
+      // down in the room is the walk to the bedroom now (home-decor.js), so only Contact's way back up stays here
+      const sel = !down && atContact() ? `a[href="${ENTRANCE.href}"]` : '';
       if (!sel) return;
       // only when the page itself has nowhere left to scroll that way
       const se = document.scrollingElement || document.documentElement;

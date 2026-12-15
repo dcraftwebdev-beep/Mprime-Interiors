@@ -39,3 +39,8 @@ brand/journey-originals/
 
 # reference site downloaded for study (large films)
 brand/aurel-reference/
+
+# local backups and design working files (not part of the site)
+backup/
+brand/figma-hero39/
+brand/home-originals/

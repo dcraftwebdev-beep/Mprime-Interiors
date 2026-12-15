@@ -6,6 +6,7 @@ import Router from 'next/router';
 import { PROJECTS, pic, SIZE, clientLink } from '../../content/projects.mjs';
 import type { ClientGallery as Gallery, GalleryGroup, GalleryItem, TipKind } from './ClientGallery';
 import SketchToSpace from './SketchToSpace';
+import Roll from '../standalone/Roll';
 
 /**
  * Our Clients: the layout and walk of shutabug.com's Index (its gallery and list views), dressed in the project pages'
@@ -303,7 +304,7 @@ export default function GalleryClientsPage() {
                 <RiseText className="cgx-serif" text={now.title + '/'} />
                 <RiseText className="cgx-sans" text="Clients" delay={0.2} />
               </h2>
-              <button type="button" className="cgx-pill" onClick={() => enterGroup(now.name)}>See the {now.title.toLowerCase()} clients <Arrow /></button>
+              <button type="button" className="cgx-pill" data-roll="" onClick={() => enterGroup(now.name)}><Roll>See the {now.title.toLowerCase()} clients <Arrow /></Roll></button>
             </div>
             <div className="cgx-nav">
               <button type="button" className="cgx-round" data-dir="prev" aria-label="Previous group" onClick={() => gallery.current?.step(-1)}><Arrow turn={135} /></button>
@@ -353,7 +354,7 @@ export default function GalleryClientsPage() {
               </h2>
               <div className="cgx-side" data-reveal="">
                 <p className="cgx-label">{g.count} {g.count === 1 ? 'project' : 'projects'}</p>
-                <a className="cgx-pill" href="/projects/">All projects <Arrow /></a>
+                <a className="cgx-pill" data-roll="" href="/projects/"><Roll>All projects <Arrow /></Roll></a>
               </div>
             </header>
             <ul className="cgx-rows">

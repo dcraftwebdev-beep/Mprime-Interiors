@@ -1,7 +1,8 @@
 /*
- * Liquid hover on pictures, everywhere: the effect of the earlier Our Clients floor (components/clients/ClientGrid.ts),
- * where a picture under the cursor flows in slow waves, rings spread out from the cursor, the colours split a little
- * in the moving water and a soft sheen follows the cursor.
+ * Cloth hover on pictures, everywhere: the picture under the cursor behaves like a hanging sheet of fabric. Ripples
+ * spread from the cursor as it moves, soft folds trail behind it in the direction it travels, the folds catch the
+ * light, and the sheet settles flat when the cursor rests or leaves. (The file keeps its old name: pages and
+ * curtain.js load it as liquid-hover.js, and pictures still opt in with data-liquid.)
  *
  * Two ways in, one look:
  *   - Pages drawn by the 3D site (M Prime World, the project pages): its picture shaders are given the same liquid
@@ -17,27 +18,58 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) return;
 
-  var mouse = { x: -1, y: -1, in: false };
-  addEventListener('pointermove', function (e) { if (e.pointerType && e.pointerType !== 'mouse') return; mouse.x = e.clientX; mouse.y = e.clientY; mouse.in = true; }, { passive: true });
+  var mouse = { x: -1, y: -1, in: false, vx: 0, vy: 0, t: 0, move: 0 };
+  addEventListener('pointermove', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    var now = performance.now(), dt = Math.max(8, now - mouse.t) / 1000;
+    if (mouse.in && mouse.t) {
+      // the cursor's speed in px/s, capped, smoothed a little
+      var vx = (e.clientX - mouse.x) / dt, vy = (e.clientY - mouse.y) / dt, sp = Math.hypot(vx, vy), k = sp > 2600 ? 2600 / sp : 1;
+      mouse.vx += (vx * k - mouse.vx) * 0.4; mouse.vy += (vy * k - mouse.vy) * 0.4;
+    }
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = now; mouse.in = true;
+  }, { passive: true });
+  // how much the cursor is moving, 0 to 1: rises at once, eases away over about a second once the cursor rests
+  var lastNow = performance.now();
+  function motion(now) {
+    var dt = Math.min(0.05, (now - lastNow) / 1000); lastNow = now;
+    var f = Math.exp(-dt * 6); mouse.vx *= f; mouse.vy *= f;
+    var want = Math.min(1, Math.hypot(mouse.vx, mouse.vy) / 1100);
+    mouse.move += (want - mouse.move) * (want > mouse.move ? 0.35 : Math.min(1, dt * 2.2));
+  }
+  // the cursor's travel in a picture's own coordinates (y up), scaled so a brisk move reads about 1
+  function velIn(w, h) { return { x: mouse.vx / Math.max(1, w) * 0.25, y: -mouse.vy / Math.max(1, h) * 0.25 }; }
   document.addEventListener('mouseleave', function () { mouse.in = false; });
   var t0 = performance.now();
 
-  // the old floor's liquid step (ClientGrid.ts), in picture coordinates
+  // the cloth step: the picture hangs like a sheet of fabric. Moving the cursor over it sends ripples out from the
+  // cursor and drags soft folds along behind it, freer towards the edges than in the middle; the folds catch a light
+  // from the upper right, and when the cursor rests or leaves the sheet settles flat again (a flat sheet is the
+  // picture exactly).
   var GLSL =
     'uniform float u_lqHover; uniform vec2 u_lqMouse; uniform float u_lqTime; uniform float u_lqAspect; uniform float u_lqScale;\n' +
+    'uniform vec2 u_lqVel; uniform float u_lqMove;\n' +
+    'float lqH(vec2 p) {\n' +
+    '  vec2 q = (p - u_lqMouse) * vec2(u_lqAspect, 1.0) / max(u_lqScale, 0.3);\n' +
+    '  float d = length(q);\n' +
+    '  vec2 e2 = abs(p - 0.5) * 2.0;\n' +
+    '  float edge = min(1.0, 0.78 * pow(e2.x, 1.4) + 0.32 * e2.y * e2.y);\n' +
+    '  float s = length(u_lqVel);\n' +
+    '  vec2 dir = s > 0.001 ? u_lqVel / s : vec2(1.0, 0.0);\n' +
+    '  float ring = sin(d * 13.0 - u_lqTime * 8.0) * exp(-d * d * 5.0) * (0.3 + u_lqMove);\n' +
+    '  float drag = sin(dot(q, dir) * 7.0 - u_lqTime * 5.5 + p.y * 2.2) * u_lqMove * (0.4 + edge) * exp(-d * 1.4);\n' +
+    '  float drift = sin(p.x * 5.2 + p.y * 2.2 - u_lqTime * 2.2) * 0.3 * (0.15 + edge);\n' +
+    '  return (ring + drag + drift) * u_lqHover;\n' +
+    '}\n' +
     'vec4 lqTex(sampler2D t, vec2 uv) {\n' +
     '  if (u_lqHover < 0.001) return texture2D(t, uv);\n' +
-    '  vec2 dv = (vUv - u_lqMouse) * vec2(u_lqAspect, 1.0) * 5.0 / max(u_lqScale, 0.12);\n' +
-    '  float d = length(dv);\n' +
-    '  vec2 dir = d > 0.001 ? dv / d : vec2(0.0);\n' +
-    '  float ring = sin(d * 6.0 - u_lqTime * 6.0) * exp(-d * 0.7);\n' +
-    '  vec2 flow = vec2(sin(vUv.y * 9.0 + u_lqTime * 1.8), cos(vUv.x * 7.0 - u_lqTime * 1.5)) * 0.012;\n' +
-    '  uv += (flow + dir * ring * 0.022) * u_lqHover * u_lqScale;\n' +
-    '  float split = (0.004 + abs(ring) * 0.006) * u_lqHover * u_lqScale;\n' +
-    '  vec4 c = texture2D(t, uv);\n' +
-    '  c.r = texture2D(t, uv + dir * split).r;\n' +
-    '  c.b = texture2D(t, uv - dir * split).b;\n' +
-    '  c.rgb += vec3(1.0, 0.95, 0.88) * exp(-d * d * 0.35) * 0.14 * u_lqHover;\n' +
+    '  float e = 0.004;\n' +
+    '  vec2 g = vec2(lqH(vUv + vec2(e, 0.0)) - lqH(vUv - vec2(e, 0.0)), lqH(vUv + vec2(0.0, e)) - lqH(vUv - vec2(0.0, e))) / (2.0 * e);\n' +
+    '  vec4 c = texture2D(t, uv - g * 0.0009 * u_lqScale);\n' +
+    '  vec3 n = normalize(vec3(-g * 0.045, 1.0));\n' +
+    '  vec3 l = normalize(vec3(0.35, 0.55, 1.0));\n' +
+    '  float fs = clamp(0.3 + 0.7 * dot(n, l) / l.z, 0.62, 1.14);\n' +
+    '  c.rgb *= fs;\n' +
     '  return c;\n' +
     '}\n';
 
@@ -65,6 +97,8 @@
     m.uniforms.u_lqTime = { value: 0 };
     m.uniforms.u_lqAspect = { value: 1 };
     m.uniforms.u_lqScale = { value: 1 };
+    m.uniforms.u_lqVel = { value: { x: 0, y: 0 } };
+    m.uniforms.u_lqMove = { value: 0 };
     m.__lq = true;
     m.needsUpdate = true;
     patched.push({ mesh: mesh, mat: m, h: 0 });
@@ -84,18 +118,18 @@
   function domOf(o) { for (var k = 0; o && k < 4; k++, o = o.parent) if (o.domEl) return o.domEl; return null; }
   function engineFrame(time) {
     if (!patched.length) return;
-    var target = null, uv = null, aspect = 1, scale = 1;
+    var target = null, uv = null, aspect = 1, scale = 1, vel = { x: 0, y: 0 };
     var w = window.__mpWorld, onWorld = location.pathname.indexOf('/world') === 0;
     if (mouse.in && onWorld && w && w.intersects && w.intersects.length && !w.dragging) {
       var hit = w.intersects[0];
-      if (hit.object && hit.object.material && hit.object.material.__lq && hit.uv) { target = hit.object.material; uv = hit.uv; var sc = hit.object.scale; aspect = sc && sc.y ? Math.abs(sc.x / sc.y) : 1; }
+      if (hit.object && hit.object.material && hit.object.material.__lq && hit.uv) { target = hit.object.material; uv = hit.uv; var sc = hit.object.scale; aspect = sc && sc.y ? Math.abs(sc.x / sc.y) : 1; vel = velIn(innerWidth * 0.3, innerWidth * 0.3 / aspect); }
     }
     if (!target && mouse.in) {
       for (var i = 0; i < patched.length; i++) {
         var d = domOf(patched[i].mesh); if (!d) continue;
         var r = d.getBoundingClientRect();
         if (r.width < 20 || mouse.x < r.left || mouse.x > r.right || mouse.y < r.top || mouse.y > r.bottom) continue;
-        target = patched[i].mat; uv = { x: (mouse.x - r.left) / r.width, y: 1 - (mouse.y - r.top) / r.height }; aspect = r.width / r.height; scale = size(r.width);
+        target = patched[i].mat; uv = { x: (mouse.x - r.left) / r.width, y: 1 - (mouse.y - r.top) / r.height }; aspect = r.width / r.height; scale = size(r.width); vel = velIn(r.width, r.height);
         break;
       }
     }
@@ -111,7 +145,9 @@
         mv.value.x += (uv.x - mv.value.x) * 0.2; mv.value.y += (uv.y - mv.value.y) * 0.2;
         p.mat.uniforms.u_lqAspect.value = aspect;
         p.mat.uniforms.u_lqScale.value = scale;
+        var pv = p.mat.uniforms.u_lqVel.value; pv.x += (vel.x - pv.x) * 0.25; pv.y += (vel.y - pv.y) * 0.25;
       }
+      p.mat.uniforms.u_lqMove.value = on ? mouse.move : p.mat.uniforms.u_lqMove.value * 0.94;
     }
   }
 
@@ -134,7 +170,7 @@
     gl.useProgram(prog);
     var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['u_texture', 'u_cover', 'u_off', 'u_lqHover', 'u_lqMouse', 'u_lqTime', 'u_lqAspect', 'u_lqScale'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['u_texture', 'u_cover', 'u_off', 'u_lqHover', 'u_lqMouse', 'u_lqTime', 'u_lqAspect', 'u_lqScale', 'u_lqVel', 'u_lqMove'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     return true;
   }
   function texFor(img) {
@@ -193,7 +229,7 @@
     return null;
   }
   function begin(f) {
-    var t = { key: f.key, kind: f.kind, h: 0, lm: { x: 0.5, y: 0.5 }, views: [], tex: null };
+    var t = { key: f.key, kind: f.kind, h: 0, lm: { x: 0.5, y: 0.5 }, v: { x: 0, y: 0 }, mv: 0, views: [], tex: null };
     if (f.kind === 'img') {
       if (!f.el.complete || !f.el.naturalWidth) return null;
       t.el = f.el; t.img = f.el; t.views.push(overlay(f.el.parentElement));
@@ -217,7 +253,7 @@
       // the cursor, in the picture's own coordinates
       if (cur.kind === 'img') {
         var r = cur.el.getBoundingClientRect();
-        cur.mx = (mouse.x - r.left) / r.width; cur.my = 1 - (mouse.y - r.top) / r.height;
+        cur.mx = (mouse.x - r.left) / r.width; cur.my = 1 - (mouse.y - r.top) / r.height; cur.vt = velIn(r.width, r.height);
       } else {
         var s = f.hit, sr = s.getBoundingClientRect(), bw = px(s.style.backgroundSize, 0), bx = px(s.style.backgroundPosition, 0);
         if (bw) { cur.mx = (-bx + (mouse.x - sr.left) / sr.width * s.offsetWidth) / bw; cur.my = 1 - (mouse.y - sr.top) / sr.height; }
@@ -228,6 +264,8 @@
       t.h += ((on ? 1 : 0) - t.h) * 0.08;
       if (!on && t.h < 0.003) { end(t); targets.splice(j, 1); continue; }
       if (on && t.mx != null) { t.lm.x += (t.mx - t.lm.x) * 0.2; t.lm.y += (t.my - t.lm.y) * 0.2; }
+      if (on && t.vt) { t.v.x += (t.vt.x - t.v.x) * 0.25; t.v.y += (t.vt.y - t.v.y) * 0.25; }
+      t.mv = on ? mouse.move : t.mv * 0.94;
       draw(t, time);
     }
   }
@@ -251,6 +289,7 @@
     gl.uniform2f(U.u_cover, cx, cy); gl.uniform2f(U.u_off, (1 - cx) / 2, (1 - cy) / 2);
     gl.uniform1f(U.u_lqHover, t.h); gl.uniform2f(U.u_lqMouse, t.lm.x, t.lm.y); gl.uniform1f(U.u_lqTime, time);
     gl.uniform1f(U.u_lqAspect, aspect); gl.uniform1f(U.u_lqScale, size(wcss));
+    gl.uniform2f(U.u_lqVel, t.v.x, t.v.y); gl.uniform1f(U.u_lqMove, t.mv);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     var op = String(Math.min(1, t.h * 4)), ppx = W / wcss; // render pixels per css pixel
     t.views.forEach(function (v) {
@@ -268,6 +307,7 @@
   var lastScan = 0;
   (function loop(now) {
     var time = (now - t0) / 1000;
+    motion(now);
     if (now - lastScan > 1000) { lastScan = now; try { scan(); } catch (e) {} }
     try { engineFrame(time); } catch (e) {}
     try { domFrame(time); } catch (e) {}

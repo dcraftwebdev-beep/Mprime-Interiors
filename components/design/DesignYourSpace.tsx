@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ImageCompare from '../ui/image-compare';
+import Roll from '../standalone/Roll';
 import NavBar from '../standalone/NavBar';
 import { ProjectGround, RiseText, usePeel } from '../standalone/ProjectLook';
 import styles from './designYourSpace.module.css';
@@ -535,9 +536,9 @@ export default function DesignYourSpace() {
             </label>
           </details>
 
-          <button type="button" className={styles.go} disabled={!photo || !!busy} onClick={() => design()}>
-            <span>{busy === 'design' ? 'Designing' : shown ? 'Design it again' : 'Design my space'}</span>
-            <span className={styles.goCircle} aria-hidden="true"><Arrow /></span>
+          <button type="button" className={styles.go} data-roll="" disabled={!photo || !!busy} onClick={() => design()}>
+            <Roll>{busy === 'design' ? 'Designing' : shown ? 'Design it again' : 'Design my space'}</Roll>
+            <span className={styles.goCircle} style={{ position: 'relative', zIndex: 1 }} aria-hidden="true"><Arrow /></span>
           </button>
           <p className={styles.small}>{photo ? 'Each design is a concept by AI (Google Gemini). Our designers make it real, measured and buildable.' : 'Your photo is only used to make your design and is never stored.'}</p>
         </aside>

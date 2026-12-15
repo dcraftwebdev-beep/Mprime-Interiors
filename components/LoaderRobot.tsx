@@ -11,6 +11,14 @@ const CSS = `
 .loader__eyes, .loader__eyes * { visibility: hidden !important; }
 .loader-robot { position: absolute; left: 50%; top: 9.5rem; display: flex; justify-content: center; width: 100%; transform: translate(-50%, calc(-100% - 1.25rem)); }
 @media (min-width: 768px) { .loader-robot { top: 10.5rem; } }
+.loader .loader__welcome { display: block; margin-bottom: .7rem; text-transform: none; color: #6b6b6b; font-size: 1rem; line-height: 1; letter-spacing: -.01em; }
+.loader .loader__title { text-transform: none; color: #212121; font-size: 2.5rem; line-height: 1; letter-spacing: -.05em; }
+@media (min-width: 768px) { .loader .loader__welcome { font-size: 1.15rem; } .loader .loader__title { font-size: 3.5rem; } }
+.loader .loader__tagline { max-width: 38rem; margin-left: auto; margin-right: auto; margin-bottom: 1.25rem; padding: 0 1.5rem; font-size: 1.05rem; line-height: 1.45; }
+@media (min-width: 768px) { .loader .loader__tagline { font-size: 1.2rem; max-width: 44rem; } }
+.loader__wait { position: absolute; left: 50%; bottom: -5rem; transform: translateX(-50%); white-space: nowrap; font-size: .8rem; letter-spacing: -.01em; color: #6b6b6b; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+html.mp-room-wait .loader__wait { opacity: 1; animation: loader-wait 1.6s ease-in-out infinite; }
+@keyframes loader-wait { 50% { opacity: .45; } }
 `;
 
 declare global {
