@@ -5,6 +5,8 @@ import { roomHead } from '../components/roomHead';
 
 // a fourth home page, under trial: the Step Inside room (the Riviera living room, the walk to the master bedroom, the
 // sea and on to Projects), the same engine page as /step-inside/. Kept out of search until it is chosen.
+// Its loader is the engine's own, as on Unseen Studio's site (a dark screen with a cycling letter, then the panel with
+// the name, the line and Enter), without the robot; it stays up until the room is ready (see roomHead).
 export default function HomeV4() {
   const title = 'M Prime Interiors | Architecture, Construction and Interiors';
   const description = 'Step inside a space designed by M Prime in 3D. We design every home, workplace and stay in 3D first, so you walk through it before we build it.';

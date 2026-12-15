@@ -38,7 +38,8 @@ export default function LoaderRobot() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    if (/^\/welcome\/?$/.test(window.location.pathname) || window.__mpReady) return;
+    // no robot on the Welcome page, and none on /homev4/ (its loader is the plain engine loader, as on Unseen Studio's site)
+    if (/^\/(welcome|homev4)\/?$/.test(window.location.pathname) || window.__mpReady) return;
     // already entered (any visit after the first, or arriving from another page): the loader has no Enter screen
     // and closes by itself, mostly behind the page change curtain, so the robot would only cost frames while loading
     try { if (sessionStorage.getItem('mp-entered')) return; } catch { /* storage blocked: show it */ }
