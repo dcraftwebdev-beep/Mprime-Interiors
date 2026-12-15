@@ -13,6 +13,24 @@
   if (window.__mpHomeDecor) return;
   window.__mpHomeDecor = true;
 
+  // ---- at the foot of a project page, scrolling on fills the progress line and plays the transition into the next
+  //      project again (the round arrow under the title does the same with one click) ----
+  window.__mpScrollToNext = true;
+
+  // ---- on a first visit the engine places its 3D-drawn words (the project titles, "Next", the footer) before the web
+  //      fonts and the page layout have settled, so they can sit away from the page (a later visit, fonts cached, is
+  //      right). Once the fonts are in and the engine is ready, and again on each page change, it measures again. ----
+  (function remeasure() {
+    function nudge() { window.dispatchEvent(new Event('resize')); }
+    function soon() { requestAnimationFrame(function () { nudge(); setTimeout(nudge, 450); setTimeout(nudge, 1400); }); }
+    var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var ready = new Promise(function (r) { if (window.__mpReady) r(); else window.addEventListener('mp:ready', r, { once: true }); setTimeout(r, 15000); });
+    Promise.all([fonts, ready]).then(soon);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', soon);
+    var last = location.pathname;
+    setInterval(function () { if (location.pathname !== last) { last = location.pathname; setTimeout(soon, 900); } }, 300);
+  })();
+
   // ---- one project to the next (the scroll-to-the-end footer) takes the place of the project before it in the
   //      history, so Back returns to where the visitor came from (the projects list or the room), not to every
   //      project seen on the way ----
@@ -82,8 +100,13 @@
       e.preventDefault(); e.stopImmediatePropagation();
       kept = b; root.classList.add('mp-room-queued');
     }, true);
+    // when the wait ends, the held loader (see the wait CSS) fades away instead of vanishing
+    var waiting = root.classList.contains('mp-room-wait');
     new MutationObserver(function () {
-      if (!kept || root.classList.contains('mp-room-wait')) return;
+      var now = root.classList.contains('mp-room-wait');
+      if (waiting && !now) { root.classList.add('mp-room-lift'); setTimeout(function () { root.classList.remove('mp-room-lift'); }, 900); }
+      waiting = now;
+      if (!kept || now) return;
       var b = kept; kept = null; root.classList.remove('mp-room-queued');
       setTimeout(function () { b.click(); }, 60);
     }).observe(root, { attributes: true, attributeFilter: ['class'] });
@@ -250,7 +273,11 @@
     // on the room pages the old room is never seen: hidden at once, and Enter waits for the new room (45 s at most)
     if (/^\/(step-inside|homev4)\//.test(location.pathname)) {
       var waitCss = document.createElement('style');
-      waitCss.textContent = 'html.mp-room-queued .js-enter-btn,html.mp-room-queued .js-enter-no-audio-btn{opacity:.55;pointer-events:none}' +
+      // the loader stays up while the room is prepared, even when the engine closes it by itself (a return visit has no
+      // Enter screen), and fades away once the room is ready
+      waitCss.textContent = 'html.mp-room-wait .js-loader{opacity:1!important;visibility:visible!important}' +
+        'html.mp-room-lift .js-loader{transition:opacity .8s ease,visibility 0s linear .8s!important}' +
+        'html.mp-room-queued .js-enter-btn,html.mp-room-queued .js-enter-no-audio-btn{opacity:.55;pointer-events:none}' +
         '.js-enter-btn,.js-enter-no-audio-btn{transition:opacity .5s ease}';
       document.head.appendChild(waitCss);
       document.documentElement.classList.add('mp-room-wait');

@@ -361,10 +361,10 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
               {next.title}
             </h2>
             <span className="t-sans t-uppercase t-1.3 t-normal t-lh-1 js-keep-scrolling" dom2webgl="c:ProjectTransitionText" data-next-color={textColor(next.light)}>
-              (View Project)
+              (Keep Scrolling)
             </span>
             <div className="mt-0.25 js-scroll-progress" dom2webgl="c:ProjectScrollProgress" data-color={textColor(p.light)} data-next-color={textColor(next.light)} />
-            {/* the way on: a round button with the home page buttons' arrow (the site sprite's #arrow) plays the engine's next project transition (scrolling no longer does).
+            {/* the way on: a round button with the home page buttons' arrow (the site sprite's #arrow) plays the engine's next project transition, as scrolling on does (window.__mpScrollToNext, set in home-decor.js).
                 Plain markup with an inline handler, because the engine swaps project pages in without React. */}
             <span
               className="mp-next-wrap"

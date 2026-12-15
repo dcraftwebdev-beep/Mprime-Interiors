@@ -7,7 +7,9 @@
 //   textures then decoded off the main thread), so they are in the cache by the time the engine has booted.
 const WAIT = "document.documentElement.classList.add('mp-room-wait');" +
   "setTimeout(function(){document.documentElement.classList.remove('mp-room-wait')},45000);";
-const WAIT_CSS = 'html.mp-room-queued .js-enter-btn,html.mp-room-queued .js-enter-no-audio-btn{opacity:.55;pointer-events:none}' +
+const WAIT_CSS = 'html.mp-room-wait .js-loader{opacity:1!important;visibility:visible!important}' +
+  'html.mp-room-lift .js-loader{transition:opacity .8s ease,visibility 0s linear .8s!important}' +
+  'html.mp-room-queued .js-enter-btn,html.mp-room-queued .js-enter-no-audio-btn{opacity:.55;pointer-events:none}' +
   '.js-enter-btn,.js-enter-no-audio-btn{transition:opacity .5s ease}';
 
 // next/head only takes its direct children, so this gives the elements, not a component

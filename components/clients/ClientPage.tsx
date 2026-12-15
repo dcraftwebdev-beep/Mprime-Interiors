@@ -359,6 +359,39 @@ export default function ClientPage({ project: p }: { project: P }) {
         .cw-line-mask > span { display: block; }
         .cw-strip { padding-top: 40px; padding-bottom: 40px; }
         .cw-strip .cw-m { grid-column: 2 / span 10; }
+        /* 3. the project in short (the project page's showcase, fewer pictures) */
+        .cp-cols { padding-top: 40px; padding-bottom: 120px; row-gap: 48px; align-items: start; }
+        .cp-col-a { grid-column: 2 / span 4; }
+        .cp-col-b { grid-column: 8 / span 4; }
+        .cp-list { list-style: none; margin: 24px 0 0; padding: 0; font: 500 var(--sm)/1.35 var(--sans); }
+        .cp-list li { padding: 10px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.18); }
+        .cp-list li span { display: inline-block; min-width: 3.2em; opacity: 0.55; }
+        .cp-full { padding-bottom: 120px; }
+        .cp-full .cw-m { grid-column: 2 / span 10; }
+        .cp-stage { padding-bottom: 120px; align-items: start; }
+        .cp-stage-a { grid-column: 2 / span 4; }
+        .cp-stage-t { margin: 16px 0 0; font: 400 var(--lg)/1 var(--sans); letter-spacing: -0.02em; }
+        .cp-stage .cw-note-text { grid-column: 7 / span 5; margin-top: 0; font-size: max(16px, 1.6vw); line-height: 1.3; }
+        .cp-two { padding-bottom: 120px; align-items: start; row-gap: var(--gut); }
+        .cp-two-a { grid-column: 2 / span 5; }
+        .cp-two-b { grid-column: 7 / span 5; margin-top: 12vw; }
+        .cp-bleed { padding-bottom: 120px; }
+        .cp-outcome { padding-top: 40px; padding-bottom: 120px; row-gap: 32px; align-items: start; }
+        .cp-outcome .cp-outcome-l { grid-column: 2 / span 10; }
+        .cp-stats { grid-column: 2 / span 10; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+        .cp-stats .cw-xs { opacity: 0.6; }
+        .cp-stat-v { margin: 8px 0 0; font: 500 max(22px, 2.4vw)/1.05 var(--sans); letter-spacing: -0.02em; }
+        .cp-outcome .cw-note-text { grid-column: 2 / span 6; margin-top: 8px; font-size: max(16px, 1.6vw); line-height: 1.3; }
+        .cp-more { padding-top: 120px; padding-bottom: 160px; background: var(--blush); row-gap: 32px; text-align: center; }
+        .cp-more-t { grid-column: 3 / span 8; margin: 0; font: 400 var(--lg)/1.05 var(--sans); letter-spacing: -0.02em; }
+        .cp-more-b { grid-column: 1 / -1; display: flex; justify-content: center; }
+        @media (max-width: 52rem) {
+          .cp-cols, .cp-full, .cp-stage, .cp-two, .cp-bleed, .cp-outcome { padding-bottom: 72px; }
+          .cp-two-b { margin-top: 0; }
+          .cp-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+          .cp-stage .cw-note-text { margin-top: 20px; }
+          .cp-more { padding-top: 80px; padding-bottom: 96px; }
+        }
         .cw-ba { padding-top: 160px; padding-bottom: 160px; row-gap: 20px; }
         .cw-ba > * { grid-column: 2 / span 10; }
 
@@ -468,30 +501,42 @@ export default function ClientPage({ project: p }: { project: P }) {
           </div>
         </section>
 
-        {/* 3 */}
-        <section className="cw-pair cw-grid" aria-label="Pictures">
-          <Media className="cw-pa" src={pic(p, 'tall')} alt={`${p.title}, a corner`} ratio="4 / 5" />
-          <Media className="cw-pb" src={vid(p, 1)} alt={`${p.title}, a walk through`} ratio="4 / 5" />
+        {/* 3: the project in short, laid out as on its own project page (scope, a stage, its pictures, the outcome),
+               with fewer pictures, and the way on to the whole story on the project page */}
+        <section className="cp-cols cw-grid" aria-label="Scope and deliverables">
+          <div className="cp-col-a">
+            <Label text="Scope of work" />
+            <ol className="cp-list">
+              {p.scope.slice(0, 4).map((s: string, k: number) => <li key={s}><span>{String(k + 1).padStart(2, '0')}</span>{s}</li>)}
+            </ol>
+          </div>
+          <div className="cp-col-b">
+            <Label text="Deliverables" />
+            <ul className="cp-list">
+              {p.deliverables.slice(0, 4).map((s: string) => <li key={s}>{s}</li>)}
+            </ul>
+          </div>
         </section>
 
-        <section className="cw-band is-blush cw-grid" aria-label="The brief">
-          <Media src={pic(p, 'land')} alt={`${p.title}, the main room`} ratio="4 / 3" />
-          <Label text="The brief" />
+        <section className="cp-full cw-grid" aria-label="The space">
+          <Media src={pic(p, 'wide')} alt={`${p.title}, the main room`} ratio="16 / 9" />
+        </section>
+
+        <section className="cp-stage cw-grid" aria-label={`Stage ${p.stages[0].n}`}>
+          <div className="cp-stage-a">
+            <Label text={`Stage ${p.stages[0].n}`} />
+            <p className="cp-stage-t">{p.stages[0].title}</p>
+          </div>
           {lines(p.stages[0].text)}
         </section>
 
-        <section className="cw-pair cw-grid" aria-label="More pictures">
-          <Media className="cw-pc is-wide" src={vid(p, 2)} alt={`${p.title}, details`} ratio="47 / 15" />
-          <Media className="cw-pd" src={pic(p, 'tall', 1)} alt={`${p.title}, a view`} ratio="4 / 5" />
+        <section className="cp-two cw-grid" aria-label="Pictures">
+          <Media className="cp-two-a" src={pic(p, 'square', 1)} alt={`${p.title}, materials`} ratio="1 / 1" />
+          <Media className="cp-two-b" src={pic(p, 'square', 2)} alt={`${p.title}, a detail`} ratio="1 / 1" />
         </section>
 
-        <section className="cw-strip cw-grid" aria-label="Film">
-          <Media className="is-wide" src={vid(p, 3)} alt={`${p.title}, film`} ratio="8 / 1" />
-        </section>
-
-        <section className="cw-pair cw-grid" aria-label="Pictures, continued">
-          <Media className="cw-pc" src={pic(p, 'square', 1)} alt={`${p.title}, materials`} ratio="4 / 5" />
-          <Media className="cw-pd is-wide" src={pic(p, 'card')} alt={`${p.title}, the space`} ratio="47 / 15" />
+        <section className="cp-bleed" aria-label="The finished room">
+          <Media src={pic(p, 'wide', 3)} alt={`${p.title}, finished`} ratio="21 / 9" />
         </section>
 
         {pair && (
@@ -509,10 +554,17 @@ export default function ClientPage({ project: p }: { project: P }) {
           </section>
         )}
 
-        <section className="cw-band cw-grid" aria-label="The result">
-          <Media src={pic(p, 'wide', 1)} alt={`${p.title}, finished`} ratio="4 / 3" />
-          <Label text="The result" />
+        <section className="cp-outcome cw-grid" aria-label="Outcome">
+          <Label className="cp-outcome-l" text="Outcome" />
+          <div className="cp-stats">
+            {p.stats.map(([k, v]: string[]) => <div key={k}><p className="cw-xs">{k}</p><p className="cp-stat-v">{v}</p></div>)}
+          </div>
           {lines(String(p.outcome))}
+        </section>
+
+        <section className="cp-more cw-grid" aria-label="The full project">
+          <p className="cp-more-t">This is the short version.<br />The whole story, stage by stage, is on the project page.</p>
+          <div className="cp-more-b"><SiteButton href={p.link} label="See full project details" dark /></div>
         </section>
 
         {/* 4 */}
