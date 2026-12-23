@@ -15,5 +15,5 @@
     "incremental": true
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "legacy", "scripts", "public", "brand", "backup"]
+  "exclude": ["node_modules", "legacy", "scripts", "public", "brand", "backup", "film"]
 }

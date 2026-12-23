@@ -4,9 +4,11 @@ const SCRIPTS = [
   // (home-hero.js, the painting home, is unmounted: the home page is the Residence, public/welcome/)
   '/assets/scripts/manifest.js',
   '/assets/scripts/vendor.js',
+  // keeps a Back/Forward or a link asked for during a page change, instead of losing it
+  '/assets/scripts/nav-queue.js?v=1',
   '/assets/scripts/theme.js?v=20261215b',
   // the home room's tiled floor (instead of the water) and its flower pots
-  '/assets/scripts/home-decor.js?v=77',
+  '/assets/scripts/home-decor.js?v=84',
 ];
 
 declare global {

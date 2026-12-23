@@ -31,7 +31,12 @@ const nextConfig = {
   async headers() {
     // Files under /public are otherwise sent with max-age=0, so every page change revalidated every script,
     // font, model and image. Cache them (production only, so edits show up straight away in dev).
-    if (!prod) return [];
+    // In dev only the room's heavy files are kept for a day (they change name when they change: riviera.v10.pack,
+    // riviera-tex*.webp?v=9), so a refresh of homev4 does not fetch 10 MB again
+    if (!prod) return [
+      { source: '/assets/models/home/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] },
+      { source: '/assets/images/home/:p(riviera-tex.*)', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }] },
+    ];
     return [
       {
         // the experience's models, textures, audio and scripts never change under the same name
@@ -93,6 +98,17 @@ const nextConfig = {
         { source: '/welcome/', destination: '/welcome/index.html' },
         // the third home section: premotio's scroll story (shared with permission) with M Prime's words and photos, public/story/
         { source: '/story/', destination: '/story/index.html' },
+        // a fifth home page, under trial: the Riviera film (film/, built into public/film/) with M Prime's words and fonts
+        { source: '/homev5/', destination: '/film/index.html' },
+        { source: '/film/', destination: '/film/index.html' },
+        // a sixth home page, under trial: One Thread, a friend's portfolio shared with permission (mirrored into
+        // public/v6/), with M Prime's words and interiors
+        { source: '/homev6/', destination: '/v6/index.html' },
+        { source: '/v6/', destination: '/v6/index.html' },
+        // a seventh home page, under trial: the Halden Peaks elevator ride (public/v7/), one static page built
+        // from a scroll-driven hero spec, set in M Prime's fonts
+        { source: '/homev7/', destination: '/v7/index.html' },
+        { source: '/v7/', destination: '/v7/index.html' },
       ],
     };
   },

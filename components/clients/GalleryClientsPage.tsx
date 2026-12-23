@@ -54,6 +54,12 @@ const Arrow = ({ turn = 0 }: { turn?: number }) => (
 
 const idOf = (name: string) => 'cgx-' + name.toLowerCase();
 
+// the page's state kept for Back (see the effect in the page), and when the last Back/Forward happened
+const KEEP = 'mp-clients-view';
+let popTo = ''; // the page a Back/Forward went to, until the list reads it
+let mountedOnce = false;
+if (typeof window !== 'undefined') window.addEventListener('popstate', () => { popTo = location.pathname; });
+
 export default function GalleryClientsPage() {
   const roomRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
@@ -118,6 +124,36 @@ export default function GalleryClientsPage() {
     if (view === 'list') requestAnimationFrame(() => dispatchEvent(new Event('resize')));
     return () => document.documentElement.classList.remove('cgx-locked');
   }, [view]);
+
+  // Back from a client: the page comes back as it was left (the list view, its tab and where it was scrolled to),
+  // not on the gallery at the top. Only on Back/Forward; opening Our Clients from the menu starts fresh.
+  useEffect(() => {
+    let saved: { view?: View; filter?: string; y?: number } = {};
+    try { saved = JSON.parse(sessionStorage.getItem(KEEP) || '{}'); } catch (e) { /* private mode */ }
+    // Back inside the app (a popstate just now), or Back onto a freshly loaded page (the browser's own Back/Forward)
+    const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const backLoad = !mountedOnce && nav?.type === 'back_forward';
+    mountedOnce = true;
+    const backPop = popTo === location.pathname;
+    popTo = '';
+    if ((backLoad || backPop) && saved.view === 'list') {
+      setFilter(saved.filter || 'all');
+      setView('list');
+      const y = saved.y || 0;
+      [60, 300, 700].forEach((t) => setTimeout(() => window.scrollTo({ top: y }), t));
+    }
+  }, []);
+  useEffect(() => {
+    const save = () => {
+      try { sessionStorage.setItem(KEEP, JSON.stringify({ view, filter, y: Math.round(window.scrollY) })); } catch (e) { /* private mode */ }
+    };
+    save();
+    if (view !== 'list') return;
+    // remembered at the click, before the next page scrolls the window to its top
+    const onClick = (e: MouseEvent) => { if ((e.target as Element).closest?.('a')) save(); };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [view, filter]);
 
   // the list rows rise in as they come into view
   useEffect(() => {

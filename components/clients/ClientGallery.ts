@@ -42,7 +42,8 @@ type Outer = { kind: 'plaque' } | { kind: 'print'; print: GalleryItem };
 type Place = { group: number; outer: Outer; inner: GalleryItem | null };
 
 /** the room in the project pages' blush (PROJECT_BG #efded9); LIGHT_ROOM is shutabug's own light theme, DARK_ROOM its dark one */
-export const BLUSH_ROOM = { bg: '#efded9', floor: '#e6cdbb', inner: '#fbeee9', lamp: 0.2, outer: '#fff4f0', pool: 0.06 };
+export const BLUSH_ROOM = { bg: '#efded9', floor: '#d6a17c', inner: '#f1cfc5', lamp: 0.26, outer: '#f4d6cd', pool: 0.1 };
+// (the walls are a soft blush limewash and the oak a warm honey, so the corridor sits in the page's own colour)
 export const LIGHT_ROOM = { bg: '#f0efeb', floor: '#d3d1cb', inner: '#f4f3ef', lamp: 0.22, outer: '#fbfaf7', pool: 0.05 };
 export const DARK_ROOM = { bg: '#11151f', floor: '#2a2a2e', inner: '#e2e0da', lamp: 0.55, outer: '#e9e7e1', pool: 0.16 };
 export type Room = typeof LIGHT_ROOM;
@@ -407,9 +408,9 @@ export class ClientGallery {
     floor: basic(DARK_ROOM.floor),
     outerWall: basic(DARK_ROOM.outer, THREE.BackSide),
     innerWall: basic(DARK_ROOM.inner, THREE.FrontSide),
-    lamp: lampMaterial('#fff6f0', 0.55),
-    innerLamp: lampMaterial('#fff6f0', 0.55),
-    pool: lampMaterial('#fff0e6', 0.16),
+    lamp: lampMaterial('#fff1e4', 0.55),
+    innerLamp: lampMaterial('#fff1e4', 0.55),
+    pool: lampMaterial('#ffe6d2', 0.16),
   };
   private lampFull = 0.55;
   private floor!: THREE.Mesh;

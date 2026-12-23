@@ -13,6 +13,7 @@ const CSS = `
 @media (min-width: 768px) { .loader-robot { top: 10.5rem; } }
 .loader .loader__welcome { display: block; margin-bottom: .7rem; text-transform: none; color: #6b6b6b; font-size: 1rem; line-height: 1; letter-spacing: -.01em; }
 .loader .loader__title { text-transform: none; color: #212121; font-size: 2.5rem; line-height: 1; letter-spacing: -.05em; }
+.loader > .loader__inner .loader__title { color: #5a5a5a; } /* the dark first screen is #212121 too: the name needs its own tone there */
 @media (min-width: 768px) { .loader .loader__welcome { font-size: 1.15rem; } .loader .loader__title { font-size: 3.5rem; } }
 .loader .loader__tagline { max-width: 38rem; margin-left: auto; margin-right: auto; margin-bottom: 1.25rem; padding: 0 1.5rem; font-size: 1.05rem; line-height: 1.45; }
 @media (min-width: 768px) { .loader .loader__tagline { font-size: 1.2rem; max-width: 44rem; } }
