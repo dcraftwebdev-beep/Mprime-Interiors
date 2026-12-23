@@ -5,8 +5,8 @@ const SCRIPTS = [
   '/assets/scripts/manifest.js',
   '/assets/scripts/vendor.js',
   // keeps a Back/Forward or a link asked for during a page change, instead of losing it
-  '/assets/scripts/nav-queue.js?v=1',
-  '/assets/scripts/theme.js?v=20261215b',
+  '/assets/scripts/nav-queue.js?v=2',
+  '/assets/scripts/theme.js?v=20261224a',
   // the home room's tiled floor (instead of the water) and its flower pots
   '/assets/scripts/home-decor.js?v=84',
 ];

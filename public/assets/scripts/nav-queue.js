@@ -37,7 +37,8 @@
     if (!H || !H.on) return void setTimeout(hook, 200);
     var redirect = H.redirect;
     H.redirect = function (href) {
-      if (busy(this)) { pending = { href: String(href) }; return false; }
+      // a Back pressed during the change wins: a stray click after it (on the cards, say) never replaces it
+      if (busy(this)) { if (!(pending && pending.pop)) pending = { href: String(href) }; return false; }
       return redirect.apply(this, arguments);
     };
     H.on('NAVIGATE_END', function () { setTimeout(flush, 0); });
