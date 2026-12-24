@@ -44,10 +44,27 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
 /* ui */
 #ui{position:fixed;inset:0;pointer-events:none;z-index:5}
 #ui a,#ui button{pointer-events:auto}
-#scroller{height:4110vh}
+#scroller{height:3610vh}
 /* the film at the top of the house: opens out of the last room as a window, then fills the screen */
-#film{position:fixed;inset:0;z-index:2;overflow:hidden;visibility:hidden;pointer-events:none;background:#0e1016}
+#film{position:fixed;inset:0;z-index:95;overflow:hidden;visibility:hidden;background:#0e1016}
 #film.on{visibility:visible}
+.fm-x{position:absolute;top:22px;right:26px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,0);color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .4s ease,color .4s ease}
+.fm-x:hover{background:#fff;color:#212121}
+.fm-x svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6;fill:none}
+.fm-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.18);z-index:3}
+.fm-bar i{position:absolute;inset:0;background:#fff;transform-origin:0 50%;transform:scaleX(0)}
+.fm-mini{position:fixed;z-index:60;left:26px;bottom:96px;width:clamp(190px,15vw,260px);aspect-ratio:16/9;padding:0;border:0;border-radius:14px;overflow:hidden;background:#212121;cursor:pointer;isolation:isolate;
+  opacity:0;visibility:hidden;transform:translateY(14px) scale(.96);transform-origin:0 100%;pointer-events:none;
+  transition:opacity .5s ease,transform .7s cubic-bezier(.22,1,.36,1),visibility 0s linear .5s}
+.fm-mini.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+.fm-mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform .9s cubic-bezier(.22,1,.36,1)}
+.fm-mini::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(33,33,33,.65) 0%,rgba(33,33,33,0) 60%)}
+.fm-mini:hover img{transform:scale(1.1)}
+.fm-mini-p{position:absolute;z-index:1;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;background:#edeee5;color:#212121;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.fm-mini-p svg{width:16px;height:16px;fill:currentColor;margin-left:2px}
+.fm-mini:hover .fm-mini-p{transform:scale(1.15)}
+.fm-mini-t{position:absolute;z-index:1;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;align-items:baseline;font:500 10px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.fm-mini-t i{font-style:normal;letter-spacing:.04em;opacity:.75}
 #film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%}
 #film .fm-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,12,20,.62) 0%,rgba(10,12,20,0) 46%),linear-gradient(180deg,rgba(10,12,20,.35) 0%,rgba(10,12,20,0) 22%)}
 .fm-copy{position:absolute;left:calc(64 * var(--u));bottom:calc(150 * var(--u));visibility:hidden}
@@ -283,6 +300,8 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
   .lb-copy .lb-k{font-size:calc(10 * var(--m));margin-bottom:calc(10 * var(--m))}
   .lb-scrim{background:linear-gradient(180deg,rgba(14,17,30,.62) 0%,rgba(14,17,30,.2) 36%,rgba(14,17,30,0) 52%)}
   .lb-card{left:16px!important;right:16px;top:auto!important;bottom:86px;width:auto}
+  .fm-mini{left:auto;right:16px;bottom:84px;width:150px}
+  .fm-x{top:14px;right:14px}
   .fm-copy{left:calc(20 * var(--m));right:calc(20 * var(--m));bottom:calc(210 * var(--m))}
   .fl-copy{left:calc(20 * var(--m));right:calc(20 * var(--m));bottom:auto;top:calc(96 * var(--m))}
   .fl-copy .h1{font-size:calc(40 * var(--m))}
@@ -301,10 +320,32 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
   *,*::before,*::after{transition:none!important}
 }
 </style>
+<!-- leaving homev7 fast: the browser readies a page as soon as its link is hovered or pressed (Chrome, Edge),
+     and the four main pages are fetched ahead while the page sits idle -->
+<script type="speculationrules">
+{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/homev7/*","/v7/*"]}}]},"eagerness":"moderate"}],
+ "prefetch":[{"urls":["/","/about/","/projects/","/contact/"],"eagerness":"eager"}]}
+</script>
+<script>
+/* browsers without those rules: fetch a page on hover, so the click finds it already loaded */
+(function(){
+  if(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules'))return;
+  var done={};
+  function pre(h){if(done[h])return;done[h]=1;var l=document.createElement('link');l.rel='prefetch';l.href=h;document.head.appendChild(l)}
+  document.addEventListener('pointerover',function(e){var a=e.target.closest&&e.target.closest('a[href^="/"]');if(a)pre(a.getAttribute('href'))},{passive:true});
+  document.addEventListener('touchstart',function(e){var a=e.target.closest&&e.target.closest('a[href^="/"]');if(a)pre(a.getAttribute('href'))},{passive:true});
+  (window.requestIdleCallback||setTimeout)(function(){['/','/about/','/projects/','/contact/'].forEach(pre)},4000);
+})();
+</script>
 </head>
 <body>
 <canvas id="room"></canvas>
-<div id="film" aria-hidden="true"><video muted playsinline loop preload="none" poster="/assets/hero/mprime-hero-poster.webp" src="/assets/hero/mprime-hero.mp4"></video><div class="fm-shade"></div></div>
+<div id="film" role="dialog" aria-modal="true" aria-label="A home, lived in" aria-hidden="true"><video muted playsinline preload="none" poster="/assets/hero/mprime-hero-poster.webp" src="/assets/hero/mprime-hero.mp4"></video><div class="fm-shade"></div>
+  <div class="fm-copy" id="fmCopy"><span class="lb-k">The film</span><h2 class="h1">A home, <br class="dbr">lived in</h2></div>
+  <button class="fm-x" type="button" aria-label="Close the film"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button>
+  <span class="fm-bar" aria-hidden="true"><i></i></span>
+</div>
+<button class="fm-mini" id="fmMini" type="button" aria-label="Play the film"><img src="/assets/hero/mprime-hero-poster.webp" alt=""><span class="fm-mini-p"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span><span class="fm-mini-t"><b>The film</b><i>0:39</i></span></button>
 <div id="stage">
   <div class="layer" data-k="0"><img alt="" fetchpriority="high"><img class="hx" alt="" src="/v7/hero/tower-2.webp" loading="lazy"><img class="hx" alt="" src="/v7/hero/tower-3.webp" loading="lazy"><img class="hx" alt="" src="/v7/hero/tower-4.webp" loading="lazy"></div>
   <div class="layer" data-k="1"><img alt=""></div>
@@ -363,8 +404,6 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
     <div class="fl-drag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M4 12l4-4M4 12l4 4M20 12l-4-4M20 12l-4 4"/></svg>Drag to look around</div>
   </div>
 
-  <div class="fm-copy" id="fmCopy"><span class="lb-k">The film</span><h2 class="h1">A home, <br class="dbr">lived in</h2></div>
-
   <div id="finale">
     <div class="fin">
       <h2 class="h1">Design. Build. Furnish.</h2>
@@ -409,7 +448,7 @@ var CLIPS=[
 var IMG_AR=2688/1520, T_END=10;
 /* the scroll lingers on the ground floor (3.7 to 4.3 takes five times the scroll), so its pieces can be explored, and
    much longer on the two upper floors (14 and 15): there it flies in through the window and walks through our 360 tour's rooms */
-var SEG=[[0,3.7,1],[3.7,4.3,5],[4.3,5.75,1],[5.75,6.45,17],[6.45,7.5,1],[7.5,8.0,17],[8.0,8.9,1],[8.9,9.28,24],[9.28,T_END,1]],SEGW=SEG.reduce(function(a,g){return a+(g[1]-g[0])*g[2]},0);
+var SEG=[[0,3.7,1],[3.7,4.3,5],[4.3,5.75,1],[5.75,6.45,17],[6.45,7.5,1],[7.5,8.0,17],[8.0,8.6,1],[8.6,8.95,12],[8.95,T_END,1]],SEGW=SEG.reduce(function(a,g){return a+(g[1]-g[0])*g[2]},0);
 var KEYS=[
   [[0,1,1,0,0],[1.2,1,1.0,0,0],[1.8,1,1.38,0,-.19],[2.05,0,1.5,0,-.25]],
   [[1.7,0,1.22,0,.1],[2.05,1,1.1,0,-.02],[2.6,1,1.3,0,-.066],[3.2,1,1.8,0,-.40],[3.45,0,2.1,0,-.46]],
@@ -774,10 +813,11 @@ function renderFloor(t){
   return F.n;
 }
 
-/* the film: after the rooftop pool a window opens in the middle of the view and grows to fill the screen while it plays,
-   then closes onto the last screen */
-var FILM0=8.9,FILM1=9.28;
-var filmEl=$('film'),filmV=filmEl.querySelector('video'),fmCopy=$('fmCopy'),fmOn=false,fmK=-1;
+/* the film, as on the home page: at the rooftop pool it grows out of a small still to cover the screen and plays once,
+   then shrinks back into the still; the still stays while the pool is on screen, to play it again */
+var POOL0=8.5,POOL1=9.2,AUTO0=8.62,AUTO1=9.0;
+var filmEl=$('film'),filmV=filmEl.querySelector('video'),fmCopy=$('fmCopy'),fmMini=$('fmMini'),fmBar=filmEl.querySelector('.fm-bar i'),fmOn=false,fmOpen=false,fmBusy=false,fmAuto=false;
+var FM_EASE='cubic-bezier(.87,0,.13,1)';
 (function(){
   [].slice.call(fmCopy.querySelectorAll('.h1')).forEach(function(el){
     (function walk(node){[].slice.call(node.childNodes).forEach(function(n){
@@ -798,20 +838,52 @@ function fmWords(on){
     A({targets:cs,opacity:0,translateY:'-30%',duration:420,easing:'easeInQuart',delay:A.stagger(8),complete:function(){if(!fmOn)fmCopy.classList.remove('cur')}});
   }
 }
+function fmCorner(){
+  var r=fmMini.getBoundingClientRect();
+  return 'inset('+r.top.toFixed(1)+'px '+(innerWidth-r.right).toFixed(1)+'px '+(innerHeight-r.bottom).toFixed(1)+'px '+r.left.toFixed(1)+'px round 14px)';
+}
+var FM_FULL='inset(0px 0px 0px 0px round 0px)';
+function fmLoad(){if(filmV.preload!=='auto'){filmV.preload='auto';filmV.load()}}
+function filmOpen(){
+  if(fmOpen||fmBusy)return;
+  fmLoad();fmOpen=true;fmBusy=true;
+  filmEl.setAttribute('aria-hidden','false');
+  try{filmV.currentTime=0}catch(e){}
+  var pr=filmV.play();if(pr&&pr.catch)pr.catch(function(){});
+  var c=fmCorner();filmEl.style.clipPath=c;filmEl.classList.add('on');tog(fmMini,'on',false);
+  if(reduced||!filmEl.animate){filmEl.style.clipPath=FM_FULL;fmBusy=false;fmWords(true);return}
+  var a=filmEl.animate([{clipPath:c},{clipPath:FM_FULL}],{duration:1250,easing:FM_EASE,fill:'forwards'});
+  filmV.animate([{transform:'scale(1.35)'},{transform:'scale(1)'}],{duration:1600,easing:FM_EASE,fill:'forwards'});
+  setTimeout(function(){fmWords(true)},850);
+  a.onfinish=function(){filmEl.style.clipPath=FM_FULL;a.cancel();fmBusy=false};
+}
+function filmClose(){
+  if(!fmOpen||fmBusy)return;
+  fmBusy=true;fmWords(false);
+  function done(){filmV.pause();filmEl.classList.remove('on');filmEl.setAttribute('aria-hidden','true');filmEl.style.clipPath='';fmOpen=false;fmBusy=false;rOp=-1}
+  if(reduced||!filmEl.animate){done();return}
+  var c=fmCorner();
+  var a=filmEl.animate([{clipPath:FM_FULL},{clipPath:c}],{duration:1100,delay:150,easing:FM_EASE,fill:'forwards'});
+  filmV.animate([{transform:'scale(1)'},{transform:'scale(1.35)'}],{duration:1100,delay:150,easing:FM_EASE,fill:'forwards'});
+  a.onfinish=function(){done();a.cancel()};
+}
+filmV.addEventListener('ended',filmClose);
+filmV.addEventListener('timeupdate',function(){if(filmV.duration)fmBar.style.transform='scaleX('+(filmV.currentTime/filmV.duration).toFixed(4)+')'});
+fmMini.addEventListener('click',function(e){e.stopPropagation();filmOpen()});
+filmEl.querySelector('.fm-x').addEventListener('click',function(e){e.stopPropagation();filmClose()});
+/* while the film covers the screen, the page under it stays put */
+function fmHold(e){if(fmOpen||fmBusy)e.preventDefault()}
+addEventListener('wheel',fmHold,{passive:false});addEventListener('touchmove',fmHold,{passive:false});
+addEventListener('keydown',function(e){
+  if(!fmOpen)return;
+  if(e.key==='Escape')filmClose();
+  if([' ','ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].indexOf(e.key)>=0&&!(e.target.closest&&e.target.closest('a,button')))e.preventDefault();
+});
 function renderFilm(t){
-  if(t>FILM0-.6&&filmV.preload!=='auto'){filmV.preload='auto';filmV.load()}
-  var k=Math.min(clamp((t-FILM0)/.07),clamp((FILM1-t)/.06));k=k*k*(3-2*k);
-  if(k===fmK)return k;fmK=k;
-  tog(filmEl,'on',k>0);
-  if(k>0){
-    /* a window in the middle of the room, opening to the full screen */
-    var iy=(1-k)*30,ix=(1-k)*(W>H?36:22),rad=(1-k)*28;
-    filmEl.style.clipPath='inset('+iy.toFixed(2)+'% '+ix.toFixed(2)+'% round '+rad.toFixed(1)+'px)';
-    filmV.style.transform='scale('+(1.18-.18*k).toFixed(4)+')';
-    if(filmV.paused){var pr=filmV.play();if(pr&&pr.catch)pr.catch(function(){})}
-  }else if(!filmV.paused)filmV.pause();
-  fmWords(k>.92);
-  return k;
+  if(t>POOL0-.6)fmLoad();
+  tog(fmMini,'on',t>=POOL0&&t<POOL1&&!fmOpen&&!fmBusy);
+  /* the first time you come up to the pool, the film opens by itself */
+  if(!fmAuto&&dir>0&&t>=AUTO0&&t<AUTO1){fmAuto=true;filmOpen()}
 }
 
 /* ---------- the ground floor's pieces: a dot on each, opening its options ---------- */
