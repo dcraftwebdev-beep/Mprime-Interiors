@@ -153,10 +153,15 @@ export default function ClientPage({ project: p }: { project: P }) {
       paint();
     };
     measure();
+    // measure again once the heading font has really arrived: the fallback font is narrower, so a name sized
+    // with it ran off the edge of a phone
     document.fonts?.ready.then(measure);
+    document.fonts?.load('700 100px "Hanken Grotesk"').then(measure).catch(() => {});
+    document.fonts?.addEventListener?.('loadingdone', measure);
+    const late = window.setTimeout(measure, 1200);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', paint, { passive: true });
-    off.push(() => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', paint); });
+    off.push(() => { window.removeEventListener('resize', measure); window.removeEventListener('scroll', paint); document.fonts?.removeEventListener?.('loadingdone', measure); clearTimeout(late); });
 
     // reveal a group when it comes on screen (bottom 8% held back)
     const onView = (targets: Element[], fn: (seen: Element[]) => void) => {
