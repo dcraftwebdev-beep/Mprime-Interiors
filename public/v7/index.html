@@ -322,6 +322,8 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
 </style>
 <!-- leaving homev7 fast: the browser readies a page as soon as its link is hovered or pressed (Chrome, Edge),
      and the four main pages are fetched ahead while the page sits idle -->
+<!-- homev4's opening loader, shown from the first paint; it lifts once the first picture is ready -->
+<script src="/v7/loader.js"></script>
 <script type="speculationrules">
 {"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/homev7/*","/v7/*"]}}]},"eagerness":"moderate"}],
  "prefetch":[{"urls":["/","/about/","/projects/","/contact/"],"eagerness":"eager"}]}
@@ -472,7 +474,7 @@ var imgs=layers.map(function(l){return l.querySelector('img')});
 var hxImgs=[].slice.call(layers[0].querySelectorAll('img.hx')),hxI=-1;
 /* every 5s the next tower fades in; index -1 is the original still */
 setInterval(function(){
-  if(layers[0].classList.contains('hxoff'))return;
+  if(introAt===null||layers[0].classList.contains('hxoff'))return;
   hxI=hxI+1>=hxImgs.length?-1:hxI+1;
   hxImgs.forEach(function(im,i){im.classList.toggle('on',i===hxI)});
   showHero(hxI+1);
@@ -1064,8 +1066,14 @@ function go(){
     el.animate([from,to],{duration:1000,delay:e[1],easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
   });
 }
-(imgs[0].decode?imgs[0].decode():Promise.resolve()).then(go,go);
-setTimeout(go,2500);setTimeout(go,4000);
+/* the opening plays once the first picture is in and the loader has lifted */
+var imgOk=false,loaderGone=!window.__mpV4Loader;
+function tryGo(){if(imgOk&&loaderGone)go()}
+function picIn(){if(imgOk)return;imgOk=true;window.__v7Ready=true;tryGo()}
+(imgs[0].decode?imgs[0].decode():Promise.resolve()).then(picIn,picIn);
+setTimeout(picIn,6000);
+addEventListener('mp:reveal',function(){setTimeout(function(){loaderGone=true;tryGo()},500)});
+setTimeout(function(){loaderGone=true;tryGo()},20000);
 
 /* hover sounds, as on the home page: buttons give its soft hover, the nav links its ratchet tick.
    They come from the site's sound sprite, /assets/audio/audio.webm (the same offsets as theme.js), loaded on first hover */
