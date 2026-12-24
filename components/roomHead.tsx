@@ -27,7 +27,7 @@ export function roomHead() {
     // homev4: slow arrival after Enter, Maya hidden (does nothing elsewhere)
     <script key="v4p" src="/assets/scripts/v4-polish.js?v=10" defer />,
     // homev4: the opening loader (small photo frame and counter, then into the room)
-    <script key="v4l" src="/assets/scripts/v4-loader.js?v=24" />,
+    <script key="v4l" src="/assets/scripts/v4-loader.js?v=25" />,
     <link key="rp-bin" rel="preload" as="fetch" crossOrigin="anonymous" href="/assets/models/home/riviera.v10.pack" />,
     ...[0, 1, 2, 3, 4, 5, 6, 7].map((k) => (
       <link key={'rp-t' + k} rel="preload" as="fetch" crossOrigin="anonymous" href={`/assets/images/home/riviera-tex${k}.webp?v=9`} />

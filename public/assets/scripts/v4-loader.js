@@ -32,6 +32,20 @@
   var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, seen = false;
   // (the old 'mp-v4-seen' flag is no longer read)
   var quick = !!(nav && nav.type === 'back_forward'); // only Back/Forward skips the welcome; first visits and reloads play it in full
+
+  // While the loader is up, no scroll, swipe or scroll key reaches the room behind it: a scroll there used to be
+  // remembered as "go to the next room", so the visitor landed in the suite instead of the living room.
+  // Registered before the room's own listeners, so this one runs first and stops them.
+  var KEYS = { ArrowDown: 1, ArrowUp: 1, PageDown: 1, PageUp: 1, Home: 1, End: 1, ' ': 1, Spacebar: 1 };
+  function hold(e) {
+    if (e.type === 'keydown' && !KEYS[e.key]) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+  ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.addEventListener(t, hold, { capture: true, passive: false }); });
+  function release() {
+    ['wheel', 'touchmove', 'keydown'].forEach(function (t) { window.removeEventListener(t, hold, { capture: true, passive: false }); });
+  }
   if (quick) { T_NAME = 0; STAGGER = 0; T_MOVE = 0; MOVE = 0.01; T_FRAME = 0; T_PARA = 1e9; T_COUNT = 0; }
 
   var css = document.createElement('style');
@@ -156,6 +170,7 @@
   var entering = false, settled = false;
   function enter() {
     entering = true;
+    try { performance.mark('mp-enter'); } catch (e) {}
     var b = document.querySelector('.js-enter-no-audio-btn') || document.querySelector('.js-enter-btn');
     if (b) b.click(); // no click to unlock sound here, so the engine's quiet entry is used (the bottom bar turns it on)
     window.dispatchEvent(new Event('mp:enter'));
@@ -192,7 +207,7 @@
     if (ready && !entering) enter();
     var target = ready ? 100 : Math.min(97, Math.max(97 * (1 - Math.exp(-t / 3.4)), engineProgress() * .95));
     if (!counting) shown = Math.max(shown, Math.min(target, 97)); // hidden: simply keeps up with the loading
-    else if (target > shown) shown += (target - shown) * Math.min(1, dt * (ready ? 2.6 : 2.2));
+    else if (target > shown) shown += (target - shown) * Math.min(1, dt * (ready ? 5.5 : 2.2));
     if (opened && !counting && t >= T_COUNT) {
       counting = true;
       shown = Math.min(shown, 64 + Math.random() * 5); // the count comes in in the 60s and climbs from there, in view
@@ -216,7 +231,9 @@
 
   function reveal() {
     try { sessionStorage.setItem('mp-v4-seen', '1'); } catch (e) {}
+    try { performance.mark('mp-reveal'); } catch (e) {}
     el.classList.add('is-out');
+    release();
     window.dispatchEvent(new Event('mp:reveal'));
     setTimeout(function () { root.classList.remove('mpl-on'); el.remove(); }, 1800);
   }

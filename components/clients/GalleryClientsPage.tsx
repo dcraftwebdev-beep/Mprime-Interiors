@@ -56,6 +56,39 @@ const idOf = (name: string) => 'cgx-' + name.toLowerCase();
 
 // the page's state kept for Back (see the effect in the page), and when the last Back/Forward happened
 const KEEP = 'mp-clients-view';
+
+// A client row's picture grows from its place to fill the screen, then the client page opens under it and the
+// picture fades into that page's opening film. The copy sits on <body>, outside React, so it lives through the page
+// change. A click with a modifier key, or with reduced motion, simply follows the link.
+function growInto(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+  const img = e.currentTarget.querySelector('img');
+  if (!img || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  e.preventDefault();
+  const r = img.getBoundingClientRect();
+  const fly = document.createElement('img');
+  fly.src = img.currentSrc || img.src;
+  fly.alt = '';
+  fly.setAttribute('aria-hidden', 'true');
+  Object.assign(fly.style, { position: 'fixed', zIndex: '2147483004', objectFit: 'cover', pointerEvents: 'none', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0' });
+  document.body.appendChild(fly);
+  Router.prefetch(href);
+  const grow = fly.animate(
+    [{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' }, { left: '0px', top: '0px', width: innerWidth + 'px', height: innerHeight + 'px' }],
+    { duration: 800, easing: 'cubic-bezier(0.87,0,0.13,1)', fill: 'forwards' },
+  );
+  let gone = false;
+  const fade = () => {
+    if (gone) return; gone = true;
+    fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: 120, easing: 'ease-out', fill: 'forwards' }).onfinish = () => fly.remove();
+  };
+  grow.onfinish = () => {
+    const done = () => { Router.events.off('routeChangeComplete', done); requestAnimationFrame(() => requestAnimationFrame(fade)); };
+    Router.events.on('routeChangeComplete', done);
+    Router.push(href, undefined, { scroll: true }).catch(fade);
+    setTimeout(fade, 4000); // never left on screen
+  };
+}
 let popTo = ''; // the page a Back/Forward went to, until the list reads it
 let mountedOnce = false;
 if (typeof window !== 'undefined') window.addEventListener('popstate', () => { popTo = location.pathname; });
@@ -396,7 +429,7 @@ export default function GalleryClientsPage() {
             <ul className="cgx-rows">
               {g.items.map((it, i) => (
                 <li key={it.link} data-reveal="" style={{ ['--reveal-delay' as string]: `${Math.min(i, 4) * 0.06}s` }}>
-                  <Link className="cgx-row" href={it.link} data-spa="" scroll>
+                  <Link className="cgx-row" href={it.link} data-spa="" scroll onClick={(e) => growInto(e, it.link)}>
                     <span className="cgx-thumb" data-peel="" data-liquid="">
                       <img src={it.image} alt={it.title} loading="lazy" decoding="async" />
                     </span>

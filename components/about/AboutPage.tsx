@@ -19,8 +19,8 @@ import { PROJECTS, pic, clientLink } from '../../content/projects.mjs';
  *     and a button, what we do, and a short studio table.
  *  3. Showreel: a label, then the film across ten of twelve columns on a half dark, half cream ground, a "Play" tag
  *     following the cursor and the film opening full screen on click.
- *  4. About us: the statement rises line by line, four lists of what we do, labels unscramble.
- *  5. Clients (in place of awards): a large title and one row per client; rows rise, unscramble and fill on hover.
+ *  4. About us: the statement rises line by line, four lists of what we do, label letters rise.
+ *  5. Clients (in place of awards): a large title and one row per client; rows rise, their letters rise, and fill on hover.
  *  6. Closing lines and two large buttons that slide in from the sides as you reach the end.
  * The whole page bends with the speed of the scroll: section edges arc and the content curves, then settles.
  */
@@ -65,30 +65,33 @@ const CLOSING: React.ReactNode[] = [
   <>M PRIME <em>Interiors</em>.</>,
 ];
 
-/* ---------- scramble ---------- */
+/* ---------- letter rise ---------- */
 
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const DIGITS = '0123456789';
-const swapFor = (ch: string) => (/[0-9]/.test(ch) ? DIGITS : /[A-Z]/.test(ch) ? GLYPHS : /[a-z]/.test(ch) ? GLYPHS.toLowerCase() : '');
 type Scr = HTMLElement & { _sc?: gsap.core.Tween };
 
-/** letters run through other glyphs and settle from left to right on the real text */
-function scramble(el: Scr, text: string, duration = 0.8) {
+/**
+ * The project pages' title animation: each letter rises from under its line (115% to 0, 0.9 s, 0.03 s apart,
+ * power4.out). Used for every small label and client row on this page, so the text moves one uniform way.
+ */
+function riseLetters(el: Scr, text: string) {
   el._sc?.kill();
-  const o = { p: 0 };
-  el._sc = gsap.to(o, {
-    p: 1, duration, ease: 'none',
-    onUpdate: () => {
-      const done = Math.floor(o.p * text.length);
-      let s = text.slice(0, done);
-      for (let i = done; i < text.length; i++) {
-        const pool = swapFor(text[i]);
-        s += pool ? pool[(Math.random() * pool.length) | 0] : text[i];
-      }
-      el.textContent = s;
-    },
-    onComplete: () => { el.textContent = text; },
+  el.textContent = '';
+  const chars: HTMLElement[] = [];
+  // each word is kept whole (lines break only between words, as before); each word masks its own letters
+  text.split(' ').forEach((word, w, words) => {
+    const wrap = document.createElement('span');
+    wrap.style.cssText = 'display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:0.08em;white-space:nowrap';
+    for (const ch of Array.from(word)) {
+      const c = document.createElement('span');
+      c.textContent = ch;
+      c.style.display = 'inline-block';
+      wrap.appendChild(c);
+      chars.push(c);
+    }
+    el.appendChild(wrap);
+    if (w < words.length - 1) el.appendChild(document.createTextNode(' '));
   });
+  el._sc = gsap.fromTo(chars, { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.03 });
 }
 
 
@@ -231,23 +234,13 @@ export default function AboutPage() {
     el.querySelectorAll<Scr>('[data-scramble]').forEach((s) => { s.dataset.text = s.textContent || ''; });
 
     if (!still) {
-      // labels: unscramble in, then flicker once every eight seconds while on screen
+      // labels: their letters rise in once, as the project pages' titles do
       const labels = [...el.querySelectorAll<Scr>('[data-label]')];
       labels.forEach((l) => { l.dataset.text = l.textContent || ''; l.style.visibility = 'hidden'; });
       onView(labels, (seen) => seen.forEach((l, i) => {
         const s = l as Scr;
-        tweens.push(gsap.delayedCall(i * 0.05, () => { s.style.visibility = ''; scramble(s, s.dataset.text!, 0.8); s.dataset.ready = String(performance.now() + 8000); }));
+        tweens.push(gsap.delayedCall(i * 0.05, () => { s.style.visibility = ''; riseLetters(s, s.dataset.text!); }));
       }));
-      const pulse = window.setInterval(() => {
-        const now = performance.now();
-        labels.forEach((l) => {
-          const r = l.getBoundingClientRect();
-          if (!l.dataset.ready || now < Number(l.dataset.ready) || r.bottom < 0 || r.top > innerHeight) return;
-          l.dataset.ready = String(now + 8000);
-          scramble(l, l.dataset.text!, 0.5);
-        });
-      }, 800);
-      off.push(() => clearInterval(pulse));
 
       // the description is uncovered by the project pages' paragraph reveal (text-reveal.js, through its dom2webgl mark)
 
@@ -273,23 +266,17 @@ export default function AboutPage() {
         tweens.push(gsap.to(g.querySelectorAll('[data-line]'), { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.08 }));
       }));
 
-      // client rows: up from 24 px and in, and their text unscrambles
+      // client rows: up from 24 px and in, and their letters rise
       const rise = [...el.querySelectorAll<HTMLElement>('[data-rise]')];
       gsap.set(rise, { y: 24, opacity: 0 });
       onView(rise, (seen) => {
         tweens.push(gsap.to(seen, { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06 }));
-        seen.forEach((r, i) => tweens.push(gsap.delayedCall(i * 0.06, () => r.querySelectorAll<Scr>('[data-scramble]').forEach((s) => scramble(s, s.dataset.text!, 0.8)))));
+        seen.forEach((r, i) => tweens.push(gsap.delayedCall(i * 0.06, () => r.querySelectorAll<Scr>('[data-scramble]').forEach((s) => riseLetters(s, s.dataset.text!)))));
       });
     }
 
-    // client rows: text flickers again on hover
-    el.querySelectorAll<HTMLElement>('.ab-row').forEach((row) => {
-      const go = () => fine && row.querySelectorAll<Scr>('[data-scramble]').forEach((s) => scramble(s, s.dataset.text!, 0.5));
-      row.addEventListener('mouseenter', go);
-      off.push(() => row.removeEventListener('mouseenter', go));
-    });
 
-    // closing buttons: in from 60 px either side as the end of the page arrives; their text unscrambles on hover
+    // closing buttons: in from 60 px either side as the end of the page arrives; they slide in
     let st: ScrollTrigger | null = null;
     const [b1, b2] = [...el.querySelectorAll<HTMLElement>('.ab-btn')];
     if (!still && b1 && b2) {

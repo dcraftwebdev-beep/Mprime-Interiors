@@ -139,13 +139,12 @@
   tcCss.textContent =
     '#mp-tc{position:fixed;inset:0;z-index:2147483003;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
     '#mp-tc.is-leaving{pointer-events:auto}' +
-    '#mp-tc .tc-m{position:absolute;top:-40px;bottom:-40px;left:-50%;right:-50%;border-radius:50% / 299px;background:#212121;transform:translateY(calc(100% + 40px));will-change:transform}' +
-    '#mp-tc .tc-t{position:relative;margin:-.25em 0;clip-path:inset(.25em -9999px .25em -9999px);color:#fff;text-transform:uppercase;' +
-    'font:400 max(36px,5.729167vw)/.86 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:-.02em}' +
-    '#mp-tc .tc-i{display:block;padding:.25em 0;white-space:nowrap;text-align:center;transform:translateY(130%);will-change:transform}' +
-    '#mp-tc .tc-i span{display:inline-block;white-space:pre;text-align:center}' +
-    '#mp-tc .tc-i .tc-s{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;letter-spacing:0}' +
-    '#mp-tc .tc-c{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);overflow:hidden;color:#fff;' +
+    '#mp-tc .tc-m{position:absolute;top:-40px;bottom:-40px;left:0;right:0;background:#212121;transform:translateY(calc(100% + 40px));will-change:transform}' +
+    '#mp-tc .tc-t{position:relative;color:#efded9;font:400 clamp(48px,8vw,128px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:0}' +
+    '#mp-tc .tc-i{display:block;white-space:nowrap;text-align:center}' +
+    '#mp-tc .tc-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .02em .1em}' +
+    '#mp-tc .tc-l{display:inline-block;transform:translateY(115%);will-change:transform}' +
+    '#mp-tc .tc-c{display:none;position:absolute;left:50%;bottom:28px;transform:translateX(-50%);overflow:hidden;color:#fff;' +
     'font:400 12px/1.2 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}' +
     '#mp-tc .tc-ci{display:block;transform:translateY(130%)}' +
     'html.mp-tc-on::after,html.mp-tc-on::before{content:none!important}html.mp-tc-on #mp-cube{display:none!important}' +
@@ -173,25 +172,31 @@
     el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<div class="tc-m"></div><div class="tc-t"><span class="tc-i"></span></div><div class="tc-c"><span class="tc-ci">' + (shown ? '060' : '000') + '</span></div>';
     var inner = el.querySelector('.tc-i');
-    var chars = Array.from(title.toUpperCase());
-    var spans = chars.map(function (ch, i) {
-      var sp = document.createElement('span');
-      sp.textContent = ch;
-      if (mix.charAt(i) === 's' && !/[0-9]/.test(ch)) sp.className = 'tc-s'; // figures stay in the sans (the serif's old style 0 reads as an o)
-      inner.appendChild(sp);
-      return sp;
+    // the name as written (not in capitals), each word masking its own letters
+    var chars = Array.from(title), spans = [];
+    title.split(' ').forEach(function (word, w, words) {
+      var wrap = document.createElement('span');
+      wrap.className = 'tc-w';
+      Array.from(word).forEach(function (ch) {
+        var sp = document.createElement('span');
+        sp.className = 'tc-l';
+        sp.textContent = ch;
+        if (shown) sp.style.transform = 'translateY(0)';
+        wrap.appendChild(sp);
+        spans.push(sp);
+      });
+      inner.appendChild(wrap);
+      if (w < words.length - 1) inner.appendChild(document.createTextNode(' '));
     });
     root.appendChild(el);
     if (shown) {
       el.querySelector('.tc-m').style.transform = 'translateY(0)';
-      inner.style.transform = 'translateY(0)';
       el.querySelector('.tc-ci').style.transform = 'translateY(0)';
     }
     return { el: el, mask: el.querySelector('.tc-m'), box: el.querySelector('.tc-t'), inner: inner, ci: el.querySelector('.tc-ci'), chars: chars, spans: spans };
   }
   // fit a long name to 90% of the screen width, and hold each letter's width so the scramble does not jitter
   function tcFit(t) {
-    t.spans.forEach(function (sp) { sp.style.width = sp.offsetWidth + 'px'; });
     var w = t.inner.offsetWidth, max = 0.9 * innerWidth;
     if (w > max && w > 0) t.box.style.transform = 'scale(' + max / w + ')';
   }
@@ -222,13 +227,13 @@
     var t = tcBuild(title, mix, false);
     t.el.classList.add('is-leaving');
     tcFit(t);
-    var D = reduce ? 0 : 800, AT = reduce ? 0 : 350, K = reduce ? 0 : 800;
+    var D = reduce ? 0 : 650, AT = reduce ? 0 : 150, K = reduce ? 0 : 650;
     tcAnim(t.mask, 'translateY(calc(100% + 40px))', 'translateY(0)', D, 0, EXPO_IO);
-    tcAnim(t.inner, 'translateY(130%)', 'translateY(0)', K, AT, EXPO_OUT);
+    // the letters rise one after another, as the project titles do
+    var LET = 'cubic-bezier(0.165,0.84,0.44,1)', GAP = reduce ? 0 : 25, RISE = reduce ? 0 : 650;
+    t.spans.forEach(function (sp, i) { tcAnim(sp, 'translateY(115%)', 'translateY(0)', RISE, AT + i * GAP, LET); });
     tcAnim(t.ci, 'translateY(130%)', 'translateY(0)', K, AT, EXPO_OUT);
     // the letters unscramble one after another across the rise, each for a third of it
-    var Z = K / 3, n = (K - Z / 2) / Math.max(t.spans.length - 1, 1);
-    if (!reduce) t.spans.forEach(function (sp, i) { tcScramble(sp, t.chars[i], AT + i * n, Z, tcPool(t.chars)); });
     var C = reduce ? 0 : 800, start = performance.now() + AT;
     (function count(now) {
       var p = C ? Math.min(Math.max((now - start) / C, 0), 1) : 1;
@@ -238,7 +243,8 @@
     })(performance.now());
     // the next page loads once the name is fully up; the counter goes on from 060 while that page loads and only
     // reaches 100 as the curtain lifts, so it never sits on 100 while the page is still loading
-    setTimeout(function () { done(mix, t); }, reduce ? 0 : AT + Math.max(K, C) + 80);
+    // go as soon as the panel covers the page: the next page loads while the last letters settle
+    setTimeout(function () { done(mix, t); }, reduce ? 0 : D + 20);
   }
 
   // the counter never stands still: from 060 it creeps on toward 96 while the next page is fetched and loads, slower
@@ -291,23 +297,25 @@
     clearInterval(t.wave);
     clearInterval(t.creep);
     // the counter runs up to 100 (0.3 s), then the curtain leaves
-    var from = t.n || 60, c0 = performance.now(), CT = 300;
+    var from = t.n || 60, c0 = performance.now(), CT = 0;
     (function up(now) {
       var p = Math.min((now - c0) / CT, 1);
       t.ci.textContent = String(Math.round(from + (100 - from) * p)).padStart(3, '0');
       if (p < 1) requestAnimationFrame(up);
     })(c0);
-    setTimeout(function () { tcLeave(t); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : CT + 60);
+    tcLeave(t);
   }
   function tcLeave(t) {
+    try { performance.mark('mp-tc-lift'); } catch (e) {}
     if (window.__mpTc) window.__mpTc.released = true;
     try { window.dispatchEvent(new Event('mp:tc-release')); } catch (e) {}
     var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var D = reduce ? 0 : 900, E = reduce ? 0 : 700, G = reduce ? 0 : 100;
-    tcAnim(t.mask, 'translateY(0)', 'translateY(calc(-100% - 40px))', D, 0, EXPO_IO);
-    tcAnim(t.inner, 'translateY(0)', 'translateY(-130%)', E, 0, EXPO_IO);
+    var D = reduce ? 0 : 750, E = reduce ? 0 : 700, G = reduce ? 0 : 100, W = reduce ? 0 : 180;
+    // the letters go up ahead of the panel, then the panel lifts away
+    t.spans.forEach(function (sp, i) { tcAnim(sp, 'translateY(0)', 'translateY(-115%)', reduce ? 0 : 420, reduce ? 0 : i * 12, 'cubic-bezier(0.55,0,1,0.45)'); });
+    tcAnim(t.mask, 'translateY(0)', 'translateY(calc(-100% - 40px))', D, W, EXPO_IO);
     tcAnim(t.ci, 'translateY(0)', 'translateY(-130%)', E, G, EXPO_IO);
-    setTimeout(function () { t.el.remove(); root.classList.remove('mp-tc-on'); }, D + 50);
+    setTimeout(function () { t.el.remove(); root.classList.remove('mp-tc-on'); }, D + W + 50);
     // the engine's own loader is back for its later page changes
     setTimeout(function () { root.classList.remove('mp-tc-arr'); }, D + 1500);
   }
@@ -320,7 +328,8 @@
       var spec = document.createElement('script');
       spec.type = 'speculationrules';
       spec.textContent = JSON.stringify({ prerender: [{ source: 'document', eagerness: 'moderate', where: { href_matches: [
-        '/clients/', '/clients/*', '/design-your-space/', '/studio/', '/signature/', '/symphony-of-spaces/', '/'] } }] });
+        '/clients/', '/clients/*', '/design-your-space/', '/studio/', '/signature/', '/symphony-of-spaces/', '/', '/about/'] } }],
+        prefetch: [{ source: 'document', eagerness: 'moderate', where: { href_matches: '/*' } }] });
       (document.head || root).appendChild(spec);
     }
   } catch (e) {}
@@ -468,7 +477,7 @@
       // the new page sits under the panel: let it finish loading (at most 3 s more), hold a moment, then lift
       // the name holds about a second once fully up, as on the reference (part of it already passed while loading)
       // home is light (no 3D): it lifts as soon as it is drawn, with no extra hold
-      var go = function () { var held = Date.now() - ((tcArrive && tcArrive.at) || 0); setTimeout(function () { root.classList.remove('mp-curtain'); tcRelease(); }, location.pathname === '/' ? 0 : Math.max(300, 1000 - held)); };
+      var go = function () { var held = Date.now() - ((tcArrive && tcArrive.at) || 0); setTimeout(function () { root.classList.remove('mp-curtain'); tcRelease(); }, location.pathname === '/' ? 0 : Math.max(0, 350 - held)); };
       // the 360 view waits for its scene; a 3D engine page for its first frames; any other page is drawn from its own
       // markup, so it lifts as soon as that is ready rather than after every photo and video has loaded
       var cap = location.pathname.indexOf('/360') === 0 ? 12000 : document.querySelector('[data-router-wrapper]') ? 3000 : 0;
@@ -583,8 +592,35 @@
       // only once the engine is running: before that nothing handles the click and the browser would do a bare reload
       var engine = !!document.querySelector('[data-router-wrapper]') && !!(window.store && window.store.Highway);
       if (engine && !a.hasAttribute('data-router-disabled') && isEnginePath(url.pathname)) return;
-      // between the plain React pages (Our Clients, Design your space) the Next router swaps the page with no load
-      if (a.hasAttribute('data-spa') && !document.querySelector('[data-router-wrapper]')) return;
+      // between the plain React pages (About, Our Clients, Design your space) the Next router swaps the page with no
+      // load: the same title curtain covers it, the page changes under the panel, and the panel lifts the moment the
+      // new page is in (a client row grows its picture into the page instead, see GalleryClientsPage)
+      if (a.hasAttribute('data-spa') && !document.querySelector('[data-router-wrapper]')) {
+        var R = window.next && window.next.router;
+        if (a.closest('.cgx-row') || !R || !R.events) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        leaving = true;
+        var spaTitle = a.getAttribute('data-curtain-title') || TC_TITLES[url.pathname] || (a.getAttribute('aria-label') || a.textContent || '').split(',')[0].trim() || 'M Prime';
+        var href = url.pathname + url.search + url.hash;
+        try { R.prefetch(href); } catch (err) {}
+        tcCover(spaTitle, function (mix, t) {
+          var fin = function () {
+            R.events.off('routeChangeComplete', fin); R.events.off('routeChangeError', fin);
+            clearTimeout(safety);
+            leaving = false;
+            tcShown = t;
+            // two frames so the new page is drawn before the panel lifts
+            requestAnimationFrame(function () { requestAnimationFrame(tcRelease); });
+          };
+          var safety = setTimeout(fin, 8000);
+          // the new page's own opening waits for the panel to lift (as on a full load)
+          window.__mpTc = { arrived: true, released: false };
+          R.events.on('routeChangeComplete', fin); R.events.on('routeChangeError', fin);
+          R.push(href).catch(fin);
+        });
+        return;
+      }
 
       e.preventDefault();
       e.stopImmediatePropagation();
