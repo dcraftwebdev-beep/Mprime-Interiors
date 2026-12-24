@@ -818,7 +818,7 @@ function renderFloor(t){
 /* the film, as on the home page: at the rooftop pool it grows out of a small still to cover the screen and plays once,
    then shrinks back into the still; the still stays while the pool is on screen, to play it again */
 var POOL0=8.5,POOL1=9.2,AUTO0=8.62,AUTO1=9.0;
-var filmEl=$('film'),filmV=filmEl.querySelector('video'),fmCopy=$('fmCopy'),fmMini=$('fmMini'),fmBar=filmEl.querySelector('.fm-bar i'),fmOn=false,fmOpen=false,fmBusy=false,fmAuto=false;
+var filmEl=$('film'),filmV=filmEl.querySelector('video'),fmCopy=$('fmCopy'),fmMini=$('fmMini'),fmBar=filmEl.querySelector('.fm-bar i'),fmOn=false,fmOpen=false,fmBusy=false,fmArmed=true,fmAt=0;
 var FM_EASE='cubic-bezier(.87,0,.13,1)';
 (function(){
   [].slice.call(fmCopy.querySelectorAll('.h1')).forEach(function(el){
@@ -848,7 +848,7 @@ var FM_FULL='inset(0px 0px 0px 0px round 0px)';
 function fmLoad(){if(filmV.preload!=='auto'){filmV.preload='auto';filmV.load()}}
 function filmOpen(){
   if(fmOpen||fmBusy)return;
-  fmLoad();fmOpen=true;fmBusy=true;
+  fmLoad();fmOpen=true;fmBusy=true;fmAt=performance.now();
   filmEl.setAttribute('aria-hidden','false');
   try{filmV.currentTime=0}catch(e){}
   var pr=filmV.play();if(pr&&pr.catch)pr.catch(function(){});
@@ -873,19 +873,25 @@ filmV.addEventListener('ended',filmClose);
 filmV.addEventListener('timeupdate',function(){if(filmV.duration)fmBar.style.transform='scaleX('+(filmV.currentTime/filmV.duration).toFixed(4)+')'});
 fmMini.addEventListener('click',function(e){e.stopPropagation();filmOpen()});
 filmEl.querySelector('.fm-x').addEventListener('click',function(e){e.stopPropagation();filmClose()});
-/* while the film covers the screen, the page under it stays put */
-function fmHold(e){if(fmOpen||fmBusy)e.preventDefault()}
+/* scrolling while the film is up does not wait for it to end: the film shrinks back into its still and the scroll
+   carries straight on to the next screen. Only the tail of the scroll that brought you to the pool is held, for a moment. */
+function fmHold(e){
+  if(!fmOpen)return;
+  if(performance.now()-fmAt<900){e.preventDefault();return}
+  if(!fmBusy)filmClose();
+}
 addEventListener('wheel',fmHold,{passive:false});addEventListener('touchmove',fmHold,{passive:false});
 addEventListener('keydown',function(e){
   if(!fmOpen)return;
   if(e.key==='Escape')filmClose();
-  if([' ','ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].indexOf(e.key)>=0&&!(e.target.closest&&e.target.closest('a,button')))e.preventDefault();
+  if([' ','ArrowDown','ArrowUp','PageDown','PageUp','Home','End'].indexOf(e.key)>=0&&!(e.target.closest&&e.target.closest('a,button')))filmClose();
 });
 function renderFilm(t){
   if(t>POOL0-.6)fmLoad();
   tog(fmMini,'on',t>=POOL0&&t<POOL1&&!fmOpen&&!fmBusy);
-  /* the first time you come up to the pool, the film opens by itself */
-  if(!fmAuto&&dir>0&&t>=AUTO0&&t<AUTO1){fmAuto=true;filmOpen()}
+  /* each time you come to the pool the film opens by itself; once you leave the pool it is ready to do so again */
+  if(t<POOL0||t>=POOL1){fmArmed=true;if(fmOpen&&!fmBusy)filmClose()}
+  else if(fmArmed&&t>=AUTO0&&t<AUTO1&&!fmOpen&&!fmBusy){fmArmed=false;filmOpen()}
 }
 
 /* ---------- the ground floor's pieces: a dot on each, opening its options ---------- */
