@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import Router from 'next/router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -259,6 +260,39 @@ export default function ClientPage({ project: p }: { project: P }) {
     return () => { io.disconnect(); el.removeEventListener('pointerenter', warm, true); };
   }, [p.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // (Keep Scrolling): at the very end of the page, scrolling on fills the line under the name; full, it opens the
+  // next client. Let go and it drains back.
+  useEffect(() => {
+    const sec = root.current?.querySelector<HTMLElement>('.cw-next');
+    if (!sec) return;
+    let p = 0, raf = 0, gone = false, last = 0;
+    const atEnd = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const paint = () => { sec.style.setProperty('--p', p.toFixed(3)); };
+    const drain = () => {
+      raf = 0;
+      if (gone) return;
+      if (performance.now() - last > 250) p = Math.max(0, p - 0.03);
+      paint();
+      if (p > 0) raf = requestAnimationFrame(drain);
+    };
+    const push = (d: number) => {
+      if (gone || !atEnd() || d <= 0) return;
+      p = Math.min(1, p + d / 1400);
+      last = performance.now();
+      paint();
+      if (p >= 1) { gone = true; Router.push(clientLink(next)); return; }
+      if (!raf) raf = requestAnimationFrame(drain);
+    };
+    const wheel = (e: WheelEvent) => push(e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY);
+    let ty = 0;
+    const tStart = (e: TouchEvent) => { ty = e.touches[0].clientY; };
+    const tMove = (e: TouchEvent) => { const y = e.touches[0].clientY; push((ty - y) * 2); ty = y; };
+    addEventListener('wheel', wheel, { passive: true });
+    addEventListener('touchstart', tStart, { passive: true });
+    addEventListener('touchmove', tMove, { passive: true });
+    return () => { cancelAnimationFrame(raf); removeEventListener('wheel', wheel); removeEventListener('touchstart', tStart); removeEventListener('touchmove', tMove); };
+  }, [p.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // the header reads light over the film and dark over the cream and blush grounds
   useEffect(() => {
     const nav = document.querySelector<HTMLElement>('.site-nav');
@@ -406,14 +440,15 @@ export default function ClientPage({ project: p }: { project: P }) {
         .cw-rev-text figcaption span { opacity: 0.6; }
 
         /* 5. next client */
-        .cw-next { padding-top: 160px; padding-bottom: 160px; align-items: center; }
-        .cw-next > .cw-xs { grid-column: 3 / span 2; text-align: center; }
-        .cw-next-pic { grid-column: 5 / span 4; display: block; }
-        .cw-next-pic .cw-m { transition: transform 0.8s var(--ease); }
-        .cw-next-pic:hover .cw-m { transform: scale(0.97); }
-        .cw-next-name { grid-column: 9 / span 2; text-align: center; }
-        .cw-next-name strong { display: block; font: 700 max(22px, 2vw)/0.85 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
-        .cw-next-name .cw-xs { display: block; margin-top: 8px; }
+        .cw-next { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px; color: #000; }
+        .cw-next-k { font: 400 clamp(44px, 6vw, 120px)/1 'Cormorant Garamond', Georgia, serif; text-transform: uppercase; }
+        .cw-next-t { margin: 0 0 clamp(18px, 2vw, 40px); font: 400 clamp(44px, 6vw, 120px)/1 var(--sans); letter-spacing: -0.0167em; text-transform: uppercase; }
+        .cw-next-s { font: 400 clamp(13px, 1.3vw, 24px)/1 var(--sans); text-transform: uppercase; }
+        .cw-next-bar { display: block; width: min(76vw, 1094px); height: 1px; margin-top: 4px; background: rgba(0, 0, 0, 0.15); overflow: hidden; }
+        .cw-next-bar i { display: block; height: 100%; background: #000; transform: scaleX(var(--p, 0)); transform-origin: left; }
+        .cw-next-go { display: grid; place-items: center; width: 64px; height: 64px; margin-top: clamp(24px, 2.4vw, 46px); border: 1px solid currentColor; border-radius: 50%; color: inherit; transition: background 0.4s var(--ease), color 0.4s var(--ease); }
+        .cw-next-go svg { width: 16px; height: 16px; fill: currentColor; transform: rotate(45deg); }
+        .cw-next-go:hover { background: #000; color: #efded9; }
 
         /* the site's own pill button */
         .cw .sb { --t: #212121; --ht: #fff; --hf: #212121; --bg: #fff; position: relative; display: inline-block; flex: none; border-radius: 9999px; background: var(--bg); overflow: hidden; isolation: isolate; font-size: clamp(14px, 1vw, 38px); -webkit-mask-image: -webkit-radial-gradient(white, black); }
@@ -442,7 +477,7 @@ export default function ClientPage({ project: p }: { project: P }) {
           .cw-pa { width: 70%; }
           .cw-pd { width: 80%; justify-self: end; }
           .cw-next { row-gap: 24px; }
-          .cw-next-name strong { font-size: 32px; }
+
           /* the wide bands (47:15, 8:1) would be thin slivers on a phone: they take the full width at 4:3 there */
           .cw-m.is-wide { width: 100%; aspect-ratio: 4 / 3 !important; }
           .cw-strip { padding-top: 0; padding-bottom: 0; }
@@ -580,14 +615,15 @@ export default function ClientPage({ project: p }: { project: P }) {
         </section>
 
         {/* 5 */}
-        <section className="cw-next cw-grid" aria-label="Next client">
-          <Label text="Next client" />
-          <Link className="cw-next-pic" href={clientLink(next)} data-spa="" aria-label={`Next client: ${next.client}`}>
-            <Media src={pic(next, 'wide')} alt="" ratio="16 / 9" />
-          </Link>
-          <Link className="cw-next-name" href={clientLink(next)} data-spa="" tabIndex={-1} aria-hidden="true">
-            <strong>{nextName.map((t) => <span key={t} style={{ display: 'block' }}>{t}</span>)}</strong>
-            <span className="cw-xs">{next.category}</span>
+        {/* the project pages' ending, as it is there: Next, the name, (Keep Scrolling), a line that fills as you keep
+            scrolling past the end, and the round arrow; when the line is full the next client opens */}
+        <section className="cw-next" aria-label="Next client">
+          <span className="cw-next-k">Next</span>
+          <h2 className="cw-next-t">{next.client}</h2>
+          <span className="cw-next-s">(Keep Scrolling)</span>
+          <span className="cw-next-bar" aria-hidden="true"><i /></span>
+          <Link className="cw-next-go" href={clientLink(next)} data-spa="" aria-label={`Next client: ${next.client}`}>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M.4 2.6l13.8 13.8H1.5v3.2h18.1V1.5h-3.2v12.7L2.6.4.4 2.6z" /></svg>
           </Link>
         </section>
       </div>

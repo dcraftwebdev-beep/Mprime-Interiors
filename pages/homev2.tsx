@@ -3,7 +3,6 @@ import HomeEscape from '../components/home/HomeEscape';
 import HomeShowcase from '../components/home/HomeShowcase';
 import HomeJourney from '../components/home/HomeJourney';
 import HomeMenu from '../components/home/HomeMenu';
-import SiteMusic from '../components/standalone/SiteMusic';
 import GlobalStyles from '../components/standalone/GlobalStyles';
 import { abs } from '../content/site.mjs';
 
@@ -31,7 +30,6 @@ export default function HomeV2() {
       <HomeShowcase lead={1} />
       <HomeJourney />
       <HomeMenu />
-      <SiteMusic />
     </>
   );
 }

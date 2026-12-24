@@ -1,6 +1,7 @@
 import type { AppProps } from 'next/app';
 import { useEffect, useRef } from 'react';
-import Router from 'next/router';
+import Router, { useRouter } from 'next/router';
+import SiteMusic from '../components/standalone/SiteMusic';
 
 // the 3D site's pages (theme.js and its router): Projects and each project, the process and each step, Contact,
 // World and the room pages
@@ -33,5 +34,15 @@ export default function App({ Component, pageProps }: AppProps) {
     });
     return () => Router.beforePopState(() => true);
   }, []);
-  return <Component {...pageProps} />;
+  // one music player for the whole site, bottom left, mounted here so it keeps playing as the router changes page.
+  // The 3D pages play the same theme from their own engine, with their own button in that same corner; the 360 view
+  // has its own sound.
+  const { pathname } = useRouter();
+  const ownSound = ENGINE_PATH.test(pathname.endsWith('/') ? pathname : pathname + '/') || pathname.startsWith('/360');
+  return (
+    <>
+      <Component {...pageProps} />
+      {!ownSound && <SiteMusic />}
+    </>
+  );
 }

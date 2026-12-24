@@ -149,7 +149,7 @@ export default function HomeVideoHero() {
       </div>
 
       <style jsx global>{`
-        .hv-mini { position: fixed; z-index: 35; left: clamp(16px, 2.1vw, 30px); bottom: calc(clamp(16px, 2.1vw, 30px) + env(safe-area-inset-bottom));
+        .hv-mini { position: fixed; z-index: 35; left: calc(2rem + 40px + 14px); /* clear of the music button in the corner */ bottom: calc(clamp(16px, 2.1vw, 30px) + env(safe-area-inset-bottom));
           width: clamp(190px, 15vw, 260px); aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: ${R}px; overflow: hidden; background: ${INK}; cursor: pointer; isolation: isolate;
           opacity: 0; visibility: hidden; transform: translateY(14px) scale(0.96); transform-origin: 0 100%;
           transition: opacity 0.5s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.5s; }

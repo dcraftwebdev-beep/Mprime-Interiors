@@ -720,6 +720,9 @@
 
 /* M Prime Concierge, the demo design assistant (concierge.js), on every page */
 (function () {
+  // hidden for now on every page (set to true to bring the assistant back)
+  var SHOW = false;
+  if (!SHOW) return;
   if (document.querySelector('script[src*="concierge.js"]')) return;
   // after the page has loaded and the browser is idle, so it never competes with the first screen
   var add = function () {

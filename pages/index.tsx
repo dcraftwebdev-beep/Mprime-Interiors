@@ -4,7 +4,6 @@ import HomeVideoHero from '../components/home/HomeVideoHero';
 import HomeShowcase from '../components/home/HomeShowcase';
 import HomeJourney from '../components/home/HomeJourney';
 import HomeMenu from '../components/home/HomeMenu';
-import SiteMusic from '../components/standalone/SiteMusic';
 import GlobalStyles from '../components/standalone/GlobalStyles';
 import { abs } from '../content/site.mjs';
 
@@ -42,7 +41,6 @@ export default function Home() {
       <HomeShowcase />
       <HomeJourney />
       <HomeMenu />
-      <SiteMusic />
     </>
   );
 }

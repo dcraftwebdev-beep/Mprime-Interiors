@@ -145,9 +145,20 @@ export default function GalleryClientsPage() {
   }, []);
 
   // the drag, wheel and clicks are read on the whole room, so the words over it do not block a walk
+  // the tag trails the pointer with a soft lag, so it feels carried rather than stuck to it
+  const tipAt = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0 });
   const onRoomMove = (e: React.PointerEvent) => {
     const r = roomRef.current?.getBoundingClientRect();
-    if (tipRef.current && r) tipRef.current.style.transform = `translate3d(${e.clientX - r.left}px, ${e.clientY - r.top}px, 0)`;
+    if (!tipRef.current || !r) return;
+    const t = tipAt.current;
+    t.tx = e.clientX - r.left; t.ty = e.clientY - r.top;
+    if (t.raf) return;
+    const step = () => {
+      t.x += (t.tx - t.x) * 0.22; t.y += (t.ty - t.y) * 0.22;
+      if (tipRef.current) tipRef.current.style.transform = `translate3d(${t.x}px, ${t.y}px, 0)`;
+      t.raf = Math.abs(t.tx - t.x) + Math.abs(t.ty - t.y) > 0.3 ? requestAnimationFrame(step) : 0;
+    };
+    t.raf = requestAnimationFrame(step);
   };
 
   // the room holds the page still; the list scrolls with the page (so the peel and liquid hover see it)
@@ -271,6 +282,11 @@ export default function GalleryClientsPage() {
         .cgx-tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
         .cgx-tip span { display: block; padding: 9px 14px; border-radius: 9999px; background: #212121; color: #fff; font: 500 12px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; opacity: 0; transform-origin: 0 0; transform: translate(1rem, 1rem) scale(0.9); transition: opacity 0.16s ease, transform 0.32s var(--ease); }
         .cgx-tip.is-on span { opacity: 1; transform: translate(1rem, 1rem); }
+        .cgx-tip span { display: inline-flex; align-items: center; gap: 8px; }
+        .cgx-tip-a { display: inline-flex; font-style: normal; animation: cgx-nudge 1.1s cubic-bezier(0.45, 0, 0.2, 1) infinite; }
+        .cgx-tip-a :global(svg) { width: 10px; height: 10px; }
+        @keyframes cgx-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+        @media (prefers-reduced-motion: reduce) { .cgx-tip-a { animation: none; } }
         @media (hover: none) { .cgx-tip { display: none; } }
         @media (max-width: 1300px) {
           .cgx-hint { bottom: 5.4rem; }
@@ -373,7 +389,6 @@ export default function GalleryClientsPage() {
                 <RiseText className="cgx-serif" text={now.title + '/'} />
                 <RiseText className="cgx-sans" text="Clients" delay={0.2} />
               </h2>
-              <button type="button" className="cgx-pill" data-roll="" onClick={() => enterGroup(now.name)}><Roll>See the {now.title.toLowerCase()} clients <Arrow /></Roll></button>
             </div>
             <div className="cgx-nav">
               <button type="button" className="cgx-round" data-dir="prev" aria-label="Previous group" onClick={() => gallery.current?.step(-1)}><Arrow turn={135} /></button>
@@ -385,7 +400,7 @@ export default function GalleryClientsPage() {
           </>
         )}
         <span className={'cgx-tip' + (tip && landed ? ' is-on' : '')} ref={tipRef} aria-hidden="true">
-          <span>{tipText}</span>
+          <span>{tipText} <i className="cgx-tip-a"><Arrow turn={-45} /></i></span>
         </span>
         <nav className="cgx-sr" aria-label="Client groups">
           <ul>{GROUPS.map((g) => <li key={g.name}><a href={'#' + idOf(g.name)} onClick={(e) => { e.preventDefault(); enterGroup(g.name); }}>{g.title}</a></li>)}</ul>

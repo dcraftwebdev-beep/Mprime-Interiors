@@ -42,7 +42,10 @@ type Outer = { kind: 'plaque' } | { kind: 'print'; print: GalleryItem };
 type Place = { group: number; outer: Outer; inner: GalleryItem | null };
 
 /** the room in the project pages' blush (PROJECT_BG #efded9); LIGHT_ROOM is shutabug's own light theme, DARK_ROOM its dark one */
-export const BLUSH_ROOM = { bg: '#efded9', floor: '#d6a17c', inner: '#f1cfc5', lamp: 0.26, outer: '#f4d6cd', pool: 0.1 };
+/** the museum: blush velvet walls (the site's pink) over cream wainscoting, oak herringbone, a gold coffered ceiling
+ *  (the textures carry the colour, so the tints stay white), a soft blush distance and amber lamps */
+export const MUSEUM_ROOM = { bg: '#ead3cb', floor: '#ffffff', inner: '#ffffff', lamp: 0.34, outer: '#ffffff', pool: 0.14 };
+export const BLUSH_ROOM = { bg: '#efded9', floor: '#fbf4ee', inner: '#f1cfc5', lamp: 0.26, outer: '#f4d6cd', pool: 0.1 };
 // (the walls are a soft blush limewash and the oak a warm honey, so the corridor sits in the page's own colour)
 export const LIGHT_ROOM = { bg: '#f0efeb', floor: '#d3d1cb', inner: '#f4f3ef', lamp: 0.22, outer: '#fbfaf7', pool: 0.05 };
 export const DARK_ROOM = { bg: '#11151f', floor: '#2a2a2e', inner: '#e2e0da', lamp: 0.55, outer: '#e9e7e1', pool: 0.16 };
@@ -390,7 +393,89 @@ function setMap(m: THREE.MeshBasicMaterial, t: THREE.Texture | null) {
   }
 }
 
-type Hang = { group: THREE.Group; pic: THREE.Mesh; label: THREE.Mesh; picMat: THREE.MeshBasicMaterial; labelMat: THREE.MeshBasicMaterial };
+type Hang = { group: THREE.Group; pic: THREE.Mesh; label: THREE.Mesh; picMat: THREE.MeshBasicMaterial; labelMat: THREE.MeshBasicMaterial; halfW?: number; hoverK?: number; tilt?: { x: number; y: number }; frame: THREE.Mesh; lip: THREE.Mesh; mat: THREE.Mesh; light: THREE.Group; wash: THREE.Mesh; bend: THREE.Mesh[] };
+
+/** a flat plane, 1 × 1, cut into strips so it can follow the curve of a wall */
+const strips = () => new THREE.PlaneGeometry(1, 1, 24, 1);
+/** bend a strip plane of width w (its scale.x) round a wall of radius R: toward the viewer on the outer wall (sign 1,
+ *  seen from inside the ring), away on the inner wall (sign -1, seen from outside its drum) */
+function curve(mesh: THREE.Mesh, R: number, sign: 1 | -1) {
+  const w = mesh.scale.x;
+  if (mesh.userData.cw === w) return;
+  const pos = mesh.geometry.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = Math.min(Math.abs(pos.getX(i) * w), R * 0.9);
+    pos.setZ(i, sign * (R - Math.sqrt(R * R - x * x)));
+  }
+  pos.needsUpdate = true;
+  mesh.geometry.computeBoundingSphere();
+  mesh.geometry.computeBoundingBox();
+  mesh.userData.cw = w;
+}
+
+/** a carved gilt frame of fw × fh metres with a moulding bw wide: rings of gold stepped in like a real moulding
+ *  profile, lit from above (top and left faces brighter, bottom and right darker), with a bead row; cached by size */
+const giltCache = new Map<string, THREE.Texture>();
+function giltTexture(fw: number, fh: number, bw: number) {
+  const key = fw.toFixed(2) + 'x' + fh.toFixed(2) + 'x' + bw.toFixed(3);
+  let t = giltCache.get(key);
+  if (t) return t;
+  // drawn at up to 700 px a metre (at most 2048 px a side) so the moulding stays crisp up close
+  const PPM = Math.min(700, 2048 / Math.max(fw, fh)), W = Math.round(fw * PPM), H = Math.round(fh * PPM), B = Math.max(10, Math.round(bw * PPM));
+  // the profile across the moulding, outside to inside: a dark back edge, a rounded outer lip catching the light, a
+  // fine bead, a soft flat, a cove, a bright sight edge and a dark shadow where it meets the painting
+  const prof = [[0, 70], [0.06, 150], [0.16, 238], [0.26, 205], [0.3, 140], [0.34, 225], [0.38, 170], [0.55, 210], [0.72, 165], [0.82, 120], [0.9, 228], [0.95, 150], [1, 55]];
+  const at = (k: number) => { for (let i = 1; i < prof.length; i++) if (k <= prof[i][0]) { const [a, va] = prof[i - 1], [b, vb] = prof[i]; return va + (vb - va) * ((k - a) / (b - a)); } return 80; };
+  t = canvasTexture(W, H, (g) => {
+    for (let i = 0; i < B; i++) {
+      const v = at(i / B);
+      const sides: [number, string][] = [[1.12, 'top'], [1.04, 'left'], [0.72, 'bottom'], [0.84, 'right']];
+      for (const [k, side] of sides) {
+        const l = v * k;
+        g.fillStyle = `rgb(${Math.min(255, l * 0.92 + 30)},${Math.min(255, l * 0.8 + 22)},${Math.min(255, l * 0.6 + 14)})`;
+        g.beginPath();
+        if (side === 'top') { g.moveTo(i, i); g.lineTo(W - i, i); g.lineTo(W - i - 1, i + 1); g.lineTo(i + 1, i + 1); }
+        if (side === 'bottom') { g.moveTo(i, H - i); g.lineTo(W - i, H - i); g.lineTo(W - i - 1, H - i - 1); g.lineTo(i + 1, H - i - 1); }
+        if (side === 'left') { g.moveTo(i, i); g.lineTo(i, H - i); g.lineTo(i + 1, H - i - 1); g.lineTo(i + 1, i + 1); }
+        if (side === 'right') { g.moveTo(W - i, i); g.lineTo(W - i, H - i); g.lineTo(W - i - 1, H - i - 1); g.lineTo(W - i - 1, i + 1); }
+        g.closePath(); g.fill();
+      }
+    }
+  });
+  t.anisotropy = 8;
+  giltCache.set(key, t);
+  return t;
+}
+
+let washMap: THREE.Texture | null = null;
+/** the warm fan of light a picture light throws down over its frame: brightest under the lamp, fading down and out */
+function washMaterial() {
+  if (!washMap) {
+    washMap = canvasTexture(256, 256, (g) => {
+      const r = g.createRadialGradient(128, -30, 8, 128, -30, 250);
+      r.addColorStop(0, 'rgba(255,255,255,1)');
+      r.addColorStop(0.4, 'rgba(255,255,255,0.45)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r;
+      g.fillRect(0, 0, 256, 256);
+      // and soft at both sides and the bottom, so no edge of the plane ever shows
+      g.globalCompositeOperation = 'destination-in';
+      const sx = g.createLinearGradient(0, 0, 256, 0);
+      sx.addColorStop(0, 'rgba(0,0,0,0)'); sx.addColorStop(0.3, 'rgba(0,0,0,1)'); sx.addColorStop(0.7, 'rgba(0,0,0,1)'); sx.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sx; g.fillRect(0, 0, 256, 256);
+      const sy = g.createLinearGradient(0, 0, 0, 256);
+      sy.addColorStop(0, 'rgba(0,0,0,1)'); sy.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sy; g.fillRect(0, 0, 256, 256);
+    }, false);
+  }
+  return new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, color: '#ffe9d2', depthWrite: false, map: washMap, opacity: 0.28, toneMapped: false, transparent: true });
+}
+
+/* museum hanging: each print sits in a wide ivory mat inside a slim dark walnut frame, lit by a brass picture light */
+const MAT_W = 0.022; // a thin dark gilt liner round the painting, in metres
+const FRAME_W = 0.065; // a slim gilt frame round it
+const BORDER = MAT_W + FRAME_W;
+const FRAME_D = 0.035; // how far the frame stands off the wall
 
 export class ClientGallery {
   private el: HTMLElement;
@@ -408,9 +493,21 @@ export class ClientGallery {
     floor: basic(DARK_ROOM.floor),
     outerWall: basic(DARK_ROOM.outer, THREE.BackSide),
     innerWall: basic(DARK_ROOM.inner, THREE.FrontSide),
-    lamp: lampMaterial('#fff1e4', 0.55),
-    innerLamp: lampMaterial('#fff1e4', 0.55),
+    lamp: lampMaterial('#ffe2bc', 0.55),
+    innerLamp: lampMaterial('#ffe2bc', 0.55),
     pool: lampMaterial('#ffe6d2', 0.16),
+    frame: basic('#2b211b'),
+    frameEdge: basic('#5a4636'),
+    wash: washMaterial(),
+    beam: lampMaterial('#fff0d6', 0.9),
+    ceiling: basic('#f6e6e0', THREE.DoubleSide),
+    cove: lampMaterial('#ffd9a0', 0.35),
+    mat: basic('#8a6f55'),
+    brass: basic('#cdb08c'),
+    brassDark: basic('#9c8061'),
+    skirt: basic('#3a2c25'),
+    rail: basic('#cdb08c'),
+    cornice: basic('#f3e6df'),
   };
   private lampFull = 0.55;
   private floor!: THREE.Mesh;
@@ -452,7 +549,7 @@ export class ClientGallery {
   private vLook = new THREE.Vector3();
   private vDir = new THREE.Vector3();
 
-  private drag: { id: number; t: number; v: number; x: number; y: number } | null = null;
+  private drag: { id: number; t: number; v: number; x: number; y: number; x0: number; y0: number } | null = null;
   private dragged = false;
 
   private raf = 0;
@@ -464,7 +561,7 @@ export class ClientGallery {
   private gap = 0;
   private disposed = false;
 
-  constructor(el: HTMLElement, groups: GalleryGroup[], cb: Callbacks = {}, room: Room = BLUSH_ROOM) {
+  constructor(el: HTMLElement, groups: GalleryGroup[], cb: Callbacks = {}, room: Room = MUSEUM_ROOM) {
     this.el = el;
     this.cb = cb;
     this.groups = groups;
@@ -541,11 +638,14 @@ export class ClientGallery {
       t.anisotropy = aniso;
       return t;
     };
-    const outerPlaster = baked('plaster-outer', false, 8);
+    // blush velvet with a tone on tone damask (public/assets/images/clients/museum-*.webp, drawn once and saved)
+    const outerPlaster = baked('museum-wall', false, 8);
     outerPlaster.repeat.set(19, 1); // 2π × 12 m ≈ 75 m of wall, in 4 m tiles
-    const innerPlaster = baked('plaster-inner', false, 8);
+    const innerPlaster = baked('museum-wall', false, 8).clone();
     innerPlaster.repeat.set(12, 1); // 2π × 7.4 m ≈ 46 m
-    const oak = baked('oak-floor', true, 16);
+    innerPlaster.needsUpdate = true;
+    // polished oak herringbone parquet
+    const oak = baked('museum-floor', true, 16);
     oak.repeat.set(8, 8); // the floor ring spans 24.4 m, in 3 m tiles
     m.outerWall.map = outerPlaster;
     m.innerWall.map = innerPlaster;
@@ -558,51 +658,105 @@ export class ClientGallery {
     this.innerWall = new THREE.Mesh(new THREE.CylinderGeometry(INNER_R, INNER_R, 3.6, 120, 1, true), m.innerWall);
     this.innerWall.position.y = 1.8;
     this.scene.add(this.floor, this.outerWall, this.innerWall);
+    const band = (r: number, h: number, y: number, mt: THREE.MeshBasicMaterial, side: THREE.Side, seg: number) => {
+      const mm = mt.clone(); mm.side = side;
+      const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg, 1, true), mm);
+      b.position.y = y;
+      this.scene.add(b);
+      return b;
+    };
+    // kept quiet: a slim cream skirting, one thin gold rail high on the wall, a plain warm ceiling
+    band(OUTER_R - 0.02, 0.14, 0.07, m.cornice, THREE.BackSide, 160);
+    band(INNER_R + 0.02, 0.14, 0.07, m.cornice, THREE.FrontSide, 120);
+    band(OUTER_R - 0.03, 0.02, 3.1, m.rail, THREE.BackSide, 160);
+    band(INNER_R + 0.03, 0.02, 3.1, m.rail, THREE.FrontSide, 120);
+    m.ceiling.color.set('#f6ebe6');
+    const ceiling = new THREE.Mesh(new THREE.RingGeometry(INNER_R, OUTER_R, 160), m.ceiling);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = 3.6;
+    this.scene.add(ceiling);
+    // warm light washing up from the cornice
+    const coveOut = new THREE.Mesh(new THREE.CylinderGeometry(OUTER_R - 0.04, OUTER_R - 0.04, 0.5, 160, 1, true), m.cove.clone());
+    (coveOut.material as THREE.MeshBasicMaterial).side = THREE.BackSide;
+    coveOut.position.y = 3.1;
+    const coveIn = new THREE.Mesh(new THREE.CylinderGeometry(INNER_R + 0.04, INNER_R + 0.04, 0.5, 120, 1, true), m.cove);
+    coveIn.position.y = 3.1;
+    this.scene.add(coveOut, coveIn);
 
-    const unit = new THREE.PlaneGeometry(1, 1);
-    const labelGeo = unit; // scaled to each picture's width in placeLabel
-    const lampGeo = new THREE.PlaneGeometry(2.5, 3);
     const poolGeo = new THREE.PlaneGeometry(2.6, 2);
-    const innerLampGeo = new THREE.PlaneGeometry(2.3, 2.8);
+    const box = new THREE.BoxGeometry(1, 1, 1);
+    const dress = (g: THREE.Group, order = 0) => {
+      // the frame face, a lighter lip where it turns in to the mat, and the mat: three planes stepped off the wall
+      const frame = new THREE.Mesh(strips(), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }));
+      const lip = new THREE.Mesh(strips(), m.frameEdge);
+      const mat = new THREE.Mesh(strips(), m.mat);
+      // the picture light: a brass bar on a short arm above the frame, and the light it throws down the frame
+      const light = new THREE.Group();
+      const bar = new THREE.Mesh(box, m.brass);
+      bar.scale.set(0.62, 0.045, 0.06);
+      bar.position.set(0, 0, 0.2);
+      const arm = new THREE.Mesh(box, m.brassDark);
+      arm.scale.set(0.02, 0.02, 0.2);
+      arm.position.set(0, 0.02, 0.1);
+      const foot = new THREE.Mesh(box, m.brassDark);
+      foot.scale.set(0.08, 0.05, 0.015);
+      foot.position.set(0, 0.02, 0.008);
+      const beam = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m.beam);
+      beam.scale.set(0.7, 0.16, 1);
+      beam.rotation.x = Math.PI / 2;
+      beam.position.set(0, -0.026, 0.2);
+      light.add(bar, arm, foot, beam);
+      // the light it throws: a fan from the lamp down over the frame and the top of the painting (each its own
+      // material, so the one under the pointer can brighten)
+      const wash = new THREE.Mesh(strips(), m.wash.clone());
+      wash.renderOrder = order + 1;
+      for (const o of [frame, lip, mat, bar, arm, foot]) o.renderOrder = order;
+      g.add(frame, lip, mat, light, wash);
+      return { frame, lip, mat, light, wash };
+    };
 
     for (let i = 0; i < SLOTS; i++) {
       // outer wall
       const g = new THREE.Group();
-      const lamp = new THREE.Mesh(lampGeo, m.lamp);
+      const lamp = new THREE.Mesh(strips(), m.lamp);
+      lamp.scale.set(2.5, 3, 1);
       lamp.position.set(0, 1.8, 0.01);
       const pool = new THREE.Mesh(poolGeo, m.pool);
       pool.position.set(0, 0.02, 1.1);
       pool.rotation.x = -Math.PI / 2;
       const picMat = basic('#ffffff');
-      const pic = new THREE.Mesh(unit, picMat);
+      const pic = new THREE.Mesh(strips(), picMat);
       pic.position.set(0, 1.6, 0.03);
       pic.userData = { side: 'outer', slot: i };
       const labelMat = basic('#ffffff');
       labelMat.transparent = true;
-      const label = new THREE.Mesh(labelGeo, labelMat);
+      const label = new THREE.Mesh(strips(), labelMat);
       label.visible = false;
       g.add(lamp, pool, pic, label);
+      const od = dress(g);
       this.scene.add(g);
-      this.outer.push({ group: g, pic, label, picMat, labelMat });
+      this.outer.push({ group: g, pic, label, picMat, labelMat, ...od, bend: [lamp, pic, label, od.frame, od.lip, od.mat, od.wash] });
 
       // inner wall
       const ig = new THREE.Group();
-      const ilamp = new THREE.Mesh(innerLampGeo, m.innerLamp);
+      const ilamp = new THREE.Mesh(strips(), m.innerLamp);
+      ilamp.scale.set(2.3, 2.8, 1);
       ilamp.position.set(0, 1.8, 0.01);
       ilamp.renderOrder = 1;
       const ipicMat = basic('#ffffff');
-      const ipic = new THREE.Mesh(unit, ipicMat);
+      const ipic = new THREE.Mesh(strips(), ipicMat);
       ipic.position.set(0, 1.6, 0.03);
       ipic.renderOrder = 2;
       ipic.userData = { side: 'inner', slot: i };
       const ilabelMat = basic('#ffffff');
       ilabelMat.transparent = true;
-      const ilabel = new THREE.Mesh(labelGeo, ilabelMat);
+      const ilabel = new THREE.Mesh(strips(), ilabelMat);
       ilabel.renderOrder = 2;
       ilabel.visible = false;
       ig.add(ilamp, ipic, ilabel);
+      const id = dress(ig, 2);
       this.scene.add(ig);
-      this.inner.push({ group: ig, pic: ipic, label: ilabel, picMat: ipicMat, labelMat: ilabelMat });
+      this.inner.push({ group: ig, pic: ipic, label: ilabel, picMat: ipicMat, labelMat: ilabelMat, ...id, bend: [ilamp, ipic, ilabel, id.frame, id.lip, id.mat, id.wash] });
     }
   }
 
@@ -623,17 +777,52 @@ export class ClientGallery {
     if (!t) {
       t = this.loader.load(src);
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
+      t.anisotropy = 8;
       this.textures.set(src, t);
     }
     return t;
+  }
+
+  /** frame, mat and light round a print of w × h centred at height y (hidden for the group plaques) */
+  private dressUp(h: Hang, w: number, ht: number, y: number, on: boolean, maxW = 2.3) {
+    h.frame.visible = h.lip.visible = h.mat.visible = h.light.visible = h.wash.visible = on;
+    if (!on) { h.pic.position.z = 0.03; return; }
+    // a wide painting gets a slimmer frame, so neighbours never touch
+    const mw = MAT_W;
+    const bw = Math.min(FRAME_W, Math.max(0.04, (maxW - w) / 2 - mw));
+    const fw = w + 2 * (mw + bw), fh = ht + 2 * (mw + bw);
+    h.frame.scale.set(fw, fh, 1);
+    h.frame.position.set(0, y, FRAME_D - 0.006);
+    setMap(h.frame.material as THREE.MeshBasicMaterial, giltTexture(fw, fh, bw));
+    h.lip.visible = false;
+    h.halfW = fw / 2;
+    h.mat.scale.set(w + 2 * mw, ht + 2 * mw, 1);
+    h.mat.position.set(0, y, FRAME_D);
+    h.pic.position.z = FRAME_D + 0.004;
+    const top = y + fh / 2;
+    h.light.position.set(0, top + 0.1, 0);
+    h.light.children[0].scale.x = Math.min(0.9, Math.max(0.4, w * 0.45));
+    h.wash.scale.set(fw * 1.15, fh * 0.95, 1);
+    h.wash.position.set(0, top + 0.1 - h.wash.scale.y / 2, FRAME_D + 0.01);
+    // the soft spill on the wall round the lamp itself (no longer a glow behind the frame)
+    const halo = h.bend[0];
+    halo.scale.set(Math.max(1.2, fw * 0.9), 0.9, 1);
+    halo.position.set(0, top + 0.12, 0.01);
+    // under the pointer: the light brightens and the frame lifts a little off the wall
+    const k = h.hoverK ?? 0;
+    if (k > 0.001) {
+      const dz = 0.05 * k;
+      for (const o of [h.frame, h.mat, h.pic, h.wash]) o.position.z += dz;
+    }
+    (h.wash.material as THREE.MeshBasicMaterial).opacity = 0.3 + 0.35 * k;
   }
 
   /** put the caption under the piece, as wide as the picture, as the Projects cards do */
   private placeLabel(h: Hang, t: THREE.Texture | null, w: number, ht: number) {
     h.label.visible = !!t;
     h.label.scale.set(w, LABEL_H, 1);
-    h.label.position.set(0, 1.6 - ht / 2 - 0.03 - LABEL_H / 2, 0.03);
+    h.label.position.set(0, 1.6 - ht / 2 - BORDER - 0.06 - LABEL_H / 2, 0.04);
+    h.label.visible = h.label.visible && h.pic.visible;
     setMap(h.labelMat, t);
   }
 
@@ -673,7 +862,7 @@ export class ClientGallery {
 
   private onDown = (e: PointerEvent) => {
     if (this.drag) return;
-    this.drag = { id: e.pointerId, t: e.timeStamp, v: 0, x: e.clientX, y: e.clientY };
+    this.drag = { id: e.pointerId, t: e.timeStamp, v: 0, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
     this.dragged = false;
   };
 
@@ -686,9 +875,11 @@ export class ClientGallery {
     const dx = e.clientX - d.x;
     const dy = e.clientY - d.y;
     const l = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
-    if (Math.abs(l) > 3) this.dragged = true;
+    // a click with a hand that wobbles a little is still a click: it is a drag only once it has gone 8 px
+    if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 8) this.dragged = true;
+    if (!this.dragged) { d.x = e.clientX; d.y = e.clientY; return; }
     this.walk.target -= 0.0022 * l;
-    if (Math.abs(l) > 3) this.walk.moved = performance.now();
+    this.walk.moved = performance.now();
     const dt = Math.max(1, e.timeStamp - d.t);
     d.v = 0.6 * d.v + (l / dt) * 0.4;
     d.t = e.timeStamp;
@@ -737,14 +928,22 @@ export class ClientGallery {
       this.focus = null;
       return;
     }
-    if (this.focus !== hit) {
+    // the same picture, even if the walk has since handed it to another of the hanging slots: open it
+    const key = (m: THREE.Mesh) => m.userData.side + ':' + this.slotIndex[m.userData.slot as number];
+    if (!this.focus || key(this.focus) !== key(hit)) {
       this.focus = hit;
       this.focusAt = performance.now();
       const fp = this.placeOf(hit);
       const item = hit.userData.side === 'inner' ? fp.inner : fp.outer.kind === 'print' ? fp.outer.print : null;
-      if (item) this.cb.onLook?.(item); // a likely next click: the page can start loading this project now
+      // the first click steps up for a closer look; the page starts loading the project, which a second click opens
+      if (item) this.cb.onLook?.(item);
       return;
     }
+    this.focus = hit;
+    this.open(hit);
+  }
+
+  private open(hit: THREE.Mesh) {
     const p = this.placeOf(hit);
     if (hit.userData.side === 'inner' && p.inner) this.cb.onOpen?.(p.inner);
     else if (p.outer.kind === 'print') this.cb.onOpen?.(p.outer.print);
@@ -881,6 +1080,8 @@ export class ClientGallery {
         oh.label.visible = false;
         oh.pic.scale.set(1.15, 1.44, 1);
         oh.pic.position.y = 1.55;
+        oh.pic.visible = true;
+        this.dressUp(oh, 1.15, 1.44, 1.55, false);
         const pt = this.plaques[p.group] ?? null;
         count(pt);
         setMap(oh.picMat, pt);
@@ -888,9 +1089,12 @@ export class ClientGallery {
         const ratio = ratioOf(p.outer.print.ratio);
         oh.pic.scale.set(1.45 * ratio, 1.45, 1);
         oh.pic.position.y = 1.6;
+        const pt = this.tex(p.outer.print.image);
+        const inO = !!(pt.image as HTMLImageElement | undefined)?.width;
+        oh.pic.visible = inO;
+        this.dressUp(oh, 1.45 * ratio, 1.45, 1.6, inO);
         const lt = this.labels.get(p.outer.print.link) ?? null;
         this.placeLabel(oh, lt, 1.45 * ratio, 1.45);
-        const pt = this.tex(p.outer.print.image);
         count(pt);
         count(lt);
         setMap(oh.picMat, pt);
@@ -905,13 +1109,18 @@ export class ClientGallery {
         const ratio = ratioOf(p.inner.ratio);
         const hgt = Math.min(1.305, INNER_MAX_W / ratio);
         ih.pic.scale.set(hgt * ratio, hgt, 1);
+        const pt = this.tex(p.inner.image);
+        const inI = !!(pt.image as HTMLImageElement | undefined)?.width;
+        ih.pic.visible = inI;
+        this.dressUp(ih, hgt * ratio, hgt, 1.6, inI, INNER_MAX_W + 0.2);
         const lt = this.labels.get(p.inner.link) ?? null;
         this.placeLabel(ih, lt, hgt * ratio, hgt);
-        const pt = this.tex(p.inner.image);
         count(pt);
         count(lt);
         setMap(ih.picMat, pt);
+        for (const b of ih.bend) curve(b, INNER_R + 0.03, -1);
       }
+      for (const b of oh.bend) curve(b, 11.97, 1);
     }
     this.allLoaded = want > 0 && have === want;
 
@@ -928,12 +1137,30 @@ export class ClientGallery {
 
     // what the pointer is over
     const hit = this.ptrIn && !(this.drag && this.dragged) ? this.pick() : null;
+    const over = hit && hit !== 'room' ? hit : null;
+    for (const h of [...this.outer, ...this.inner]) {
+      const want = over && h.pic === over ? 1 : 0;
+      h.hoverK = (h.hoverK ?? 0) + (want - (h.hoverK ?? 0)) * 0.18;
+      // alive under the pointer: the piece turns gently toward it, as if it followed your eye
+      const k = h.hoverK;
+      if (k > 0.002) {
+        h.pic.getWorldPosition(this.vLook).project(this.camera);
+        const dx = Math.max(-1, Math.min(1, (this.ptr.x - this.vLook.x) * 2));
+        const dy = Math.max(-1, Math.min(1, (this.ptr.y - this.vLook.y) * 2));
+        h.tilt = h.tilt ?? { x: 0, y: 0 };
+        h.tilt.x += (dx - h.tilt.x) * 0.12;
+        h.tilt.y += (dy - h.tilt.y) * 0.12;
+        h.group.rotation.y += h.tilt.x * 0.07 * k;
+        h.group.rotation.x = -h.tilt.y * 0.025 * k;
+      } else h.group.rotation.x = 0;
+    }
     if (hit && hit !== 'room') {
       const p = this.placeOf(hit);
       this.hover = { object: hit, plaque: hit.userData.side === 'outer' && p.outer.kind === 'plaque' };
     } else this.hover = null;
     this.renderer.domElement.style.cursor = this.hover ? 'pointer' : '';
-    const tip: TipKind = this.hover ? (this.hover.object === this.focus ? (this.hover.plaque ? 'open-group' : 'open') : 'look') : null;
+    const same = (a: THREE.Mesh | null, b: THREE.Mesh | null) => !!a && !!b && a.userData.side === b.userData.side && this.slotIndex[a.userData.slot as number] === this.slotIndex[b.userData.slot as number];
+    const tip: TipKind = this.hover ? (same(this.hover.object, this.focus) ? (this.hover.plaque ? 'open-group' : 'open') : 'look') : null;
     if (tip !== this.tip) {
       this.tip = tip;
       this.cb.onTip?.(tip);
