@@ -75,10 +75,11 @@ export default function SketchToSpace() {
           <div>
             <h3 className={styles.label}>Your room</h3>
             <p className={styles.list}>Upload a photo and see it designed by AI in about a minute.</p>
-            <Link className={styles.cta} href="/design-your-space/" data-spa="">
+            {/* Design Your Space is a page of the 3D site, so it loads in full */}
+            <a className={styles.cta} href="/design-your-space/">
               Try it with your own room
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M.4 2.6l13.8 13.8H1.5v3.2h18.1V1.5h-3.2v12.7L2.6.4.4 2.6z" /></svg>
-            </Link>
+            </a>
           </div>
         </div>
       </header>
@@ -112,8 +113,9 @@ export default function SketchToSpace() {
   );
 }
 
-/** the client pages open through the Next router (no page load); the Residence (home) is a page of its own */
+/** the client pages open through the Next router (no page load); the Residence (home) and the clients list (a page of
+ * the 3D site) load in full */
 function CardLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
-  if (href.startsWith('/clients/')) return <Link className={className} href={href} data-spa="">{children}</Link>;
+  if (href.startsWith('/clients/') && href !== '/clients/') return <Link className={className} href={href} data-spa="">{children}</Link>;
   return <a className={className} href={href}>{children}</a>;
 }

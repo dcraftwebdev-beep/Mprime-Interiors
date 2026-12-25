@@ -1,135 +1,53 @@
 /*
- * Narration for The Symphony of Spaces: a clear female voice, played in 3D for headphones.
+ * Narration for The Symphony of Spaces: M Prime's own voice-over, in step with what is on screen.
  *
- * The page shows its story as subtitle lines (.js-subtitles). Each time the first line of a chapter fades in, the matching
- * clip (voice/voice-N.mp3) is played. The voice goes through Web Audio:
- *   - high pass and a little presence boost, so every word stays clear
- *   - an HRTF panner that lets the voice drift slowly around the listener's head (binaural on headphones)
- *   - a soft room reverb blended in behind it, like a cinema, never over the words
- *   - a compressor so quiet words are not lost under the music and effects
- * It follows the page's own sound button (muted or not).
+ * Clips live in voice/lines/ as .wav or .mp3 (VoiceLabs in ChatGPT, or scripts/make-voice.mjs, or recorded by hand with the same names):
+ *   intro.mp3                 "M Prime Interiors presents. The Symphony of Spaces." when the experience starts
+ *   title-chapter-one.mp3 ... each chapter's name, when its title card appears
+ *   chapter-1-1.mp3 ...       each subtitle line, starting exactly with its line (the scene asks the sound player for
+ *                             sfx.chapter-1-1 and so on at the moment it shows that line)
+ *   end.mp3                   "The End.", when the closing card appears
+ * The sound player's own narration clips are the original experience's narrator, saying other words, so they are never
+ * played. A clip that is not there yet stays silent, so the voice never says something other than the screen.
+ * While the voice speaks, the music dips well under it, then comes back up.
+ * The voice plays clean, exactly as recorded, like a film or advert voice-over, and follows the page's own sound button.
  */
 (function () {
-  var BASE = '/symphony-of-spaces/voice/';
-  // subtitle line index that starts each clip
-  var STARTS = [0, 4, 8, 10, 12];
-  var ctx = null;
-  var graph = null;
-  var buffers = {};
-  var current = null;
-  var played = {};
-  var started = false;
+  var BASE = '/symphony-of-spaces/voice/lines/';
+  var V = '?v=16'; // change when the clips change, so browsers do not keep playing earlier copies
+  var LINES = ['chapter-1-1', 'chapter-1-2', 'chapter-1-3', 'chapter-1-4', 'chapter-2-1', 'chapter-2-2', 'chapter-2-3',
+    'chapter-2-4', 'chapter-3-1', 'chapter-3-2', 'chapter-4-1', 'chapter-4-2', 'outro-1', 'outro-2'];
+  var TITLES = ['chapter-one', 'chapter-two-one', 'chapter-three', 'chapter-four-one'];
+  var ALL = ['intro', 'end'].concat(TITLES.map(function (t) { return 'title-' + t; }), LINES);
+  var MUSIC = 0.8, MUSIC_UNDER = 0.28;
+  // The clips are made calm and slow by ElevenLabs itself (pauses in the text, a steady read), so they play exactly as
+  // made: normal rate, no processing.
+  var RATE = 1;
 
-  function impulse(c, seconds, decay) {
-    var rate = c.sampleRate;
-    var len = Math.floor(rate * seconds);
-    var buf = c.createBuffer(2, len, rate);
-    for (var ch = 0; ch < 2; ch++) {
-      var d = buf.getChannelData(ch);
-      for (var i = 0; i < len; i++) {
-        var t = i / len;
-        // early reflections first, then a smooth tail
-        d[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay) * (i < rate * 0.04 ? 0.4 : 1);
-      }
-    }
-    return buf;
-  }
+  var ctx = null, input = null, buffers = {}, current = null, A = null, duckTimer = 0, started = false, queue = [];
 
+  // The clips are studio clean (ElevenLabs), so the voice plays exactly as recorded: no echo, no tone shaping, no
+  // compression (an echo built from noise left a faint hiss after every line). Only a little gain, which keeps the
+  // loudest clip just under full scale (its peak is about 0.78).
   function build() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     ctx = new AC();
-
-    var master = ctx.createGain();
-    master.gain.value = 1;
-
-    var comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -22;
-    comp.knee.value = 18;
-    comp.ratio.value = 3.2;
-    comp.attack.value = 0.008;
-    comp.release.value = 0.22;
-
-    var hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.value = 160;
-
-    // thin out the low "boom" that muddies words, then lift the consonants (s, t, k) that carry the meaning
-    var body = ctx.createBiquadFilter();
-    body.type = 'lowshelf';
-    body.frequency.value = 280;
-    body.gain.value = -4;
-
-    var presence = ctx.createBiquadFilter();
-    presence.type = 'peaking';
-    presence.frequency.value = 3600;
-    presence.Q.value = 0.8;
-    presence.gain.value = 5;
-
-    var air = ctx.createBiquadFilter();
-    air.type = 'highshelf';
-    air.frequency.value = 9000;
-    air.gain.value = 2;
-
-    var input = ctx.createGain();
-    input.connect(hp);
-    hp.connect(body);
-    body.connect(presence);
-    presence.connect(air);
-
-    // dry path: the voice, placed in 3D
-    var panner = ctx.createPanner();
-    panner.panningModel = 'HRTF';
-    panner.distanceModel = 'inverse';
-    panner.refDistance = 1.2;
-    panner.rolloffFactor = 0.6;
-    panner.setPosition(0, 0.1, -1.4);
-    var dry = ctx.createGain();
-    dry.gain.value = 1;
-    air.connect(panner);
-    panner.connect(dry);
-    dry.connect(comp);
-
-    // wet path: a soft hall behind the voice
-    var verb = ctx.createConvolver();
-    verb.buffer = impulse(ctx, 2.6, 2.4);
-    var verbHp = ctx.createBiquadFilter();
-    verbHp.type = 'highpass';
-    verbHp.frequency.value = 500;
-    var wet = ctx.createGain();
-    wet.gain.value = 0.07;
-    panner.connect(verbHp);
-    verbHp.connect(verb);
-    verb.connect(wet);
-    wet.connect(comp);
-
-    comp.connect(master);
-    master.connect(ctx.destination);
-
-    graph = { input: input, panner: panner, master: master };
-
-    // slow orbit around the head: an arc in front, never behind, so the words stay forward and intelligible
-    var t0 = performance.now();
-    (function orbit() {
-      var t = (performance.now() - t0) / 1000;
-      var az = Math.sin(t * 0.14) * 0.32; // radians, about +-18 degrees: wide moves dull the words
-      var el = Math.sin(t * 0.1) * 0.06;
-      var r = 1.4;
-      panner.positionX && (panner.positionX.value = Math.sin(az) * r);
-      panner.positionY && (panner.positionY.value = Math.sin(el) * r + 0.1);
-      panner.positionZ && (panner.positionZ.value = -Math.cos(az) * r);
-      requestAnimationFrame(orbit);
-    })();
+    input = ctx.createGain();
+    input.gain.value = 1.2;
+    input.connect(ctx.destination);
     return true;
   }
 
-  function load(n) {
-    if (buffers[n]) return buffers[n];
-    buffers[n] = fetch(BASE + 'voice-' + n + '.mp3')
-      .then(function (r) { return r.arrayBuffer(); })
+  function load(name) {
+    if (buffers[name] !== undefined) return buffers[name];
+    // each clip may be MP3 (scripts/make-voice.mjs) or WAV (VoiceLabs)
+    buffers[name] = fetch(BASE + name + '.mp3' + V)
+      .then(function (r) { return r.ok ? r : fetch(BASE + name + '.wav' + V); })
+      .then(function (r) { if (!r.ok) throw r.status; return r.arrayBuffer(); })
       .then(function (a) { return new Promise(function (ok, no) { ctx.decodeAudioData(a, ok, no); }); })
-      .catch(function () { buffers[n] = null; return null; });
-    return buffers[n];
+      .catch(function () { return null; }); // not recorded yet: stays silent
+    return buffers[name];
   }
 
   function muted() {
@@ -137,73 +55,144 @@
     return !!b && !/\bunmuted\b/.test(b.className) && /\bmuted\b/.test(b.className);
   }
 
-  function stop() {
+  function music(to, sec) {
+    if (!A || !A.activeSounds || !A.activeSounds['sfx.bg']) return;
+    try { A.fadeTo({ key: 'sfx.bg', to: to, duration: sec }); } catch (e) {}
+  }
+  function duck() { clearTimeout(duckTimer); music(MUSIC_UNDER, 0.6); }
+  function unduck() { clearTimeout(duckTimer); duckTimer = setTimeout(function () { if (!current) music(MUSIC, 1.6); }, 700); }
+
+  function stop(fast) {
+    queue = [];
     if (!current) return;
-    try {
-      var g = current.gain;
-      g.gain.cancelScheduledValues(ctx.currentTime);
-      g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
-      g.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
-      current.src.stop(ctx.currentTime + 0.45);
-    } catch (e) {}
+    var c = current;
     current = null;
+    try {
+      var t = ctx.currentTime, d = fast ? 0.15 : 0.4;
+      c.gain.gain.cancelScheduledValues(t);
+      c.gain.gain.setValueAtTime(c.gain.gain.value, t);
+      c.gain.gain.linearRampToValueAtTime(0, t + d);
+      c.src.stop(t + d + 0.05);
+    } catch (e) {}
+    unduck();
   }
 
-  function play(n) {
+  // a clip that arrives while another is speaking waits for it (titles and the intro, and lines up to 1.5 s), so no
+  // word is cut off; a line that would wait longer replaces it, so the voice never falls behind the screen
+  function speak(name, patient) {
     if (muted()) return;
     if (!ctx && !build()) return;
     if (ctx.state === 'suspended') ctx.resume();
-    Promise.resolve(load(n)).then(function (buf) {
-      if (!buf) return;
-      stop();
-      var src = ctx.createBufferSource();
+    if (current && (patient || current.left() < 1.5)) { queue.push(name); return; }
+    say(name);
+  }
+  function next() {
+    if (queue.length) say(queue.shift());
+    else unduck();
+  }
+  function say(name) {
+    Promise.resolve(load(name)).then(function (buf) {
+      if (muted()) return;
+      if (!buf) { if (!current) next(); return; }
+      if (current) { var c = current; current = null; try { c.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.05); c.src.stop(ctx.currentTime + 0.25); } catch (e) {} }
+      var src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime;
       src.buffer = buf;
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0, ctx.currentTime);
-      g.gain.linearRampToValueAtTime(1.15, ctx.currentTime + 0.6);
+      src.playbackRate.value = RATE;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(1, t + 0.06);
       src.connect(g);
-      g.connect(graph.input);
-      src.start(ctx.currentTime + 0.25);
-      current = { src: src, gain: g };
-      src.onended = function () { if (current && current.src === src) current = null; };
+      g.connect(input);
+      src.start(t + 0.05);
+      var ends = t + 0.05 + buf.duration / RATE;
+      var me = { src: src, gain: g, left: function () { return ends - ctx.currentTime; } };
+      current = me;
+      duck();
+      src.onended = function () { if (current === me) { current = null; next(); } };
     });
   }
 
-  // follow the subtitle lines: when the first line of a chapter becomes visible, speak that chapter
-  function watch() {
-    var box = document.querySelector('.js-subtitles');
-    if (!box) return void setTimeout(watch, 500);
-    var lines = box.children;
-    (function tick() {
-      for (var k = 0; k < STARTS.length; k++) {
-        var el = lines[STARTS[k]];
-        if (!el) continue;
-        var vis = parseFloat(getComputedStyle(el).opacity) > 0.4;
-        if (vis && !played[k]) { played[k] = true; play(k + 1); }
-        if (!vis && played[k] && parseFloat(getComputedStyle(el).opacity) < 0.02 && k === STARTS.length - 1) { /* keep */ }
+  // take over the sound player's narration requests: each line plays its M Prime clip instead
+  function hook() {
+    var S = window.__mpStore;
+    if (!S || !S.Audio || typeof S.Audio.play !== 'function') return void setTimeout(hook, 200);
+    A = S.Audio;
+    if (A.__mpVoice) return;
+    A.__mpVoice = true;
+    var play = A.play;
+    A.play = function (o) {
+      var m = o && typeof o.key === 'string' && /^sfx\.((chapter-\d-\d)|(outro-\d))$/.exec(o.key);
+      if (m) { speak(m[1], false); return; }
+      var r = play.apply(this, arguments);
+      if (o && o.key === 'sfx.bg') {
+        // the experience has started: its name, then the music at its usual level under the voice
+        speak('intro', true);
+        setTimeout(function () { music(current ? MUSIC_UNDER : MUSIC, 0.8); }, 50);
       }
-      requestAnimationFrame(tick);
-    })();
-    // restarting the experience speaks every chapter again
-    document.addEventListener('click', function (e) {
-      if (e.target && e.target.closest && e.target.closest('[class*="restart"], .js-restart')) { played = {}; stop(); }
-    }, true);
+      return r;
+    };
   }
+  hook();
 
-  // browsers only start sound after a click: prepare the audio on the first one (the Enter button)
+  // chapter title cards and the closing card: speak their names as they appear
+  var shown = {};
+  function visible(el) {
+    if (!el) return false;
+    var cs = getComputedStyle(el);
+    return cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.5;
+  }
+  setInterval(function () {
+    if (!started) return;
+    var cards = document.querySelectorAll('.js-chapter-title-card');
+    for (var i = 0; i < cards.length; i++) {
+      var id = cards[i].dataset.chapter, v = visible(cards[i]);
+      if (v && !shown[id] && TITLES.indexOf(id) >= 0) speak('title-' + id, true);
+      shown[id] = v;
+    }
+    var end = visible(document.querySelector('.js-symphony-outro'));
+    if (end && !shown.end) speak('end', true);
+    shown.end = end;
+  }, 150);
+
+  // browsers only start sound after a click: prepare the voice on the first one (the Enter button)
   function unlock() {
     if (started) return;
     started = true;
     if (!ctx) build();
     if (ctx && ctx.state === 'suspended') ctx.resume();
-    for (var n = 1; n <= STARTS.length; n++) load(n);
+    if (ctx) ALL.forEach(load);
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, unlock, { once: true, capture: true }); });
 
-  // sound button muted: fade the voice out
   document.addEventListener('click', function (e) {
-    if (e.target && e.target.closest && e.target.closest('.js-audio-button')) setTimeout(function () { if (muted()) stop(); }, 50);
+    var t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    // jumping to another chapter, skipping or restarting: the voice stops
+    if (t.closest('.js-chapter-selector, [class*="restart"], .js-restart, [class*="skip"]')) stop(true);
+    if (t.closest('.js-audio-button')) setTimeout(function () { if (muted()) stop(); }, 50);
   }, true);
 
-  watch();
+  // The music track's last part (about 117 s to the end of its 151 s loop) has a crackling texture recorded into it,
+  // and it falls under chapter 4 and the ending. That part is never played: when the music reaches it, the music
+  // fades out for a moment and carries on from a calm earlier passage (58 s), then fades back in.
+  var CRACKLE_FROM = 116.5, CALM_FROM = 58, skipping = false;
+  setInterval(function () {
+    var H = window.Howler;
+    if (!started || skipping || !A || !H || !H.masterGain) return;
+    var id = A.activeSounds && A.activeSounds['sfx.bg'], pos = -1;
+    try { if (id !== undefined) pos = A.sprites.sfx.seek(id); } catch (e) { return; }
+    if (typeof pos !== 'number' || pos < CRACKLE_FROM) return;
+    skipping = true;
+    var g = H.masterGain.gain, c = H.ctx, now = c.currentTime, level = g.value || 1;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(level, now);
+    g.linearRampToValueAtTime(0.0001, now + 0.9);
+    setTimeout(function () {
+      try { A.sprites.sfx.seek(CALM_FROM, id); } catch (e) {}
+      var t = c.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(0.0001, t);
+      g.linearRampToValueAtTime(level, t + 1.6);
+      setTimeout(function () { skipping = false; }, 1800);
+    }, 950);
+  }, 250);
 })();

@@ -5,7 +5,8 @@
  */
 (function () {
   if (window.__mpV4Loader) return;
-  try { if (window.top !== window) return; } catch (e) { return; }
+  // framed: only as the home page's own frame (pages/index.tsx, ?embed=1), where this is the loader seen
+  try { if (window.top !== window && !/[?&]embed=1\b/.test(location.search)) return; } catch (e) { return; }
   window.__mpV4Loader = true;
   var root = document.documentElement;
   var PICS = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '/assets/images/loader/l' + n + '.webp'; });
@@ -24,7 +25,11 @@
   // only the quiet pink screen with the photo frame shows while the room is rebuilt, and it opens the moment it is ready.
   var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, seen = false;
   // (the old 'mp-v4-seen' flag is no longer read)
-  var quick = !!(nav && nav.type === 'back_forward'); // only Back/Forward skips the welcome; first visits and reloads play it in full
+  var quick = !!(nav && nav.type === 'back_forward');
+  // the home page's frame made on the way back from another page of the site (components/engine/EnginePageMount.tsx, ?back=1)
+  if (/[?&]back=1\b/.test(location.search)) quick = true;
+  // back home from another page of the site: the welcome has been seen, so only the short version (as on Back)
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin && !/^\/(homev7|v7)?\/?$/.test(new URL(document.referrer).pathname)) quick = true; } catch (e) {} // only Back/Forward skips the welcome; first visits and reloads play it in full
 
   // While the loader is up, no scroll, swipe or scroll key reaches the room behind it: a scroll there used to be
   // remembered as "go to the next room", so the visitor landed in the suite instead of the living room.
@@ -91,6 +96,16 @@
       '.mpl__para{justify-self:center;text-align:center;max-width:310px;font-size:16px;transform:translateY(10px)}' +
       '.mpl__num{right:7vw;bottom:4vh;font-size:clamp(64px,20vw,96px)}}',
     reduced ? '.mpl *{transition-duration:.01s!important}' : '',
+    // the Enter step: at 100 the count gives way to Enter (that click is what lets the browser play the music) and a quiet way in without sound
+    '.mpl__go{position:absolute;left:0;right:0;bottom:7vh;display:flex;flex-direction:column;align-items:center;gap:16px;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .9s ' + EXPO + ',transform 1s ' + EXPO + '}',
+    '.mpl.is-gate .mpl__go{opacity:1;transform:none;pointer-events:auto}',
+    '.mpl.is-gate .mpl__num{opacity:0;transform:translateY(-14px)}',
+    '.mpl__enter{appearance:none;cursor:pointer;border:1px solid ' + INK + ';border-radius:999px;background:transparent;color:' + INK + ';padding:15px 44px;font:500 12px/1 ' + SANS + ';letter-spacing:.24em;text-transform:uppercase;transition:background .45s ease,color .45s ease}',
+    '.mpl__enter:hover,.mpl__enter:focus-visible{background:' + INK + ';color:#efded9;outline:none}',
+    '.mpl__quiet{appearance:none;cursor:pointer;border:0;background:none;padding:4px;color:' + SOFT + ';font:400 12px/1 ' + SANS + ';letter-spacing:.04em;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(90,90,90,.4)}',
+    '.mpl__quiet:hover{color:' + INK + '}',
+    '@media (max-width:760px){.mpl__go{bottom:6vh}.mpl.is-gate .mpl__num{opacity:0}}',
+    '.mpl.is-out .mpl__go{opacity:0;transition:opacity .5s ease}',
     '.mpl.is-quick .mpl__left,.mpl.is-quick .mpl__para,.mpl.is-quick .mpl__num{visibility:hidden!important}',
   ].join('');
 
@@ -108,7 +123,8 @@
       return '<img alt="" decoding="async" src="' + s + '"' + (i ? '' : ' class="is-on"') + '>';
     }).join('') + '</div></div>' +
     '<p class="mpl__para">An interior design studio creating calm, considered spaces and refined details that make every home feel quietly your own.</p>' +
-    '</div><div class="mpl__num" aria-hidden="true"><span>0</span><small>%</small></div>';
+    '</div><div class="mpl__num" aria-hidden="true"><span>0</span><small>%</small></div>' +
+    '<div class="mpl__go"><button class="mpl__enter" type="button">Enter</button><button class="mpl__quiet" type="button">Enter without sound</button></div>';
 
   // on the html element itself, so it shows from the first paint (before the body is ready or shown)
   root.classList.add('mpl-on');
@@ -191,12 +207,29 @@
     // the count is always seen for a moment, even when everything is cached
     if (counting && shown >= 100 && (quick || t > T_COUNT + 1.2)) {
       done = true;
-      reveal();
+      gate();
       return;
     }
     requestAnimationFrame(tick);
   })(last);
 
+  // At 100: if the browser already lets this page play sound (or the music is turned off), straight in. Otherwise the
+  // visitor enters with a click, and that click starts the music as the loader lifts (see the sound code in index.html).
+  function soundAllowed() {
+    try { if (localStorage.getItem('mp-residence-sound') === 'off' || sessionStorage.getItem('mp-audio-off')) return true; } catch (e) {}
+    try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) return true; } catch (e) {}
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return true;
+    try { var c = new C(), ok = c.state === 'running'; c.close(); return ok; } catch (e) { return true; }
+  }
+  function gate() {
+    if (quick || soundAllowed()) { reveal(); return; }
+    el.classList.add('is-gate');
+    var enter = el.querySelector('.mpl__enter'), quiet = el.querySelector('.mpl__quiet');
+    setTimeout(function () { try { enter.focus({ preventScroll: true }); } catch (e) {} }, 400);
+    enter.addEventListener('click', function () { window.dispatchEvent(new Event('mp:enter-sound')); reveal(); }, { once: true });
+    quiet.addEventListener('click', function () { window.dispatchEvent(new Event('mp:enter-quiet')); reveal(); }, { once: true });
+  }
   function reveal() {
         try { performance.mark('mp-reveal'); } catch (e) {}
     el.classList.add('is-out');

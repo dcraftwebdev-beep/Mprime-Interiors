@@ -93,7 +93,8 @@ let popTo = ''; // the page a Back/Forward went to, until the list reads it
 let mountedOnce = false;
 if (typeof window !== 'undefined') window.addEventListener('popstate', () => { popTo = location.pathname; });
 
-export default function GalleryClientsPage() {
+// inEngine: mounted inside the 3D site (components/engine/EnginePageMount.tsx), whose own header stands in for NavBar
+export default function GalleryClientsPage({ inEngine = false }: { inEngine?: boolean } = {}) {
   const roomRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLSpanElement>(null);
@@ -130,7 +131,8 @@ export default function GalleryClientsPage() {
         onGroup: setGroup,
         onFace: setFacing,
         onTip: setTip,
-        onOpen: (it) => { Router.push(it.link); },
+        // (inside the 3D site the Next router cannot take over, so the client page loads in full)
+        onOpen: (it) => { if (inEngine) location.href = it.link; else Router.push(it.link); },
         onLook: (it) => { Router.prefetch(it.link); },
         onOpenGroup: (i) => enterGroup(GROUPS[i].name),
       });
@@ -377,7 +379,7 @@ export default function GalleryClientsPage() {
         }
       `}</style>
       <ProjectGround />
-      <NavBar tone="light" current="/clients/" />
+      {!inEngine && <NavBar tone="light" current="/clients/" />}
 
       <div className="cgx-room" ref={roomRef} onPointerMove={onRoomMove}>
         <div className={'cgx-scene' + (shown ? ' is-shown' : '')} ref={sceneRef} aria-hidden="true" />

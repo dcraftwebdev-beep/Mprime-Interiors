@@ -1,14 +1,16 @@
 // M Prime Interiors page markup.
 import type { ReactNode } from 'react';
+import { waLink } from '../content/site.mjs';
 import SiteNav from './SiteNav';
 import LegacyScripts from './LegacyScripts';
 import LoaderRobot from './LoaderRobot';
+import EnginePageMount from './engine/EnginePageMount';
 import { allProjectsScript } from '../content/all.mjs';
 
 export type Cta = { href: string; title: string; text: string };
 
 export const DEFAULT_CTA: Cta = {
-  href: "/contact/",
+  href: waLink(),
   title: "Book a consultation",
   text: "Book a consultation",
 };
@@ -269,7 +271,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
           </div>
         </button>
         <div className="footer__cta z-50 fixed d-flex justify-center justify-start@md js-footer-cta">
-          <a href="/contact/" title={cta.title} className="btn btn--regular btn--border btn--light js-rebrand-btn js-btn" data-btn="border" data-cursor="hide">
+          <a href={cta.href} target="_blank" rel="noopener" title={cta.title} className="btn btn--regular btn--border btn--light js-rebrand-btn js-btn" data-btn="border" data-cursor="hide">
             <span className="btn__inner js-btn-inner">
               <span className="btn__content js-btn-content">
                 <span className="d-flex flex-row items-end">
@@ -476,7 +478,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
                       <p className="t-1.2 t-lh-1.3 t-center overflow-hidden t-left@sm">
                         {"8 am to 7 pm"}
                         <br />
-                        <a href="https://www.instagram.com/mprimedesigns/" target="_blank" rel="noopener">{"Instagram @mprimedesigns"}</a>
+                        <a href="https://www.instagram.com/mprime_interiors/" target="_blank" rel="noopener">{"Instagram @mprime_interiors"}</a>
                       </p>
                     </div>
                   </div>
@@ -512,6 +514,7 @@ export default function Shell({ cta = DEFAULT_CTA, children, title = 'Selected P
       {/* every page embeds the same list (projects and process steps); see content/all.mjs */}
       <script dangerouslySetInnerHTML={{ __html: allProjectsScript() }} />
       <script id="theme-js-extra" dangerouslySetInnerHTML={{ __html: GLOBAL_DATA }} />
+      <EnginePageMount />
       <LegacyScripts />
     </>
   );

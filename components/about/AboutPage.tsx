@@ -135,7 +135,9 @@ function SiteButton({ href, label, dark = false, className = '' }: { href: strin
 
 /* ---------- the page ---------- */
 
-export default function AboutPage() {
+// inEngine: mounted inside the 3D site (components/engine/EnginePageMount.tsx, at /about/), whose own
+// header is already on screen
+export default function AboutPage({ inEngine = false }: { inEngine?: boolean } = {}) {
   const root = useRef<HTMLElement>(null);
   const [film, setFilm] = useState<null | { src: string; label: string }>(null);
 
@@ -575,7 +577,7 @@ export default function AboutPage() {
         </filter>
       </svg>
 
-      <NavBar tone="dark" current="/about/" />
+      {!inEngine && <NavBar tone="dark" current="/about/" />}
       <h1 className="ab-sr">About M Prime: architecture, construction and interior design</h1>
 
       {/* 1 */}

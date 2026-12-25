@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { waLink } from '../../content/site.mjs';
 import NavBar from '../standalone/NavBar';
 import styles from './signature.module.css';
 
@@ -628,7 +629,7 @@ export default function SignaturePage() {
       {/* ---------- 11 footer ---------- */}
       <footer className={`${styles.light} ${styles.footer}`}>
         <div className={styles.footTop}>
-          <a href="/contact/" className={styles.leadLg}>
+          <a href={waLink()} target="_blank" rel="noopener" className={styles.leadLg}>
             Book a consultation
           </a>
           <nav className={styles.footNav} aria-label="Footer">

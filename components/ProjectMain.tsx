@@ -208,7 +208,7 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
           }
         />
 
-        {/* Stage 01: concept grid slider */}
+        {/* Chapter 01, what the client told us: grid slider */}
         <div className="js-grid-slider mb-5 mb-10@sm overflow-hidden user-select-none " style={{ touchAction: 'pan-y' }} data-cursor="drag" data-cursor-progress="0">
           <div className="container">
             <div className="d-flex items-center">
@@ -216,7 +216,7 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
                 <div className="mb-2">
                   <div className="js-grid-slider-text">
                     <h2 className="mb-1 t-500 t-lh-1.1 t-uppercase t-ls-tight t-1.3 t-2@sm" animate-from="preset: 'fadeUp'">
-                      {`Stage ${p.stages[0].n}  ${p.stages[0].title}`}
+                      {`${p.stages[0].n}  ${p.stages[0].title}`}
                     </h2>
                     <p className="t-1.2 t-1.3@sm t-lh-1.3" dom2webgl="c:TextReveal" animate-from={REVEAL}>
                       {p.stages[0].text}
@@ -255,11 +255,11 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
           <Img src={pic(p, 'wide', 3)} effect={PARALLAX} size={SIZE.wide} />
         </Full>
 
-        {/* Stage 02: design development */}
+        {/* Chapter 02, what we found */}
         <Cols
           left={
             <Reveal>
-              {`Stage ${p.stages[1].n}`}
+              {p.stages[1].n}
               <br />
               {p.stages[1].title}
             </Reveal>
@@ -271,11 +271,11 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
         </Full>
         <Pair a={pic(p, 'square', 4)} b={pic(p, 'square', 5)} />
 
-        {/* Stage 03: materials, image slider */}
+        {/* Chapter 03, how we solved it: image slider */}
         <Cols
           left={
             <Reveal>
-              {`Stage ${p.stages[2].n}`}
+              {p.stages[2].n}
               <br />
               {p.stages[2].title}
             </Reveal>
@@ -311,11 +311,11 @@ export default function ProjectMain({ project: p, next: nextProp, section = 'Pro
           <Img src={pic(p, 'wide', 5)} effect={PARALLAX} size={SIZE.wide} />
         </Full>
 
-        {/* Stage 04: build and handover, video walkthrough */}
+        {/* Chapter 04, the handover: video walkthrough */}
         <Cols
           left={
             <Reveal>
-              {`Stage ${p.stages[3].n}`}
+              {p.stages[3].n}
               <br />
               {p.stages[3].title}
             </Reveal>

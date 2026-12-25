@@ -105,8 +105,8 @@ const nextConfig = {
         // public/v6/), with M Prime's words and interiors
         { source: '/homev6/', destination: '/v6/index.html' },
         { source: '/v6/', destination: '/v6/index.html' },
-        // a seventh home page, under trial: the Halden Peaks elevator ride (public/v7/), one static page built
-        // from a scroll-driven hero spec, set in M Prime's fonts
+        // homev7, the Halden Peaks elevator ride (public/v7/): the home page shows it in a frame (pages/index.tsx), so
+        // Home is a page of the 3D site. The earlier home page is kept at /homev1/ (pages/homev1.tsx).
         { source: '/homev7/', destination: '/v7/index.html' },
         { source: '/v7/', destination: '/v7/index.html' },
       ],

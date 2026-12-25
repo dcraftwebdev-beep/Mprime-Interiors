@@ -46,18 +46,19 @@
 
   // pages built on the 3D engine (everything except the standalone Next pages and Symphony)
   function isEnginePath(path) {
-    if (path === '/' || path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) return false; // home and the 360 view (the Residence) are pages of their own
+    if (path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) return false; // the 360 view (the Residence) is a page of its own (home is a page of the 3D site, pages/index.tsx)
     // Contact moves in place from every 3D page (World, Projects, a project, Process, the room's entrance), with the
     // engine's own walk into the room: each of them loads the room's textures once it is ready (theme.js). From any
     // other page it opens with a full load.
     if (path.indexOf('/contact') === 0) return location.pathname.indexOf('/contact') !== 0 && isEnginePath(location.pathname);
-    return !/^\/(symphony-of-spaces|studio|signature|gravity|clients|design-your-space)\//.test(path);
+    // Our Clients and Design Your Space are pages of the 3D site; a single client's page is a page of its own
+    return !/^\/(symphony-of-spaces|studio|signature|gravity)\//.test(path) && !/^\/clients\/./.test(path);
   }
   function colorFor(path) {
     if (path.indexOf('/symphony-of-spaces') === 0) return BG.symphony;
     if (path.indexOf('/signature') === 0) return '#12100e'; // its own dark LOADING screen
     if (path.indexOf('/360') === 0 || path.indexOf('/welcome') === 0) return '#050608'; // the 360 view's intro black
-    if (path === '/') return '#edeee5'; // the home page's own colour
+    if (path === '/') return '#efded9'; // the home page's own colour (its loader's pink, public/v7/loader.js)
     if (path.indexOf('/clients') === 0 || path.indexOf('/design-your-space') === 0) return '#efded9'; // the clients and design pages: the project pages' blush
     if (isEnginePath(path) || path.indexOf('/contact') === 0) return BG.engine;
     return BG.site;
@@ -139,14 +140,21 @@
   tcCss.textContent =
     '#mp-tc{position:fixed;inset:0;z-index:2147483003;pointer-events:none;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
     '#mp-tc.is-leaving{pointer-events:auto}' +
-    '#mp-tc .tc-m{position:absolute;top:-40px;bottom:-40px;left:0;right:0;background:#212121;transform:translateY(calc(100% + 40px));will-change:transform}' +
-    '#mp-tc .tc-t{position:relative;color:#efded9;font:400 clamp(48px,8vw,128px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:0}' +
+    '#mp-tc .tc-m{position:absolute;top:-40px;bottom:-40px;left:0;right:0;background:#efded9;transform:translateY(calc(100% + 40px));will-change:transform}' +
+    // the page's name on the loader's blush, in the site's sans, light (it was the serif on dark)
+    '#mp-tc .tc-t{position:relative;color:#212121;font:300 clamp(36px,5.5vw,88px)/1 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:-.03em}' +
     '#mp-tc .tc-i{display:block;white-space:nowrap;text-align:center}' +
     '#mp-tc .tc-w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .02em .1em}' +
     '#mp-tc .tc-l{display:inline-block;transform:translateY(115%);will-change:transform}' +
     '#mp-tc .tc-c{display:none;position:absolute;left:50%;bottom:28px;transform:translateX(-50%);overflow:hidden;color:#fff;' +
     'font:400 12px/1.2 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}' +
     '#mp-tc .tc-ci{display:block;transform:translateY(130%)}' +
+    // a thin line under the name that draws on while the next page loads (as Symphony's own loader line), so the wait
+    // never looks stuck
+    '#mp-tc .tc-b{position:absolute;left:50%;top:calc(50% + clamp(36px,5.5vw,88px) * .9);width:min(220px,40vw);height:1px;margin-left:calc(min(220px,40vw) / -2);background:rgba(33,33,33,.18);overflow:hidden;display:none;transition:opacity .25s ease}#mp-tc.tc-wait .tc-b{display:block}' +
+    '#mp-tc .tc-b i{position:absolute;inset:0;background:#212121;transform-origin:0 50%;transform:scaleX(0);transition:transform .3s linear}' +
+    // coming from homev7 (public/v7/curtain.js) the name is in that page's light sans, not the serif
+    '#mp-tc.tc-sans .tc-t{font:300 clamp(36px,5.5vw,88px)/1 "Hanken Grotesk",HankenGrotesk,Helvetica,Arial,sans-serif;letter-spacing:-.03em}' +
     'html.mp-tc-on::after,html.mp-tc-on::before{content:none!important}html.mp-tc-on #mp-cube{display:none!important}' +
     // the assistant's orb and greeting wait until the page is shown
     'html.mp-tc-on .mpc-launch,html.mp-tc-on .mpc-hello,html.mp-leaving .mpc-launch,html.mp-leaving .mpc-hello{opacity:0!important;pointer-events:none!important}' +
@@ -170,7 +178,7 @@
     var el = document.createElement('div');
     el.id = 'mp-tc';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<div class="tc-m"></div><div class="tc-t"><span class="tc-i"></span></div><div class="tc-c"><span class="tc-ci">' + (shown ? '060' : '000') + '</span></div>';
+    el.innerHTML = '<div class="tc-m"></div><div class="tc-t"><span class="tc-i"></span></div><div class="tc-c"><span class="tc-ci">' + (shown ? '060' : '000') + '</span></div><div class="tc-b"><i></i></div>';
     var inner = el.querySelector('.tc-i');
     // the name as written (not in capitals), each word masking its own letters
     var chars = Array.from(title), spans = [];
@@ -193,7 +201,7 @@
       el.querySelector('.tc-m').style.transform = 'translateY(0)';
       el.querySelector('.tc-ci').style.transform = 'translateY(0)';
     }
-    return { el: el, mask: el.querySelector('.tc-m'), box: el.querySelector('.tc-t'), inner: inner, ci: el.querySelector('.tc-ci'), chars: chars, spans: spans };
+    return { el: el, mask: el.querySelector('.tc-m'), box: el.querySelector('.tc-t'), inner: inner, ci: el.querySelector('.tc-ci'), bar: el.querySelector('.tc-b i'), chars: chars, spans: spans };
   }
   // fit a long name to 90% of the screen width, and hold each letter's width so the scramble does not jitter
   function tcFit(t) {
@@ -257,6 +265,7 @@
     t.creep = setInterval(function () {
       t.n += (96 - t.n) * 0.03;
       t.ci.textContent = String(Math.round(t.n)).padStart(3, '0');
+      if (t.bar) t.bar.style.transform = 'scaleX(' + (t.n / 100).toFixed(3) + ')';
       if (tcSaved && t.leaving) { tcSaved.n = t.n; tcSave(tcSaved); }
     }, 80);
   }
@@ -281,10 +290,14 @@
     root.classList.add('mp-tc-on');
     root.classList.add('mp-tc-arr');
     tcShown = tcBuild(tcArrive.title, tcArrive.mix || '', true);
+    if (tcArrive.font === 'sans') tcShown.el.classList.add('tc-sans');
     // the counter carries on from where the last page left it
     var n0 = Math.max(60, Math.min(96, Number(tcArrive.n) || 60));
     tcShown.ci.textContent = String(Math.round(n0)).padStart(3, '0');
     tcCreep(tcShown, n0);
+    // a long name (Symphony of Spaces) fits the screen; measured again once the page's fonts are in
+    tcFit(tcShown);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (tcShown) tcFit(tcShown); });
     // for the page's own code, which may mount after the curtain has already lifted
     window.__mpTc = { arrived: true, released: false };
     // while the page loads under it the name stays still and readable (a repeating scramble read as broken words)
@@ -315,9 +328,13 @@
     t.spans.forEach(function (sp, i) { tcAnim(sp, 'translateY(0)', 'translateY(-115%)', reduce ? 0 : 420, reduce ? 0 : i * 12, 'cubic-bezier(0.55,0,1,0.45)'); });
     tcAnim(t.mask, 'translateY(0)', 'translateY(calc(-100% - 40px))', D, W, EXPO_IO);
     tcAnim(t.ci, 'translateY(0)', 'translateY(-130%)', E, G, EXPO_IO);
+    // the loading line completes, then fades as the name goes
+    if (t.bar) { t.bar.style.transform = 'scaleX(1)'; setTimeout(function () { t.bar.parentNode.style.opacity = '0'; }, reduce ? 0 : 250); }
     setTimeout(function () { t.el.remove(); root.classList.remove('mp-tc-on'); }, D + W + 50);
     // the engine's own loader is back for its later page changes
-    setTimeout(function () { root.classList.remove('mp-tc-arr'); }, D + 1500);
+    // Symphony's own loader (its line, drawing with real progress) is already running: it is there as the panel lifts
+    if (/^\/symphony-of-spaces\//.test(location.pathname)) root.classList.remove('mp-tc-arr');
+    else setTimeout(function () { root.classList.remove('mp-tc-arr'); }, D + 1500);
   }
 
   // The pages that are not part of the 3D engine (Our Clients, Studio, Signature, Symphony, the Residence) open with a
@@ -496,6 +513,14 @@
         setTimeout(g2, 8000);
         return;
       }
+      // Symphony: its own loader only starts once its large script has run, so until then the name and its line stay up
+      // (moving) instead of a still, dark loader (at most 8 s)
+      if (!cap && /^\/symphony-of-spaces\//.test(location.pathname) && document.readyState === 'loading') {
+        tcShown.el.classList.add('tc-wait');
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(g2, 150); }, { once: true });
+        setTimeout(g2, 8000);
+        return;
+      }
       if (!cap) return go();
       // a 3D engine page (a project): the name and counter stay up until the page has loaded and the pictures on its
       // first screen are in, so the page is never seen half drawn (at most 10 s on a slow line)
@@ -511,7 +536,11 @@
         wait.forEach(function (im) { im.addEventListener('load', one, { once: true }); im.addEventListener('error', one, { once: true }); });
       };
       if (document.readyState === 'complete') inView(); else addEventListener('load', inView, { once: true });
-      setTimeout(g2, cap === 3000 ? 10000 : cap);
+      // the page itself says it is ready (mp:ready) well before every file of it has loaded: then only the pictures
+      // on its first screen are waited for, at most 1.5 s more, instead of the whole page
+      var onReady = function () { inView(); setTimeout(g2, 1500); };
+      if (window.__mpReady) onReady(); else addEventListener('mp:ready', onReady, { once: true });
+      setTimeout(g2, cap === 3000 ? 8000 : cap);
       return;
     }
     // two frames so the page underneath has painted its first state before the cover starts to fade
@@ -522,7 +551,7 @@
 
   function whenReady() {
     // every page now has a loader of its own on the cover colour: hand over to it straight away
-    var own = location.pathname === '/' || /^\/(symphony-of-spaces|studio|signature|clients|design-your-space)\//.test(location.pathname);
+    var own = location.pathname === '/' || /^\/(symphony-of-spaces|studio|signature)\//.test(location.pathname) || /^\/clients\/./.test(location.pathname);
     var engine = !!document.querySelector('[data-router-wrapper]');
     if (engine && then) {
       // hop through home: wait for the engine, show home for a beat, then run its transition to the page asked for
@@ -780,15 +809,15 @@
    router cannot swap in, so load it as a page */
 (function () {
   addEventListener('popstate', function (e) {
-    if (location.pathname !== '/' && location.pathname.indexOf('/welcome') !== 0 && location.pathname.indexOf('/360') !== 0) return;
+    if (location.pathname.indexOf('/welcome') !== 0 && location.pathname.indexOf('/360') !== 0) return;
     if (!document.querySelector('[data-router-wrapper]')) return;
     e.stopImmediatePropagation();
     location.reload();
   }, true);
 })();
 
-/* The 3D site's menu and logo send the router to "/" in code. The home page is the Residence, which the router cannot
-   swap in, so any router trip to the home page becomes a normal page load. */
+/* The 3D site's router cannot swap in the 360 view (the Residence) or the old welcome address, so a router trip to
+   either becomes a normal page load. (Home is a page of the 3D site, pages/index.tsx: the router moves there in place.) */
 (function () {
   setInterval(function () {
     var H = window.store && window.store.Highway;
@@ -798,8 +827,7 @@
     H.redirect = function (u) {
       try {
         var path = new URL(u, location.href).pathname;
-        if (path === '/' && window.__mpTitleCurtain) { window.__mpTitleCurtain('/'); return false; }
-        if (path === '/' || path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) {
+        if (path.indexOf('/welcome') === 0 || path.indexOf('/360') === 0) {
           document.documentElement.classList.add('mp-curtain', 'mp-leaving', 'mp-quiet');
           setTimeout(function () { location.href = path.indexOf('/welcome') === 0 ? '/360/' : path; }, 200);
           return false;
@@ -846,4 +874,22 @@
     var vs = document.querySelectorAll('video[lazy="full"]');
     for (var i = 0; i < vs.length; i++) if (!seen.has(vs[i])) { seen.add(vs[i]); io.observe(vs[i]); }
   }, 400);
+})();
+
+/* Symphony of Spaces opens with a large script (2.3 MB): it is fetched as soon as a visitor shows they may go there
+   (opens a menu, points at or touches a Symphony link), so the page starts at once when they do. Keep the names in step
+   with public/symphony-of-spaces/index.html. */
+(function () {
+  var done = false, FILES = [['/symphony-of-spaces/static/js/app-d1ee9df8.js', 'script'], ['/symphony-of-spaces/static/css/app-860f2630.css', 'style']];
+  function fetchAhead() {
+    if (done || /^\/symphony-of-spaces\//.test(location.pathname)) return;
+    var c = navigator.connection; if (c && c.saveData) return;
+    done = true;
+    FILES.forEach(function (f) { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = f[0]; l.as = f[1]; l.crossOrigin = 'anonymous'; /* (both are fetched that way by the page) */ document.head.appendChild(l); });
+  }
+  function intent(e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('a[href^="/symphony-of-spaces"]') || t.closest('[aria-label="Open menu"],.hmm-btn,.js-menu-toggle,.menu-toggle')) fetchAhead();
+  }
+  ['pointerover', 'touchstart', 'focusin', 'pointerdown'].forEach(function (n) { document.addEventListener(n, intent, { passive: true, capture: true }); });
 })();

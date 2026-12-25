@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import HomeMenu from './home/HomeMenu';
+import { waLink } from '../content/site.mjs';
 import gsap from 'gsap';
 import { SITE_MENU } from './standalone/siteLinks';
 import { SPA_PAGES } from './standalone/SiteLink';
@@ -44,7 +45,10 @@ const BURGER_CSS =
   '@media (min-width:768px){.menu__nav .mp-menu-main{display:none!important}}';
 
 // pages that are not the engine's own: the engine's router must leave them to the browser
-const ENGINE_PAGES = ['/projects/', '/process/', '/contact/', '/world/', '/step-inside/', '/homev4/'];
+// About, Our Clients and Design Your Space are pages of the 3D site too (components/engine/EngineReactPage.tsx), so they
+// move in place like Contact and Projects
+const engineHref = (h: string) => h;
+const ENGINE_PAGES = ['/', '/projects/', '/process/', '/contact/', '/world/', '/step-inside/', '/homev4/', '/about/', '/clients/', '/design-your-space/'];
 
 // the 3D room's entrance (pages/entrance.tsx): a menu item on the 3D pages, shown only while on Contact, where it glides
 // the camera back out of the room to its door. (The 3D pages keep this menu across their page changes, so a class on
@@ -121,7 +125,7 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
     return true;
   };
   const split = !engine;
-  const hrefOf = (href: string) => (href === '/contact/' && cta ? cta.href : href);
+  const hrefOf = (href: string) => (href === '/contact/' && cta ? cta.href : engine ? engineHref(href) : href);
 
   // before paint: the states the engine sets when it starts (letters folded away, items off to the right)
   useLayoutEffect(() => {
@@ -326,9 +330,13 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
     // in the room (Step Inside) the footer button offers the 3D walkthrough; everywhere else the usual consultation
     const ctaLabel = () => {
       const label = location.pathname.indexOf(ENTRANCE.href) === 0 ? 'Book a 3D walkthrough' : 'Book a consultation';
-      document.querySelectorAll<HTMLAnchorElement>('.js-rebrand-btn[href="/contact/"]').forEach((a) => {
+      document.querySelectorAll<HTMLAnchorElement>('.js-rebrand-btn[href^="https://wa.me/"], .js-rebrand-btn[href="/contact/"]').forEach((a) => {
         if (a.title === label) return;
         a.title = label;
+        // the button opens a WhatsApp chat; in the room the first message asks for the walkthrough
+        a.href = waLink(label === 'Book a consultation' ? undefined : 'Hello M Prime Interiors, I would like to book a 3D walkthrough.');
+        a.target = '_blank';
+        a.rel = 'noopener';
         a.querySelectorAll('.btn__text').forEach((t) => { t.textContent = label; });
         const svg = a.querySelector('svg');
         if (svg) requestAnimationFrame(() => {
@@ -459,8 +467,8 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
           </button>
           <HomeMenu
             corner="top"
-            links={SITE_MENU}
-            inHeader={MAIN}
+            links={engine ? SITE_MENU.map((l) => ({ ...l, href: engineHref(l.href) })) : SITE_MENU}
+            inHeader={engine ? MAIN.map(engineHref) : MAIN}
             headerSel=".site-nav .js-nav-inner"
             current={here}
             onLink={onMenuLink}
@@ -483,7 +491,7 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
               return (
                 <NavA
                   key={l.href}
-                  href={l.href}
+                  href={engine ? engineHref(l.href) : l.href}
                   engine={engine}
                   label={l.label}
                   className={`menu__nav-item relative d-flex items-start js-menu-item${MAIN.includes(l.href) ? ' mp-menu-main' : ''}${l.href === '/' ? ' js-nav-home' : ''}${l.href === '/contact/' ? ' js-nav-contact' : ''}${l === ENTRANCE ? ' mp-menu-entrance' : ''}`}
@@ -528,8 +536,9 @@ export default function SiteNav({ engine = false, cta, tone = 'light' }: { engin
               ))}
             </div>
             <div className="overflow-hidden">
-              {['Instagram', 'YouTube', 'Facebook'].map((s) => (
-                <a key={s} className="social-link arrow-link js-social-links" data-audio-enter="audio.ratchet" {...(s === 'Instagram' ? { href: 'https://www.instagram.com/mprimedesigns/', target: '_blank', rel: 'noopener' } : { href: '#', rel: 'nofollow' })} data-cursor="hide">
+              {/* M Prime's own channels (also in the Symphony of Spaces info panel, public/symphony-of-spaces/index.html) */}
+              {[['Instagram', 'https://www.instagram.com/mprime_interiors/'], ['YouTube', 'https://www.youtube.com/@m-primearchitects']].map(([s, href]) => (
+                <a key={s} className="social-link arrow-link js-social-links" data-audio-enter="audio.ratchet" href={href} target="_blank" rel="noopener" data-cursor="hide">
                   <span>
                     <span>
                       <span>{'⮡ '}</span>

@@ -421,7 +421,7 @@ export default function HomeEscape() {
         </div>
 
         <div className="he-social">
-          <a href="https://www.instagram.com/mprimedesigns/" target="_blank" rel="noopener noreferrer" aria-label="M Prime on Instagram">
+          <a href="https://www.instagram.com/mprime_interiors/" target="_blank" rel="noopener noreferrer" aria-label="M Prime on Instagram">
             <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="4" /><circle cx="10" cy="10" r="3" /><circle cx="14" cy="6" r=".6" fill="#6a3f3c" /></svg>
           </a>
           <SiteLink href="/contact/" aria-label="Write to M Prime">

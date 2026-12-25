@@ -1,46 +1,33 @@
-import Head from 'next/head';
-import HomeResidence from '../components/home/HomeResidence';
-import HomeVideoHero from '../components/home/HomeVideoHero';
-import HomeShowcase from '../components/home/HomeShowcase';
-import HomeJourney from '../components/home/HomeJourney';
-import HomeMenu from '../components/home/HomeMenu';
-import GlobalStyles from '../components/standalone/GlobalStyles';
+// The home page, a page of the 3D site (components/engine/EngineReactPage.tsx), so every move between Home and the
+// other pages happens in place, with no page load. Home itself is homev7, the Halden Peaks elevator ride (public/v7/),
+// shown in a frame over the page. The frame sits outside the part the router swaps, so it stays alive while the
+// visitor is on another page: coming back to Home is instant, where they left it. components/engine/EnginePageMount.tsx
+// shows and hides it (and creates it when the visit started on another page). The earlier home is at /homev1/.
+import EngineReactPage, { bodyClass } from '../components/engine/EngineReactPage';
 import { abs } from '../content/site.mjs';
 
-// the home page: the wide residence film (components/home/HomeResidence.tsx), the film hero after it
-// (components/home/HomeVideoHero.tsx, with the switch between the two), then From site to home. The earlier
-// project strip home is kept in components/home/HomePage.tsx. The 3D site's old home
-// room is still in components/pages/home.tsx; the Residence (the 360 view) is at /360/.
-export const getStaticProps = () => ({ props: { bodyClass: 'mp-home-page' } });
+export const getStaticProps = () => ({ props: { bodyClass } });
+
+// (the same address as HOME_FRAME in components/engine/EnginePageMount.tsx)
+const HOME_FRAME = '/v7/index.html?embed=1';
 
 export default function Home() {
-  const title = 'M Prime Interiors | Architecture, Construction and Interiors';
-  const description = 'M Prime is an architecture, construction and interior design studio in Coimbatore, Madurai and Chennai. We draw homes, workplaces and stays in 3D, then build and furnish them end to end.';
   return (
-    <>
-      <Head>
-        <title key="title">{title}</title>
-        <meta key="description" name="description" content={description} />
-        <link key="canonical" rel="canonical" href={abs('/')} />
-        <meta key="og:title" property="og:title" content={title} />
-        <meta key="og:description" property="og:description" content={description} />
-        <meta key="og:url" property="og:url" content={abs('/')} />
-        <meta key="og:image" property="og:image" content={abs('/assets/home/m-prime-interiors-luxury-bedroom-interior-design.jpg')} />
-        <meta key="og:image:width" property="og:image:width" content="1200" />
-        <meta key="og:image:height" property="og:image:height" content="630" />
-        <meta key="og:image:alt" property="og:image:alt" content="Luxury bedroom interior with a crystal chandelier, designed by M Prime Interiors" />
-        {/* (the strip's first photos need no line here: React writes a preload for each, the first at high priority) */}
-        {/* Google fonts: Prata sets the big M PRIME word on the hero */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Prata&display=swap" rel="stylesheet" />
-      </Head>
-      <GlobalStyles bg="#edeee5" />
-      <HomeResidence />
-      <HomeVideoHero />
-      <HomeShowcase />
-      <HomeJourney />
-      <HomeMenu />
-    </>
+    <EngineReactPage
+      title="M Prime Interiors | Architecture, Construction and Interiors"
+      description="M Prime is an architecture, construction and interior design studio in Coimbatore, Madurai and Chennai. We draw homes, workplaces and stays in 3D, then build and furnish them end to end."
+      canonical="/"
+      bg="#efded9"
+      image={abs('/assets/home/m-prime-interiors-luxury-bedroom-interior-design.jpg')}
+    >
+      {/* over the 3D site's loader (z 12000) on a first visit, so homev7's own loader is the one seen */}
+      <iframe
+        id="mp-home-frame"
+        src={HOME_FRAME}
+        title="M Prime Interiors"
+        allow="autoplay; fullscreen"
+        style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', border: 0, zIndex: 12500, background: '#efded9' }}
+      />
+    </EngineReactPage>
   );
 }

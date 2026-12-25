@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>M Prime Interiors</title>
+<title>M Prime Interiors | Architecture, Construction and Interiors</title>
+<meta name="description" content="M Prime is an architecture, construction and interior design studio in Coimbatore, Madurai and Chennai. We draw homes, workplaces and stays in 3D, then build and furnish them end to end.">
+<link rel="canonical" href="/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="M Prime Interiors | Architecture, Construction and Interiors">
+<meta property="og:description" content="M Prime is an architecture, construction and interior design studio in Coimbatore, Madurai and Chennai. We draw homes, workplaces and stays in 3D, then build and furnish them end to end.">
+<meta property="og:image" content="/assets/home/m-prime-interiors-luxury-bedroom-interior-design.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="data:,">
 <link rel="preload" href="/assets/fonts/mprime/cormorant-unicase-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/mprime/geist-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -198,7 +206,9 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
   .mpb-cta{left:50%;transform:translateX(-50%);bottom:21px}
   .mpb-prev{right:16px;bottom:84px;gap:12px}
   .mpb-pinfo{width:136px}.mpb-ptitle{font-size:15px}.mpb-count{display:none}
-  .e360{left:10px;bottom:62px;transform:none;width:86px}
+  .e360{left:auto;right:12px;bottom:8px;transform:none;width:66px}
+  /* phones keep the bottom clean: sound, Book a consultation and the 360 badge on one line; no preview card, no year */
+  .mpb-prev,.mpb-cr{display:none!important}
   #mp-bar.quiet .e360{opacity:0;pointer-events:none}
 }
 
@@ -293,7 +303,11 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
 @media (max-width:820px),(orientation:portrait) and (max-width:1024px){
   :root{--m:min(calc(100vw / 390),calc(100vh / 760))}
   .hl[data-pos]{left:calc(20 * var(--m));right:calc(20 * var(--m));top:calc(96 * var(--m));bottom:auto;text-align:left}
-  .hl[data-pos=bl]{top:auto;bottom:calc(210 * var(--m))}
+  /* phones: every line in the sky above the tower, one place, never across the building */
+  .hl[data-pos=bl]{top:calc(96 * var(--m));bottom:auto}
+  .hero .hl{font-size:calc(34 * var(--m));line-height:1.08}
+  /* a soft darkening at the top of the opening picture, so the light lines read on the paler skies */
+  .layer[data-k="0"]::after{content:"";position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(180deg,rgba(10,12,22,.5),rgba(10,12,22,0));pointer-events:none;z-index:1}
   .h1{font-size:calc(40 * var(--m));white-space:normal}
   .lb-copy{left:calc(20 * var(--m));right:calc(20 * var(--m));bottom:auto;top:calc(96 * var(--m))}
   .lb-copy .h1{font-size:calc(40 * var(--m))}
@@ -320,13 +334,26 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
   *,*::before,*::after{transition:none!important}
 }
 </style>
-<!-- leaving homev7 fast: the browser readies a page as soon as its link is hovered or pressed (Chrome, Edge),
-     and the four main pages are fetched ahead while the page sits idle -->
+<!-- leaving homev7 fast: the browser fetches a page as soon as its link is hovered or pressed (Chrome, Edge),
+     and the four main pages ahead while the page sits idle. Fetched, not prerendered: the next page has to run its
+     own title curtain when it opens (curtain.js), which a page built in advance would already have skipped -->
 <!-- homev4's opening loader, shown from the first paint; it lifts once the first picture is ready -->
+<script>
+/* in the home page's frame (pages/index.tsx): while another page of the site is on screen this page is hidden, kept
+   alive for an instant way back; its animation frames are held until it is shown again, so it draws nothing meanwhile */
+(function(){var raf=window.requestAnimationFrame.bind(window),held=[],away=false;
+  window.requestAnimationFrame=function(cb){if(away){held.push(cb);return 0}return raf(cb)};
+  addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;
+    if(e.data.mp==='hide')away=true;
+    else if(e.data.mp==='show'&&away){away=false;var h=held;held=[];h.forEach(function(cb){raf(cb)})}});
+})();
+</script>
 <script src="/v7/loader.js"></script>
+<!-- the title curtain on the way out to another page, as on homev4 -->
+<script src="/v7/curtain.js"></script>
 <script type="speculationrules">
-{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/homev7/*","/v7/*"]}}]},"eagerness":"moderate"}],
- "prefetch":[{"urls":["/","/about/","/projects/","/contact/"],"eagerness":"eager"}]}
+{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/homev7/*","/v7/*"]}}]},"eagerness":"moderate"},
+  {"urls":["/","/about/","/projects/","/contact/"],"eagerness":"eager"}]}
 </script>
 <script>
 /* browsers without those rules: fetch a page on hover, so the click finds it already loaded */
@@ -418,7 +445,7 @@ body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
 <div id="mp-bar" class="ld">
   <button class="mpb-btn mpb-sound" type="button" aria-pressed="false" aria-label="Toggle sound"><span class="mpb-bg"></span><svg viewBox="0 0 18 16" aria-hidden="true"><line x1="1" y1="0" x2="1" y2="16" style="--i:0"/><line x1="5" y1="0" x2="5" y2="16" style="--i:1"/><line x1="9" y1="0" x2="9" y2="16" style="--i:2"/><line x1="13" y1="0" x2="13" y2="16" style="--i:3"/><line x1="17" y1="0" x2="17" y2="16" style="--i:4"/></svg></button>
   <a class="mpb-btn mpb-world" href="/world/" aria-label="M Prime World"><span class="mpb-bg"></span><svg aria-hidden="true"><use href="/assets/images/svgsprite.svg#globe"/></svg><span class="mpb-t mpb-tl"><span>M Prime</span></span><span class="mpb-t mpb-tr"><span>World</span></span></a>
-  <a class="mpb-cta" href="/contact/" title="Book a consultation"><span class="mpb-cta-in"><span>Book a consultation</span><span aria-hidden="true">Book a consultation</span></span></a>
+  <a class="mpb-cta" href="https://wa.me/919655353454?text=Hello%20M%20Prime%20Interiors%2C%20I%20would%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener" title="Book a consultation on WhatsApp"><span class="mpb-cta-in"><span>Book a consultation</span><span aria-hidden="true">Book a consultation</span></span></a>
   <a class="mpb-prev" href="/projects/kaveri-residence/"><span class="mpb-thumb" aria-hidden="true"></span><span class="mpb-pinfo"><span class="mpb-ptitle"></span><span class="mpb-pbar" aria-hidden="true"><i></i></span><span class="mpb-ptag"></span></span><span class="mpb-count"></span></a>
   <a href="/360/" class="e360" aria-label="Enter the 360 view"><svg class="e360-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="e360-path" d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text><textPath href="#e360-path" textLength="295" lengthAdjust="spacing">Enter the 360 view  ·  Enter the 360 view  ·  </textPath></text></svg><span class="e360-core" aria-hidden="true">360<sup>°</sup></span></a>
   <div class="mpb-cr">©2026</div>
@@ -1109,17 +1136,56 @@ setTimeout(function(){loaderGone=true;tryGo()},20000);
 })();
 
 /* our nav: the four main pages in the header (letters roll to the serif italic on hover), every page in the menu */
-/* our bottom bar's sound: the site's music, off until pressed (and remembered), faded in and out */
+/* our bottom bar's sound: the home page's music (components/standalone/SiteMusic.tsx), the M Prime theme looped from
+   /assets/audio/theme-loop.webm. On unless turned off (the same remembered choice as the home page); browsers hold
+   sound back until the page is clicked, tapped or a key pressed, so it starts on that first touch once the loader has
+   lifted, rising in. Coming from another page a moment ago it carries on where the loop was. */
 (function(){
-  var btn=document.querySelector('.mpb-sound'),au=null,fadeT=null;
-  function ramp(to){clearInterval(fadeT);fadeT=setInterval(function(){au.volume=Math.max(0,Math.min(.55,au.volume+(to>au.volume?.04:-.06)));if((to>0&&au.volume>=to)||(to===0&&au.volume<=0)){clearInterval(fadeT);if(to===0)au.pause()}},60)}
-  function set(on){
-    btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));
-    try{localStorage.setItem('mp-sound',on?'on':'off')}catch(e){}
-    if(on){if(!au){au=new Audio('/assets/audio/audio.webm');au.loop=true;au.volume=0}au.play().then(function(){ramp(.55)}).catch(function(){set(false)})}
-    else if(au)ramp(0);
+  var SRC='/assets/audio/theme-loop.webm',LS=.5,LL=12.8,KEY='mp-residence-sound',POS='mp-music-pos',VOL=.85;
+  var btn=document.querySelector('.mpb-sound'),ctx=null,master=null,buf=null,loading=null,started=false,on=true,t0=0;
+  try{on=localStorage.getItem(KEY)!=='off'&&!sessionStorage.getItem('mp-audio-off')}catch(e){}
+  function ensure(){if(ctx)return true;var C=window.AudioContext||window.webkitAudioContext;if(!C)return false;ctx=new C();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);return true}
+  function load(){if(!loading)loading=fetch(SRC).then(function(r){return r.arrayBuffer()}).then(function(raw){return ensure()?new Promise(function(ok){ctx.decodeAudioData(raw,ok,function(){ok(null)})}):null}).catch(function(){return null}).then(function(b){buf=b;return b});return loading}
+  function level(to,sec){if(!ctx)return;var t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setValueAtTime(master.gain.value,t);master.gain.linearRampToValueAtTime(to,t+sec)}
+  function show(){var p=started&&on;btn.classList.toggle('on',p);btn.setAttribute('aria-pressed',String(on));btn.setAttribute('aria-label',on&&!p?'Play the music':on?'Turn the music off':'Turn the music on')}
+  function begin(){
+    if(!ensure()||started)return Promise.resolve();
+    return (ctx.state==='suspended'?ctx.resume().catch(function(){}):Promise.resolve()).then(function(){
+      if(ctx.state!=='running')return;
+      return load().then(function(){
+        if(!buf||started)return;
+        started=true;
+        var t=ctx.currentTime+.05,off=0,fade=2.5;
+        try{var p=JSON.parse(sessionStorage.getItem(POS)||'null');if(p&&Date.now()-p.at<60000){off=(p.off+(Date.now()-p.at)/1000)%LL;fade=.8}}catch(e){}
+        t0=t-off;
+        var s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.loop=true;s.loopStart=LS;s.loopEnd=LS+LL;s.connect(g);g.connect(master);
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(VOL,t+fade);s.start(t,LS+off);
+        level(on?1:0,.4);
+      });
+    }).then(show);
   }
-  btn.addEventListener('click',function(){set(!btn.classList.contains('on'))});
+  /* the loader (loader.js) is up until mp:reveal; a touch during it only wakes the sound, which starts as it lifts */
+  var lifted=!window.__mpV4Loader;
+  addEventListener('mp:reveal',function(){lifted=true;if(on)begin()});
+  /* the loader's Enter: a click, so the sound may start (woken here, inside the click); Enter without sound: quiet for this visit */
+  addEventListener('mp:enter-sound',function(){if(!on){on=true;try{localStorage.setItem(KEY,'on');sessionStorage.removeItem('mp-audio-off')}catch(e){}}if(ensure()&&ctx.state==='suspended')ctx.resume().catch(function(){});load()});
+  addEventListener('mp:enter-quiet',function(){on=false;try{sessionStorage.setItem('mp-audio-off','1')}catch(e){}show()});
+  function tryStart(){if(!on)return;if(!lifted){if(ensure()&&ctx.state==='suspended')ctx.resume().catch(function(){});return}begin()}
+  var evs=['pointerdown','keydown','touchend'];
+  function first(e){if(btn.contains(e.target))return;tryStart();if(started)evs.forEach(function(n){removeEventListener(n,first,true)})}
+  evs.forEach(function(n){addEventListener(n,first,true)});
+  load();tryStart();show();
+  btn.addEventListener('click',function(){
+    if(on&&!started){begin();return}
+    on=!on;
+    try{localStorage.setItem(KEY,on?'on':'off');if(on)sessionStorage.removeItem('mp-audio-off')}catch(e){}
+    if(on&&!started)begin();else{level(on?1:0,.6);show()}
+  });
+  /* in the home page's frame (pages/index.tsx): quiet while another page of the site is on screen, back as Home returns */
+  var away=false;
+  addEventListener('message',function(e){if(e.origin!==location.origin||!e.data)return;if(e.data.mp==='hide'){away=true;if(started)level(0,.6)}else if(e.data.mp==='show'){away=false;if(started)level(on?1:0,.8)}});
+  document.addEventListener('visibilitychange',function(){if(started)level(document.hidden||away||!on?0:1,.8)});
+  addEventListener('pagehide',function(){if(!started||!on||!ctx)return;try{sessionStorage.setItem(POS,JSON.stringify({off:(ctx.currentTime-t0)%LL,at:Date.now()}))}catch(e){}});
 })();
 
 (function(){
@@ -1146,16 +1212,21 @@ setTimeout(function(){loaderGone=true;tryGo()},20000);
   }
   btn.onclick=function(){set(true)};
   hmm.querySelector('.hmm-close').onclick=function(){set(false)};
+  /* the home page's frame hides this page while another page is on screen: it comes back with the menu closed */
+  addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.mp==='hide'&&hmm.classList.contains('is-open'))setTimeout(function(){set(false)},500)});
   addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
 })();
 
-/* from homev11: the project preview, the first four projects (content/projects.mjs), a new one every 3.05 s */
+/* the project preview: six projects from the Projects page (content/projects.mjs), each with the main photo its own
+   page opens with (the light phone copy, as the circle is small), a new one every 7 s; a click opens that project */
 (function(){
   var P=[
-    ['Kaveri Residence','Coimbatore • 2025','/dummy/d/square-15.webp','/projects/kaveri-residence/'],
-    ['Anand Villa','Chennai • 2024','/dummy/d/square-7.webp','/projects/anand-villa/'],
-    ['Lotus Court Apartment','Coimbatore • 2025','/dummy/d/square-12.webp','/projects/lotus-court-apartment/'],
-    ['Mehta Penthouse','Bengaluru • 2024','/dummy/d/square-8.webp','/projects/mehta-penthouse/']
+    ['Kaveri Residence','Coimbatore • 2025','/dummy/m/wide-15.webp','/projects/kaveri-residence/'],
+    ['Palm Grove Villa','Chennai • 2025','/dummy/m/wide-5.webp','/projects/palm-grove-villa/'],
+    ['Atrium Office','Chennai • 2024','/dummy/m/wide-11.webp','/projects/atrium-office/'],
+    ['Monsoon Cafe','Coimbatore • 2025','/dummy/m/wide-3.webp','/projects/monsoon-cafe/'],
+    ['Tamarind Boutique Hotel','Madurai • 2024','/dummy/m/wide-13.webp','/projects/tamarind-boutique-hotel/'],
+    ['Mehta Penthouse','Bengaluru • 2024','/dummy/m/wide-8.webp','/projects/mehta-penthouse/']
   ];
   var a=document.querySelector('.mpb-prev'),thumb=a.querySelector('.mpb-thumb'),info=a.querySelector('.mpb-pinfo'),tag=a.querySelector('.mpb-ptag'),count=a.querySelector('.mpb-count');
   var ims=P.map(function(p){var im=document.createElement('img');im.alt='';im.src=p[2];im.decoding='async';thumb.appendChild(im);return im});

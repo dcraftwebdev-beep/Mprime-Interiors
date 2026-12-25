@@ -1,25 +1,17 @@
-import Head from 'next/head';
-import { abs } from '../content/site.mjs';
-import DesignYourSpace from '../components/design/DesignYourSpace';
-import GlobalStyles from '../components/standalone/GlobalStyles';
+// Design Your Space, a page of the 3D site (components/engine/EngineReactPage.tsx): the real page
+// (components/design/DesignYourSpace.tsx) is mounted into it as it arrives, so moves to and from the other pages happen
+// in place
+import EngineReactPage, { bodyClass } from '../components/engine/EngineReactPage';
 
-export const getStaticProps = () => ({ props: { bodyClass: 'design-page' } });
+export const getStaticProps = () => ({ props: { bodyClass } });
 
 export default function DesignYourSpacePage() {
-  const title = 'Design Your Space with AI | M Prime Interiors';
-  const description = 'Upload a photo of your room, choose a style, colours and light, and see it designed by AI in under a minute. Then ask our designers to make it real.';
   return (
-    <>
-      <Head>
-        <title key="title">{title}</title>
-        <meta key="description" name="description" content={description} />
-        <link key="canonical" rel="canonical" href={abs('/design-your-space/')} />
-        <meta key="og:title" property="og:title" content={title} />
-        <meta key="og:description" property="og:description" content={description} />
-        <meta key="og:url" property="og:url" content={abs('/design-your-space/')} />
-      </Head>
-      <GlobalStyles bg="#efded9" />
-      <DesignYourSpace />
-    </>
+    <EngineReactPage
+      title="Design Your Space with AI | M Prime Interiors"
+      description="Upload a photo of your room, choose a style, colours and light, and see it designed by AI in under a minute. Then ask our designers to make it real."
+      canonical="/design-your-space/"
+      bg="#efded9"
+    />
   );
 }

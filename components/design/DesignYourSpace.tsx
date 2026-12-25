@@ -89,7 +89,8 @@ const Swatch = ({ tone }: { tone: string[] }) => (
   </span>
 );
 
-export default function DesignYourSpace() {
+// inEngine: mounted inside the 3D site (components/engine/EnginePageMount.tsx), whose own header stands in for NavBar
+export default function DesignYourSpace({ inEngine = false }: { inEngine?: boolean } = {}) {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [room, setRoom] = useState('Living room');
   const [style, setStyle] = useState('Warm minimal');
@@ -246,7 +247,7 @@ export default function DesignYourSpace() {
   return (
     <main className={styles.page}>
       <ProjectGround />
-      <NavBar tone="light" current="/design-your-space/" />
+      {!inEngine && <NavBar tone="light" current="/design-your-space/" />}
 
       {/* the head, as on a project page: the client line, the two-part title and the words on the right */}
       <header className={styles.head}>

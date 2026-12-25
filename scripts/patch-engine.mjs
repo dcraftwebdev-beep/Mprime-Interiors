@@ -207,6 +207,38 @@ s = atHome(s)
   .split('fontSize:.009,letterSpacing:-.035').join('fontSize:innerWidth<600?.0048:.0072,letterSpacing:-.035')
   .split('fontSize:.009,letterSpacing:-.02').join('fontSize:innerWidth<600?.0048:.0072,letterSpacing:-.045');
 
+// a WebGL text whose item was not built yet (a page reached while the loader was held) threw in Object.assign
+PATCHES.push(['calcPixelScale(){}syncDomSize(){const e=window.getComputedStyle(this.domEl)', 'calcPixelScale(){}syncDomSize(){if(!this.item)return;const e=window.getComputedStyle(this.domEl)']);
+
+// ABOUT_3D_VIEW: the React pages inside the 3D site (About, Our Clients, Design Your Space; components/engine/
+// EngineReactPage.tsx), the real page mounted into it by components/engine/EnginePageMount.tsx on the mp:about-* events.
+//  - view "about": a plain page over the 3D layer, which it hides; the 3D pages treat a move from it like a move from
+//    the 404 page (each enables its own scene)
+//  - toAbout: the 3D page leaves its own way (Projects: the cards rise away and the filters go; a project: it slides
+//    away; the room: the camera draws back; World: its own exit) while About's film fades in over it, already playing
+//    (mp:about-cover); the real page then takes over from that film. No room or blank screen in between.
+//  - fromAbout: About fades, then the next page's scene comes straight in (Projects: the cards come down into place,
+//    the room: the camera moves in)
+const AB_VIEW = 'class AbV extends wo{onEnter(){super.onEnter(),document.body.classList.remove("dark"),l.ZP.set(o.Gl.renderer.domElement,{autoAlpha:0}),window.dispatchEvent(new CustomEvent("mp:about-enter",{detail:this.page})),o.PageLoader.hiddenPromise.then((()=>{"/"===location.pathname||o.Audio.isPlaying("audio.backing")||o.Audio.play({key:"audio.backing",fade:{from:0,to:1,duration:1}})}))}onLeave(){super.onLeave();const r=this.page&&this.page.querySelector("#mp-about-root");r&&v.ZP.to(r,{autoAlpha:0,duration:.45,ease:"power2.out"}),window.dispatchEvent(new Event("mp:about-leave"))}}';
+const AB_IN = 'class AbIn extends h.Z.Transition{in({done:i}){o.AssetLoader.loaded.then((()=>i()))}out({from:e,done:i}){o.Highway.cached=o.Highway.cache.has(o.Highway.location.href);const r=e.dataset.routerView,cv=o.Gl.renderer.domElement,cover=()=>window.dispatchEvent(new Event("mp:about-cover")),fin=()=>{v.ZP.set(cv,{autoAlpha:0}),e.parentNode&&e.parentNode.removeChild(e),i()};if("world"===r){setTimeout(cover,300),o.World.out().then(fin);return}const tl=v.ZP.timeline({onComplete:fin});if("projects"===r)o.Audio.play({key:"audio.contact_swoosh"}),tl.to(o.ProjectMenu.tweenParams,{cameraYOffset:2*o.window.h,duration:1.6,ease:"expo.inOut"},0).to([".js-project-filters",".js-project-grid-cta"],{y:"-40vh",autoAlpha:0,duration:1.2,ease:"expo.inOut"},0).set([".js-project-filters",".js-project-grid-cta"],{y:0},1.6);else if("project"===r){const t=o.Project.camera.position.y,c=[o.ASScroll.containerElement,o.Project.dom&&o.Project.dom.headerClone].filter(Boolean);o.Project.transitioning=!0,o.Audio.play({key:"audio.contact_swoosh"}),tl.to(o.Project.camera.position,{y:"-="+o.window.h,duration:1.5,ease:"power4.inOut"},0).to(c,{y:"-="+.6*o.window.h,autoAlpha:0,duration:1.2,ease:"power4.inOut"},0).call((()=>{v.ZP.set(o.ASScroll.containerElement,{clearProps:"transform,opacity,visibility"}),o.Project.camera.position.y=t}),null,1.5)}else"homeContact"===r?(o.Audio.play({key:"audio.contact_swoosh"}),tl.to(o.HomeContact.options,{cameraTranslateZ:-.09,duration:1.6,ease:"power2.inOut"},0).to(e,{autoAlpha:0,duration:.6,ease:"power2.out"},0)):tl.to(e,{autoAlpha:0,duration:.5,ease:"power2.out"},0).to({},{duration:1.4},0);tl.call(cover,null,.45)}}';
+const AB_OUT = 'class AbOut extends h.Z.Transition{in({to:e,done:i}){const r=e.dataset.routerView;v.ZP.fromTo(o.Gl.renderer.domElement,{autoAlpha:0},{autoAlpha:1,duration:1.2,ease:"power2.out"}),"projects"===r&&(v.ZP.fromTo(o.ProjectMenu.tweenParams,{cameraYOffset:2*o.window.h},{cameraYOffset:0,duration:2.2,ease:"power4.out"}),v.ZP.fromTo(".js-project-filters",{y:"30vh",autoAlpha:0},{y:0,autoAlpha:1,duration:1.6,ease:"power4.out",delay:.3})),"homeContact"===r&&v.ZP.fromTo(o.HomeContact.options,{cameraTranslateZ:-.09},{cameraTranslateZ:0,duration:2.4,ease:"power3.out"}),o.AssetLoader.loaded.then((()=>i()))}out({from:e,done:i}){o.Highway.cached=o.Highway.cache.has(o.Highway.location.href),o.Audio.play({key:"audio.contact_swoosh"}),v.ZP.delayedCall(.45,(()=>{e.parentNode&&e.parentNode.removeChild(e),i()}))}}';
+PATCHES.push(['class Uo extends h.Z.Core{', AB_VIEW + AB_IN + AB_OUT + 'class Uo extends h.Z.Core{']);
+PATCHES.push(['notFound:jo,ktxPreview:Go}', 'notFound:jo,ktxPreview:Go,about:AbV}']);
+PATCHES.push(['projectToProject:Do}', 'projectToProject:Do,toAbout:AbIn,fromAbout:AbOut}']);
+PATCHES.push(['"notFound"===o.Highway.From.properties.slug', '("notFound"===o.Highway.From.properties.slug||"about"===o.Highway.From.properties.slug)']);
+// while About is on screen (the 3D layer hidden under it) the 3D layer stops drawing, so About's own smooth scroll has
+// the frames to itself; EnginePageMount sets window.__mpPauseGl once the page is up and clears it as it leaves
+PATCHES.push(['class Lt{constructor(){At(this,"onRaf",(e=>{', 'class Lt{constructor(){At(this,"onRaf",(e=>{if(window.__mpPauseGl)return;']);
+// the React pages inside the 3D site (components/engine/EngineReactPage.tsx), and the moves between them and the 3D pages
+// Home (pages/index.tsx, homev7 in a frame) is one of them too. It is written /? here: a route from "/" would be
+// moved to /step-inside/ by atHome above (the engine's own home), and ^/?$ matches the home page all the same.
+const ABP = ['/?', '/about/', '/clients/', '/design-your-space/'];
+const ABR = ABP.map((ab) => ['/step-inside/', '/contact/', '/projects/', '/projects/.+', '/process/', '/process/.+', '/world/']
+  .map((p) => R(p, ab, 'toAbout') + R(ab, p, 'fromAbout')).join('') +
+  ABP.filter((o) => o !== ab).map((o) => R(o, ab, 'toAbout')).join('')).join('');
+// (put before the engine's first route, so the Process routes' own anchor above stays as it was)
+PATCHES.push(['this.addContextualRoute("/step-inside/","/contact/","toContact"),', ABR + 'this.addContextualRoute("/step-inside/","/contact/","toContact"),']);
+
 for (const [from, raw] of PATCHES) {
   const to = atHome(raw);
   if (s.includes(to)) continue;

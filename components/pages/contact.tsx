@@ -29,7 +29,7 @@ export default function Page() {
       <Shell data={DATA}>
       <div asscroll-container="" data-router-wrapper="">
         <main asscroll="" data-router-view="homeContact" role="main" itemScope itemProp="mainContentOfPage">
-          <h1>
+          <h1 className="absolute z-negative" style={{ opacity: "0.001" }}>{/* for search and screen readers, as on Projects: the room draws the page */}
             Contact
           </h1>
           {" "}

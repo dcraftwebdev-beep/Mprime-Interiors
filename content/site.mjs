@@ -7,3 +7,8 @@ export const SITE_URL = String(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.
 
 /** a full address for a path on this site: abs('/projects/') -> https://…/projects/ */
 export const abs = (path = '/') => SITE_URL + (String(path).startsWith('/') ? path : '/' + path);
+
+// Book a consultation opens a WhatsApp chat with the studio, the first message already typed
+export const WHATSAPP = '919655353454';
+export const waLink = (text = 'Hello M Prime Interiors, I would like to book a consultation.') =>
+  'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(text);

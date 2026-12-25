@@ -818,7 +818,7 @@ export default function HomePage() {
           </span>
           <span className="hm-mask-line">
             <span data-rise="" className="hm-foot-row" style={{ ['--k' as string]: 2 }}>
-              <a href="https://www.instagram.com/mprimedesigns/" target="_blank" rel="noopener">Instagram</a><i>|</i><a href="#" rel="nofollow">YouTube</a><i>|</i><a href="#" rel="nofollow">Facebook</a>
+              <a href="https://www.instagram.com/mprime_interiors/" target="_blank" rel="noopener">Instagram</a><i>|</i><a href="https://www.youtube.com/@m-primearchitects" target="_blank" rel="noopener">YouTube</a>
             </span>
           </span>
         </footer>

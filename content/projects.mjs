@@ -71,12 +71,98 @@ const KIND = {
   },
 };
 
-const STAGE_TEXT = {
-  concept: (p) => `We began with a walkthrough of the ${p.typeLabel} and a long conversation about how ${p.client} wants to use it. Moodboards, material samples and a first colour story set the direction before a single line was drawn.`,
-  design: (p) => `Plans, elevations and 3D views turned the idea into a buildable design for the ${p.sqft.toLocaleString('en-IN')} sq ft layout. Every joinery detail, light point and finish was reviewed with ${p.client} before sign off.`,
-  materials: () => 'We sourced stone, timber, fabrics and fittings from trusted suppliers, approving samples in the real light of the space. A clear bill of quantities kept the budget and the schedule honest.',
-  build: (p) => `Our site team coordinated every trade over ${p.weeks} weeks, with weekly progress updates and a detailed snag list at the end. The ${p.typeLabel} was styled, cleaned and handed over ready to use.`,
+// Each project page tells one real-feeling story in four chapters (it was four process stages): what the client
+// told us, what we found on site, how we solved it, and the day it was handed over. Placeholder stories, like the rest
+// of the copy here: swap in each client's own story before launch. A few stories per kind, picked by the slug.
+const CHAPTERS = {
+  branding: ['What they told us', 'What we found', 'How we solved it', 'The day they moved in'],
+  digital: ['What they told us', 'What we found', 'How we solved it', 'Opening day'],
+  motion: ['What they told us', 'What we found', 'How we solved it', 'Opening night'],
+  experiment: ['What they told us', 'What we found', 'How we solved it', 'The reveal'],
 };
+
+const STORIES = {
+  branding: [
+    (p) => [
+      `"Two kids, a grandmother and a dog. We want a home that does not fall apart on a Tuesday." That was ${p.client} on our first call.`,
+      `The plan looked generous on paper. But the kitchen faced west and turned into an oven by 3 pm, and the bathroom nearest the grandmother's room had a step at the door. Nobody had noticed, because nobody had watched the house through a whole day.`,
+      `We swapped the kitchen and the dining room, so the hot wall now holds the pantry, and added deep timber louvres outside. The step went, the bathroom floor was relaid to slope gently to the drain, and a grab rail went exactly where her hand reached for the wall.`,
+      `Handover came after ${p.weeks} weeks. A month later the grandmother called us herself. Not about the design: she wanted us to know she makes her own tea again, without asking anyone for help.`,
+    ],
+    (p) => [
+      `"I work from home, and I have started to hate my home." ${p.client} said it half joking, in a flat where the dining table was the office, the laundry rack and the homework desk.`,
+      `There was room for everything, just not in the right places. A long corridor was dead space, the balcony had become a store room, and the best morning light fell on a wall of wardrobes.`,
+      `We moved the wardrobes and gave that light to a small study with a sliding door. The corridor became a run of shallow cupboards that swallowed the clutter, and the balcony went back to being a place to sit with a cup of coffee.`,
+      `"At seven I close the study door, and I am home," ${p.client} told us. That one sentence was the whole brief. It took ${p.weeks} weeks to get there.`,
+    ],
+    (p) => [
+      `${p.client} came with a folder of two hundred saved photos and one worry: "Everything we like is white, and we live with the monsoon in ${p.city}."`,
+      `The worry was right. The old plaster was hiding damp at the base of the walls, and the first sample of the pale oak they loved swelled within a week in the site's humidity.`,
+      `We fixed the damp first, the work nobody sees and everybody feels. Then we moved to a lime plaster that breathes and a teak veneer bleached to the colour of their photos, and tested both on site through three weeks of rain before ordering.`,
+      `Two monsoons on, the walls are clean and every door still closes. "It looks like the photos," ${p.client} says, "but it actually works here."`,
+    ],
+  ],
+  digital: [
+    (p) => [
+      `"Our people come in two days a week, and leave by lunch." ${p.client} wanted to know why the floor felt empty even when it was full.`,
+      `We spent a working day just watching. Calls were taken in the stairwell because the meeting rooms were booked by one person at a time, the air conditioning was set for the server room, and storage had taken the best window seats.`,
+      `We turned one oversized boardroom into six small call rooms, split the cooling into zones, and gave the windows back to people. The storage moved to the core of the floor, where nobody wanted to sit anyway.`,
+      `A few months after opening, ${p.client} told us people had started booking desks for Fridays. Nobody had asked them to.`,
+    ],
+    (p) => [
+      `"People who come to us are already anxious before they sit down." ${p.client} wanted visitors to feel calmer from the moment the door opens.`,
+      `The waiting area looked straight down the corridor into the rooms, so every conversation carried. The reception counter was so tall that older visitors could not see the person behind it.`,
+      `We turned the waiting area away from the corridor, lined the rooms with acoustic panels, lowered half the counter to seated height, and replaced the white tube lights with warm, even light.`,
+      `"People stopped asking how long they will have to wait, and started asking where the chairs are from," ${p.client} told us a few weeks in.`,
+    ],
+    (p) => [
+      `${p.client} had ${p.weeks} weeks, an opening date that could not move, and a landlord who allowed no noisy work after 6 pm.`,
+      `When the old ceiling came down, the ducts behind it did not match a single drawing, and the floor fell almost 40 mm from one side of the room to the other.`,
+      `We built all the joinery in our workshop while the site was being prepared, levelled the floor with a raised system that also carries the cabling, and split the site work into two quiet shifts that kept the neighbours on our side.`,
+      `The team moved in on the Monday they had planned for a year earlier. The landlord asked for our number.`,
+    ],
+  ],
+  motion: [
+    (p) => [
+      `"People take one photo and leave." ${p.client} wanted guests who stay for a second round.`,
+      `The room was beautiful from the door and uncomfortable everywhere else: hard chairs, one bright light for the whole space, and a kitchen pass that put the clatter right beside the best tables.`,
+      `We moved the pass, added booths with backs you can lean into, and layered the light so every table sits in its own warm pool. Before opening, our team sat in every single seat for an evening.`,
+      `Guests now linger well past their first order, ${p.client} tells us. The photos still happen, just later in the evening.`,
+    ],
+    (p) => [
+      `${p.client} wanted the place to feel like ${p.city}, without a single cliche on the walls.`,
+      `Everything local we found first was either fragile, unsafe to clean every night, or impossible to replace once it broke.`,
+      `We worked with craftspeople near ${p.city} on pieces made for daily service: handmade tiles that take a mop, brass that ages well, and cane panels framed so a broken one can be swapped in an hour.`,
+      `On opening night a guest asked which pieces were antiques. None of them were. All were made that season, a few streets away.`,
+    ],
+    (p) => [
+      `"We open in ${p.weeks} weeks, whatever happens." ${p.client} had already printed the invitations.`,
+      `Halfway through, the imported light fittings were held at the port with no release date, and the whole electrical layout depended on them.`,
+      `We redrew the lighting around fittings we could get within a week, kept the original mood by testing them on site at night, and reordered the trades so painting and joinery carried on while the wiring waited.`,
+      `The doors opened on the printed date. The imported lights arrived two months later, and ${p.client} decided to keep ours.`,
+    ],
+  ],
+  experiment: [
+    (p) => [
+      `"We rent. We cannot drill a single hole." ${p.client} wanted a new home without touching the old one.`,
+      `White walls, tube lights, and furniture bought in a hurry in the first week: nothing matched in height, colour or mood, so the rooms never felt finished.`,
+      `We kept the two pieces they loved, sold three, and built each room around a large rug, floor lamps instead of ceiling light, and art on leaning shelves. Curtains did the rest.`,
+      `It took ${p.weeks} weeks and no landlord's permission. "Friends ask when we renovated," ${p.client} says.`,
+    ],
+    (p) => [
+      `${p.client} needed the space ready for photographs and visitors in ${p.weeks} weeks.`,
+      `The rooms photographed flat. One colour on every wall and furniture pushed against them made the space look far smaller than its ${p.sqft.toLocaleString('en-IN')} sq ft.`,
+      `We pulled the furniture off the walls, added one deep colour, layered textures from linen to jute, and set up every corner for the camera and for the person standing in it.`,
+      `The first visitor asked how big it was. That is exactly the question you want.`,
+    ],
+  ],
+};
+
+function storyOf(p) {
+  const bank = STORIES[p.key];
+  const text = bank[p.h % bank.length](p);
+  return CHAPTERS[p.key].map((title, i) => ({ n: String(i + 1).padStart(2, '0'), title, text: text[i] }));
+}
 
 const hash = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
@@ -100,12 +186,6 @@ export const PROJECTS = BASE.map(([slug, title, client, key, city, sqft, weeks, 
     link: `/projects/${slug}/`,
   };
   p.overview = `${title} is a ${sqft.toLocaleString('en-IN')} sq ft ${p.typeLabel} in ${city}, designed for ${client}. ${kind.line}`;
-  p.stages = [
-    { n: '01', title: 'Concept and Moodboards', text: STAGE_TEXT.concept(p) },
-    { n: '02', title: 'Design Development', text: STAGE_TEXT.design(p) },
-    { n: '03', title: 'Materials and Procurement', text: STAGE_TEXT.materials(p) },
-    { n: '04', title: 'Build and Handover', text: STAGE_TEXT.build(p) },
-  ];
   p.outcome = `${title} was handed over on schedule after ${weeks} weeks. ${client} now has a ${p.typeLabel} that feels calm, works hard every day and still has room to grow.`;
   p.stats = [
     ['Area', `${sqft.toLocaleString('en-IN')} sq ft`],
@@ -114,6 +194,8 @@ export const PROJECTS = BASE.map(([slug, title, client, key, city, sqft, weeks, 
     ['Handover', p.date],
   ];
   p.h = hash(slug);
+  // the story, in four chapters (kept as p.stages, the name the page reads)
+  p.stages = storyOf(p);
   // the client's review on their page (placeholder words and film: swap for the client's own before launch)
   p.review = {
     quote: `From the first sketch to the day we moved in, M Prime made it easy. We saw every room in 3D before a single wall changed, and the finished ${p.typeLabel} looks exactly like it, only better.`,

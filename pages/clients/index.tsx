@@ -1,25 +1,18 @@
-import Head from 'next/head';
-import { abs } from '../../content/site.mjs';
-// the walk-round gallery and list (the scroll story stays in components/clients/HelixClientsPage.tsx, the earlier floor in ClientsPage.tsx)
-import GalleryClientsPage from '../../components/clients/GalleryClientsPage';
-import GlobalStyles from '../../components/standalone/GlobalStyles';
+// Our Clients, a page of the 3D site (components/engine/EngineReactPage.tsx): the walk-round gallery and list
+// (components/clients/GalleryClientsPage.tsx) is mounted into it as it arrives, so moves to and from the other pages
+// happen in place. (The scroll story stays in components/clients/HelixClientsPage.tsx, the earlier floor in
+// ClientsPage.tsx.)
+import EngineReactPage, { bodyClass } from '../../components/engine/EngineReactPage';
 
-export const getStaticProps = () => ({ props: { bodyClass: 'clients-page' } });
+export const getStaticProps = () => ({ props: { bodyClass } });
 
 export default function Clients() {
-  const title = 'Our Clients | M Prime Interiors';
-  const description = 'The families, founders and hosts who trust M Prime Interiors with their homes, workplaces and hospitality spaces.';
   return (
-    <>
-      <Head>
-        <title key="title">{title}</title>
-        <meta key="description" name="description" content={description} />
-        <link key="canonical" rel="canonical" href={abs("/clients/")} />
-        <meta key="og:title" property="og:title" content={title} />
-        <meta key="og:description" property="og:description" content={description} />
-      </Head>
-      <GlobalStyles bg="#efded9" />
-      <GalleryClientsPage />
-    </>
+    <EngineReactPage
+      title="Our Clients | M Prime Interiors"
+      description="The families, founders and hosts who trust M Prime Interiors with their homes, workplaces and hospitality spaces."
+      canonical="/clients/"
+      bg="#efded9"
+    />
   );
 }
